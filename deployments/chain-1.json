@@ -30,5 +30,8 @@
     "RunVerifier": null,
     "RunArcade": null
   },
-  "notes": "Nothing is deployed. Every null is an input only the requester/operators can supply; see docs/deployment.md."
+  "notes": "Deployment addresses and the owner come from the network launch record. Role signer addresses stay null until the owner configures the approved operators on-chain. Paid play requires security, infrastructure and legal approval.",
+  "deploymentAuthority": "IdentityMD network deployer",
+  "owner": null,
+  "manifest": "deployments/manifest.json"
 }

@@ -1,22 +1,14 @@
 {
   "schema": "peperun.deployment-manifest/1",
+  "chainId": 1,
+  "deploymentAuthority": "IdentityMD network deployer",
   "deployOrder": [
     "RunVerifier",
     "RunArcade"
   ],
   "compiler": {
     "solc": "0.8.26+commit.8a97fa7a",
-    "solcBinarySha256": "0xd5f23436f443edb85d8e76906d12f0a86ce0490e7663a9e608efeb7a93f149ef",
-    "solcBinaryKeccak256": "0x9d138fc8bb5c20b4aaaa3a868d16eb897584ce8536a5c3a466d718e47ccbafb7",
-    "upstream": "https://binaries.soliditylang.org/linux-amd64/solc-linux-amd64-v0.8.26+commit.8a97fa7a",
-    "vendored": {
-      "path": "script/vendor/solc/solc-linux-amd64-v0.8.26+commit.8a97fa7a.br",
-      "encoding": "brotli",
-      "sha256": "0x41464c75ee4a6872d83eb1f48589e2afe28b0dae8aa22aeb3ea7b7c97c8ee694",
-      "licence": "script/vendor/solc/LICENSE.txt",
-      "licenceSha256": "0x0ae0485a5bd37a63e63603596417e4eb0e653334fa6c7f932ca3a0e85d4af227"
-    },
-    "foundryToml": "unchanged; settings mirrored and cross-checked"
+    "build": "Forge with root foundry.toml"
   },
   "verification": {
     "compilerVersion": "v0.8.26+commit.8a97fa7a",
@@ -27,12 +19,13 @@
     "evmVersion": "cancun",
     "viaIR": false,
     "metadata": {
+      "useLiteralContent": false,
       "bytecodeHash": "none",
       "appendCBOR": false
     },
     "licence": "MIT",
     "standardJsonInput": "deployments/compiled/standard-json-input.json",
-    "standardJsonInputSha256": "0x4b0620db1969debace2deb5997e07a66f396d7df294589e11a4d862dcb227259",
+    "standardJsonInputSha256": "0x03d41229b5955b93841b9d0b594b429c0207dfb63ab5691753605acd52288f1f",
     "contracts": {
       "RunVerifier": "src/RunVerifier.sol:RunVerifier",
       "RunArcade": "src/RunArcade.sol:RunArcade"
@@ -40,7 +33,6 @@
   },
   "rules": {
     "rulesVersion": "peperun-physics/2",
-    "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
     "engineSha256": "0xff86b317423b0a05dc7df6f7520ada3c3df4e1c001afc386d45e4692e171074f",
     "dependencies": {
       "backend/protocol/vendor/noble-hashes-1.8.0/_u64.js": "0x6689ae1660e03864120a4a084010cd546a9f40b573482debf0d9e6a436703938",
@@ -49,11 +41,11 @@
       "game/course-rng.mjs": "0x734e0d9f3d0e45fe239919562929895fd900a4a2c1e4eb0e90be82e45693d5b1",
       "game/replay-codec.mjs": "0x5534ad2e44a3b0280d4b24e612e6c1d7c50315781ac94272dba3160e4aa73291"
     },
-    "derivedFrom": "backend/protocol/hashing.mjs rulesHash() over game/engine.mjs and game/rules-manifest.json dependency bytes"
+    "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338"
   },
   "sources": {
-    "src/RunVerifier.sol": "0x39ca7f88291f27d2c8394248be158248c2b2b27cba5eea1b9d09fc7a92adcd7d",
-    "src/RunArcade.sol": "0xb345572c61ed69b836b34f6eb0a19fa4f2fe84490c6136f81bb0fb45bd3288b3",
+    "src/RunArcade.sol": "0x9946c7527ade07e37cf1ea3b2409e7c2e3d78dbfadbadbd8335fdd9b8801c7c5",
+    "src/RunVerifier.sol": "0xa28860d211bf295bf8df755c4bdb1493e6cc550ad89d7638926e236a5369a293",
     "src/arcade/IArcadeToken.sol": "0xdb9816ec090ebd26d154b4478e6d2489ca00882f88f286277b56f10b054f2c35"
   },
   "contracts": {
@@ -63,13 +55,14 @@
       "creationBytes": 3301,
       "runtimeBytes": 3273,
       "constructor": [],
+      "constructorArguments": [],
       "immutableOffsets": {}
     },
     "RunArcade": {
-      "creationBytecodeKeccak256": "0xddc57bfa301b4da8b9d18a111581ce6853ea653e2b28b6ba06830941c618e473",
-      "runtimeBytecodeKeccak256": "0x53becb91ebe0ee3e5f7a66cf1bfd3572f1889c04d7fcca6f577b090eabc425c6",
-      "creationBytes": 16363,
-      "runtimeBytes": 11358,
+      "creationBytecodeKeccak256": "0x0fbd6e91b68b7ab5987b9860ac5269180287cc7b5a067971ecdcc5265eb3b5c9",
+      "runtimeBytecodeKeccak256": "0x83f9ca96c36228b934d9a61350e4822787b67113f4a024b3f7c60ba12ba3fd82",
+      "creationBytes": 17632,
+      "runtimeBytes": 16901,
       "constructor": [
         {
           "name": "verifier",
@@ -77,17 +70,7 @@
           "internalType": "contract RunVerifier"
         },
         {
-          "name": "admissionAuthority",
-          "type": "address",
-          "internalType": "address"
-        },
-        {
-          "name": "scoreAuthority",
-          "type": "address",
-          "internalType": "address"
-        },
-        {
-          "name": "replayVerifier",
+          "name": "owner_",
           "type": "address",
           "internalType": "address"
         },
@@ -97,61 +80,56 @@
           "internalType": "contract IArcadeToken"
         }
       ],
+      "constructorArguments": [
+        "$contract:RunVerifier",
+        "$owner",
+        "0xD34a99Bc0f67aE1bbd63C660e6d0b0dd03E263B7"
+      ],
       "immutableOffsets": {
         "69": [
-          1717,
-          2286,
-          2435,
-          2545,
-          2787,
-          2951,
-          3092,
-          5937,
-          7226,
-          7512,
-          7653,
-          7812,
-          7953,
-          8063,
-          8308,
-          8480,
-          8621,
-          8849,
-          8995,
-          9230,
-          9421,
-          9649,
-          9798
+          1921,
+          2480,
+          2629,
+          2740,
+          3026,
+          3253,
+          3697,
+          3846,
+          4067,
+          4231,
+          7341,
+          7383,
+          8044,
+          9281,
+          9567,
+          9708,
+          9867,
+          10008,
+          10118,
+          10363,
+          10535,
+          10676,
+          10904,
+          11050,
+          11285,
+          11476,
+          11704,
+          11853
         ],
         "72": [
-          639,
-          3669,
-          6792
+          776,
+          4940,
+          7017,
+          7260,
+          8905
         ],
-        "75": [
-          1678,
-          3580
-        ],
-        "77": [
-          1562,
-          3716
-        ],
-        "79": [
-          1254,
-          6839
-        ],
-        "81": [
-          1301,
-          6873
-        ],
-        "83": [
-          1378,
-          5517,
-          5570,
-          5631
+        "82": [
+          867
         ],
         "85": [
-          730
+          1499,
+          6644,
+          6902
         ]
       }
     }
