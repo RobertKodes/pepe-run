@@ -1,0 +1,88 @@
+{
+  "evidence": "fixture",
+  "startingCommit": "0b9408a4b81758eaa16d0eb1214da77df6b8565f",
+  "node": "v24.21.0",
+  "command": "node --test test/operational-restore/*.test.mjs",
+  "measured": {
+    "dataLossIntervalMs": 223,
+    "backupMs": 81,
+    "backupBytes": 708608,
+    "restoreMs": 41,
+    "recoveryTimeMs": 424,
+    "duplicateTransactions": 0,
+    "restoredWorkerBroadcasts": 2
+  },
+  "steps": [
+    {
+      "name": "failure",
+      "lostAfterBackup": [
+        "run 2 confirmation",
+        "run 3 relay record",
+        "run 4 nonce-2 broadcast by the old writer",
+        "run 6 session"
+      ]
+    },
+    {
+      "name": "restore-failures",
+      "refused": [
+        "SOURCE_NOT_FENCED",
+        "BACKUP_HASH_MISMATCH",
+        "RESTORE_FAILED (injected after 2nd file)"
+      ]
+    },
+    {
+      "name": "stale-provider",
+      "refused": [
+        "behind cursor",
+        "old timestamp",
+        "hash disagreement"
+      ]
+    },
+    {
+      "name": "assembly-restart",
+      "paidReady": false,
+      "writerGeneration": 3
+    },
+    {
+      "name": "survival",
+      "evidence": "byte-equal export + replay digest",
+      "reservations": "SCORE_CONFLICT on changed digest",
+      "cursor": {
+        "number": 1100,
+        "hash": "0x87faeae2f1ae1679412695c5db019cde5678810649d7694e6466beaa6ca67bb9"
+      }
+    },
+    {
+      "name": "settlement",
+      "run1": "recorded",
+      "run2": "recorded (mined after backup)",
+      "run3": "recorded from chain (external submit, no resend)",
+      "run4": "old-writer nonce 2: UNKNOWN_PENDING_NONCE refusal, then recorded from chain",
+      "run5": "settled by restored worker at nonce 3"
+    }
+  ],
+  "backupRows": {
+    "store": {
+      "sessions": 5,
+      "purchases": 5,
+      "run_protocol": 5
+    },
+    "runtime": {
+      "runtime_events": 5,
+      "runtime_runs": 5
+    },
+    "settlement": {
+      "attempts": 2,
+      "canonical_recoveries": 0,
+      "claim_retries": 0,
+      "jobs": 4,
+      "meta": 3,
+      "orphaned_jobs": 0,
+      "replay_quarantines": 0,
+      "run_history": 11,
+      "runs": 4
+    }
+  },
+  "fork": null,
+  "live": null
+}
