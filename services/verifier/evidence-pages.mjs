@@ -14,7 +14,7 @@ export const MAX_BASE_BYTES = 768 * 1024;               // the non-paged remaind
 export const MAX_PAGES = 1024;
 export const MAX_DOCUMENT_BYTES = MAX_PAGES * PAGE_TARGET_BYTES; // 256 MiB hard ceiling on reassembled pages
 export const SPLIT_MIN_BYTES = 16 * 1024;
-export const KINDS = Object.freeze(['runtime', 'witness']);
+export const KINDS = Object.freeze(['runtime', 'witness', 'portable']); // portable: the player's sealed timed-transcript export
 /** Transport failures say nothing about the score; attestation reports them as incomplete, never rejected. */
 export const TRANSPORT_CODES = Object.freeze(['EVIDENCE_MANIFEST_INVALID', 'EVIDENCE_PAGE_INVALID', 'EVIDENCE_BINDING_MISMATCH', 'EVIDENCE_DOMAIN_MISMATCH',
   'EVIDENCE_TOO_LARGE', 'EVIDENCE_SHAPE', 'EVIDENCE_STALE', 'MANIFEST_STALE', 'RESPONSE_TOO_LARGE', 'CANCELLED', 'DEADLINE_EXCEEDED', 'BACKPRESSURE',
@@ -35,6 +35,13 @@ export function bindingOf(kind, doc, sessionId) {
     const h = doc?.header ?? {};
     return { sessionId, domain: { chainId: h.chainId ?? null, ledger: low(h.ledger ?? null) }, terminalRoot: doc?.terminalRoot ?? null,
       anchor: { sealMs: doc?.sealMs ?? null, finalTick: doc?.terminal?.finalTick ?? null, lastSeq: doc?.cursor?.seq ?? null } };
+  }
+  if (kind === 'portable') {
+    // backend/store/portable-inputs.mjs exportRecord(): bound to the journal domain, terminal prefix and opening state
+    const c = doc?.chain ?? {}, t = doc?.terminal ?? {};
+    return { sessionId, domain: { chainId: c.chainId ?? null, ledger: low(c.ledger ?? null) }, terminalRoot: t.terminalPrefix ?? null,
+      anchor: { journal: low(c.journal ?? null), finalTick: t.finalTick ?? null, windows: Array.isArray(doc?.prefix?.windows) ? doc.prefix.windows.length : null,
+        exportHash: doc?.exportHash ?? null, opening: doc?.opening ? 'released' : 'withheld' } };
   }
   if (kind === 'runtime') {
     const ev = doc?.evidence ?? {}, h = ev.witness?.header ?? {}, rh = ev.replayHeader ?? {};

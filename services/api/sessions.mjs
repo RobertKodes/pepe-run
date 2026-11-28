@@ -90,3 +90,20 @@ export class BrowserSessions {
   close() { for (const key of this.#sessions.keys()) this.#remove(key); this.#challenges.clear(); }
 }
 export const sessionView = s => ({ wallet: s.wallet, origin: s.origin, chainId: s.chainId, action: s.action, sku: s.sku, expiresAtMs: s.expiresAtMs });
+
+/**
+ * Player receipt hand-off during play (timed-transcript store: backend/store/portable-inputs.mjs). The wallet is the
+ * one bound to the authenticated browser session, with CSRF and wallet proof; a caller can never name another
+ * wallet, and another wallet's entry answers NOT_FOUND exactly like a missing one. `after` resumes idempotently.
+ */
+export function portableReceipts(sessions, store, { headers, origin, entryId, after = -1, ack }) {
+  const s = sessions.authorize(headers, origin);
+  if (typeof entryId !== 'string' || !/^[1-9][0-9]{0,77}$/.test(entryId)) fail('INVALID_ARGUMENT');
+  if (!Number.isSafeInteger(after) || after < -1) fail('INVALID_ARGUMENT');
+  let page;
+  try {
+    if (ack !== undefined) store.acknowledge(entryId, s.wallet, ack);
+    page = store.receipts(entryId, s.wallet, after);
+  } catch (e) { fail(['NOT_FOUND', 'INVALID_ARGUMENT'].includes(e?.code) ? e.code : 'UNAVAILABLE'); }
+  return { ...page, acked: store.delivery(entryId, s.wallet) };
+}

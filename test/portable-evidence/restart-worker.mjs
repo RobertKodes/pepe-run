@@ -1,0 +1,8 @@
+// Separate process: reopen the SQLite file and export a sealed record with no other service running.
+import { openStore, DOMAIN } from './fixture.mjs';
+import { verifyExport } from '../../backend/store/portable-inputs.mjs';
+const [path, id] = process.argv.slice(2);
+const store = openStore(path);
+const document = store.exportRecord(id); store.close();
+const v = verifyExport(document, DOMAIN);
+process.stdout.write(JSON.stringify({ document, verified: { opening: v.opening, finalTick: v.finalTick, windows: v.windows } }));

@@ -208,3 +208,62 @@ export function createRemoteSigner(peer, keyId) {
   if (!peer || !keyId) return null;
   return async digest => { if (!isHex(digest, 32)) fail('INVALID_DIGEST'); return (await peer.request('POST', '/v1/sign', { keyId, digest })).signature; };
 }
+
+// ----------------------------------------------------------------- player-retrievable portable input record
+// The sealed timed-transcript export (backend/store/portable-inputs.mjs) is public data: every window is on-chain
+// in LiveInputs logs and the seed opening is released only after the seal. It is served unauthenticated in the
+// same bounded, hash-committed pages as terminal evidence, so ANY mirror can serve it: integrity comes from the
+// manifest root, the page hashes, the export hash and the wallet signatures (verifyExport), never the server.
+export const portableManifestPath = id => `/v1/portable/sessions/${id}/manifest`;
+export const portablePagePath = (id, root, i) => `/v1/portable/sessions/${id}/pages/${root}/${i}`;
+const PORTABLE_MANIFEST = /^\/v1\/portable\/sessions\/(0x[0-9a-f]{64})\/manifest$/;
+const PORTABLE_PAGE = /^\/v1\/portable\/sessions\/(0x[0-9a-f]{64})\/pages\/(0x[0-9a-f]{64})\/([0-9]{1,4})$/;
+
+/** Public routes for createPeerHandler over a createEvidencePager({ kind: 'portable', ... }). */
+export function portableEvidenceRoutes(pager) {
+  if (!pager || pager.kind !== 'portable') fail('CONFIG_INVALID', 'portable pager');
+  return Object.freeze([
+    { method: 'GET', path: PORTABLE_MANIFEST, peers: 'public', run: ({ params: [id] }) => pager.manifest(id) },
+    { method: 'GET', path: PORTABLE_PAGE, peers: 'public', run: ({ params: [id, root, i] }) => pager.page(id, root, Number(i)) },
+  ]);
+}
+
+/** Unauthenticated bounded GET client shaped like a peer client (request(method, path, _, {maxBytes, signal, onBytes})). */
+export function createPublicPagedClient({ baseUrl, fetchImpl = globalThis.fetch, timeoutMs = 5000, allowInsecureHttp = false }) {
+  if (!baseUrl) return null;
+  const u = new URL(baseUrl);
+  if (u.protocol !== 'https:' && !(allowInsecureHttp && ['127.0.0.1', '[::1]', 'localhost'].includes(u.hostname))) fail('CONFIG_INVALID', 'public evidence endpoint must use https');
+  if (u.username || u.password) fail('CONFIG_INVALID', 'credentials in URL');
+  const prefix = u.pathname.replace(/\/$/, '');
+  return Object.freeze({ async request(method, path, value, { maxBytes = MAX_RESPONSE_BYTES, signal, onBytes } = {}) {
+    if (method !== 'GET' || value !== undefined) fail('INVALID_ARGUMENT');
+    if (signal?.aborted) fail('CANCELLED', 'request cancelled');
+    const sig = signal ? AbortSignal.any([AbortSignal.timeout(timeoutMs), signal]) : AbortSignal.timeout(timeoutMs);
+    let res;
+    try { res = await fetchImpl(new URL(prefix + path, u.origin).toString(), { method, signal: sig, redirect: 'error' }); }
+    catch { if (signal?.aborted) fail('CANCELLED', 'request cancelled'); fail('UNAVAILABLE', 'evidence endpoint unreachable'); }
+    const raw = await readBounded(res, Math.min(maxBytes, MAX_RESPONSE_BYTES), sig, onBytes);
+    let parsed; try { parsed = JSON.parse(raw.toString('utf8')); } catch { fail('UNAVAILABLE', 'malformed response'); }
+    if (res.status === 429 || res.status === 503) fail('BACKPRESSURE', 'endpoint is shedding load');
+    if (res.status !== 200) fail(typeof parsed?.error?.code === 'string' ? parsed.error.code.slice(0, 64) : 'UNAVAILABLE', 'evidence refused');
+    return parsed;
+  } });
+}
+
+/** Player/auditor retrieval of a sealed portable record from any of `mirrors` (tried in order). Returns the export. */
+export function createPortableEvidenceClient(mirrors, opts = {}) {
+  const list = (Array.isArray(mirrors) ? mirrors : [mirrors]).filter(Boolean);
+  if (!list.length) return null;
+  return Object.freeze({ async record(id, extra) {
+    if (!SESSION.test(id)) fail('INVALID_ARGUMENT');
+    let last;
+    for (const peer of list) {
+      try {
+        const out = await fetchPagedEvidence(peer, { kind: 'portable', sessionId: id, manifestPath: portableManifestPath(id), pagePath: (r, i) => portablePagePath(id, r, i), ...pagedOptions(opts, extra) });
+        opts.onTransfer?.(out);
+        return out.document;
+      } catch (e) { last = e; if (['CANCELLED', 'DEADLINE_EXCEEDED'].includes(e.code)) throw e; }
+    }
+    throw last;
+  } });
+}
