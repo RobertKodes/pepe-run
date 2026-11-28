@@ -5,7 +5,7 @@ import {RunVerifier} from "./RunVerifier.sol";
 import {IArcadeToken} from "./arcade/IArcadeToken.sol";
 
 /// @title RunArcade - PEPE RUN purchase, inventory and weekly jackpot ledger.
-/// @notice No owner, no upgrade, no admin withdrawal, no discretionary winner, no payout veto.
+/// @notice Owner may only configure roles once and pause new purchases. No upgrade, no admin withdrawal, no discretionary winner, no payout veto.
 ///         Every purchase retains 50% in the weekly pot and sends 25% to the irrecoverable sink and 25% to DEV.
 ///         Tokens sent to the sink leave circulation permanently while totalSupply stays unchanged.
 contract RunArcade {
@@ -38,13 +38,13 @@ contract RunArcade {
     // ---------------------------------------------------------------- immutables
     IArcadeToken public immutable IMD;
     RunVerifier public immutable VERIFIER;
-    /// @notice The only rules hash accepted by this deployed ledger.
-    bytes32 public immutable RULES_HASH;
-    address public immutable ADMISSION_AUTHORITY; // signs purchase admissions only
-    address public immutable SCORE_AUTHORITY; // independent first score signer
-    address public immutable REPLAY_VERIFIER; // independent second score signer
-    uint256 public immutable UNIT; // 10 ** IMD.decimals()
+    /// @notice The only rules hash accepted by this deployed ledger (RunVerifier's constant).
+    bytes32 public constant RULES_HASH = 0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338; // == RunVerifier.RULES_HASH, enforced by the CR-01 codehash pin
+    /// @notice IMD has 18 decimals; enforced in configureRoles.
+    uint256 public constant UNIT = 1e18;
     uint256 public immutable GENESIS_EPOCH;
+    /// @notice Deployer-chosen owner. Its only powers: configureRoles once, and pausing new purchases.
+    address public immutable owner;
 
     // ---------------------------------------------------------------- storage
     struct Entry {
@@ -64,6 +64,13 @@ contract RunArcade {
         uint256 bestMeters;
         bool settled;
     }
+
+    address public ADMISSION_AUTHORITY; // signs purchase admissions only; set once by configureRoles
+    address public SCORE_AUTHORITY; // independent first score signer; set once
+    address public REPLAY_VERIFIER; // independent second score signer; set once
+    bool public rolesConfigured;
+    /// @notice Pauses new purchases only. Scores, settlement and payouts never read it.
+    bool public purchasesPaused;
 
     uint256 public lastEntryId;
     uint256 public nextUnsettledEpoch;
@@ -90,6 +97,8 @@ contract RunArcade {
     event WeekSettled(uint256 indexed epoch, uint256 indexed winnerEntryId, address indexed winner, uint256 amount);
     event JackpotRolledOver(uint256 indexed fromEpoch, uint256 indexed toEpoch, uint256 amount);
     event DonationAbsorbed(uint256 indexed epoch, uint256 amount);
+    event RolesConfigured(address indexed admissionAuthority, address indexed scoreAuthority, address indexed replayVerifier);
+    event PurchasesPausedSet(bool paused);
 
     // ---------------------------------------------------------------- errors
     error InvalidRoles();
@@ -115,6 +124,11 @@ contract RunArcade {
     error OutOfOrder();
     error VerifierIdentity();
     error SeedCommitmentUsed();
+    error NotOwner();
+    error InvalidOwner();
+    error RolesAlreadyConfigured();
+    error RolesNotConfigured();
+    error PurchasesPaused();
 
     modifier nonReentrant() {
         if (_lock != 1) revert Reentrancy();
@@ -123,36 +137,52 @@ contract RunArcade {
         _lock = 1;
     }
 
-    constructor(
-        RunVerifier verifier,
-        address admissionAuthority,
-        address scoreAuthority,
-        address replayVerifier,
-        IArcadeToken token
-    ) {
+    modifier onlyOwner() {
+        if (msg.sender != owner) revert NotOwner();
+        _;
+    }
+
+    /// @dev Calls no contract and requires no code at any address, so it can be deployed before the
+    ///      verifier or signers exist. All code/identity checks happen in configureRoles.
+    constructor(RunVerifier verifier, address owner_, IArcadeToken token) {
+        if (owner_ == address(0)) revert InvalidOwner();
+        if (block.chainid == 1 && address(token) != MAINNET_IMD) revert InvalidToken();
+        if (address(token) == address(0)) revert InvalidToken();
+        VERIFIER = verifier;
+        owner = owner_;
+        IMD = token;
+        GENESIS_EPOCH = epochOf(block.timestamp);
+        nextUnsettledEpoch = GENESIS_EPOCH;
+    }
+
+    // ---------------------------------------------------------------- owner (only these two powers)
+    /// @notice One-time role assignment. Three distinct code-free signers, none the sink or developer.
+    function configureRoles(address admissionAuthority, address scoreAuthority, address replayVerifier)
+        external
+        onlyOwner
+    {
+        if (rolesConfigured) revert RolesAlreadyConfigured();
         if (
-            address(verifier).code.length == 0 || !_validSigner(admissionAuthority) || !_validSigner(scoreAuthority)
+            address(VERIFIER).code.length == 0 || !_validSigner(admissionAuthority) || !_validSigner(scoreAuthority)
                 || !_validSigner(replayVerifier) || admissionAuthority == scoreAuthority
                 || admissionAuthority == replayVerifier || scoreAuthority == replayVerifier
         ) revert InvalidRoles();
         // CR-01: accept only the exact RunVerifier runtime compiled with this ledger. A permissive or
         // lookalike verifier (same ABI/RULES_HASH, different code) would let unsigned admissions and
         // scores through, so identity is enforced on-chain, not only by frontend pins.
-        if (address(verifier).codehash != keccak256(type(RunVerifier).runtimeCode)) revert VerifierIdentity();
-        VERIFIER = verifier;
-        RULES_HASH = verifier.RULES_HASH();
+        if (address(VERIFIER).codehash != keccak256(type(RunVerifier).runtimeCode)) revert VerifierIdentity();
+        if (address(IMD).code.length == 0 || IMD.decimals() != 18) revert InvalidToken();
         ADMISSION_AUTHORITY = admissionAuthority;
         SCORE_AUTHORITY = scoreAuthority;
         REPLAY_VERIFIER = replayVerifier;
-        if ((block.chainid == 1 && address(token) != MAINNET_IMD) || address(token).code.length == 0) {
-            revert InvalidToken();
-        }
-        uint256 unit = 10 ** uint256(token.decimals());
-        if (unit % 4 != 0) revert InvalidToken();
-        IMD = token;
-        UNIT = unit;
-        GENESIS_EPOCH = epochOf(block.timestamp);
-        nextUnsettledEpoch = GENESIS_EPOCH;
+        rolesConfigured = true;
+        emit RolesConfigured(admissionAuthority, scoreAuthority, replayVerifier);
+    }
+
+    /// @notice Pause or resume new purchases only. Never affects scores, settlement or payouts.
+    function setPurchasesPaused(bool paused) external onlyOwner {
+        purchasesPaused = paused;
+        emit PurchasesPausedSet(paused);
     }
 
     // ---------------------------------------------------------------- views
@@ -210,6 +240,8 @@ contract RunArcade {
         nonReentrant
         returns (uint256 entryId)
     {
+        if (!rolesConfigured) revert RolesNotConfigured();
+        if (purchasesPaused) revert PurchasesPaused();
         if (msg.sender != a.wallet) revert NotWallet();
         uint256 epoch = currentEpoch();
         if (a.epoch != epoch) revert WrongEpoch();

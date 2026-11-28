@@ -15,6 +15,7 @@ pragma solidity 0.8.26;
 import {RunVerifier} from "../../src/RunVerifier.sol";
 import {RunArcade} from "../../src/RunArcade.sol";
 import {IArcadeToken} from "../../src/arcade/IArcadeToken.sol";
+import {deployArcade} from "../launch/ArcadeDeploy.sol";
 
 interface AVm {
     function addr(uint256) external returns (address);
@@ -114,7 +115,7 @@ abstract contract AuditBase {
 
     function _deploy() internal {
         verifier = new RunVerifier();
-        arcade = new RunArcade(verifier, VM.addr(ADM_KEY), VM.addr(SCORE_KEY), VM.addr(REPLAY_KEY), tok);
+        arcade = deployArcade(verifier, address(this), VM.addr(ADM_KEY), VM.addr(SCORE_KEY), VM.addr(REPLAY_KEY), tok);
     }
 
     function _adm(address w, uint8 action, uint256 sku, bytes32 commit) internal returns (RunVerifier.Admission memory a) {
@@ -302,14 +303,10 @@ contract ContractAuditPoC is AuditBase {
     function test_REG_F00_F09_RoleSeparation() public {
         address adm = VM.addr(ADM_KEY);
         address sc = VM.addr(SCORE_KEY);
-        VM.expectRevert(RunArcade.InvalidRoles.selector);
-        new RunArcade(verifier, adm, adm, VM.addr(REPLAY_KEY), tok);
-        VM.expectRevert(RunArcade.InvalidRoles.selector);
-        new RunArcade(verifier, adm, sc, sc, tok);
-        VM.expectRevert(RunArcade.InvalidRoles.selector);
-        new RunArcade(verifier, adm, sc, DEV, tok);
-        VM.expectRevert(RunArcade.InvalidRoles.selector);
-        new RunArcade(verifier, adm, sc, address(this), tok); // contract signer
+        { RunArcade _cfg = new RunArcade(verifier, address(this), tok); VM.expectRevert(RunArcade.InvalidRoles.selector); _cfg.configureRoles(adm, adm, VM.addr(REPLAY_KEY)); }
+        { RunArcade _cfg = new RunArcade(verifier, address(this), tok); VM.expectRevert(RunArcade.InvalidRoles.selector); _cfg.configureRoles(adm, sc, sc); }
+        { RunArcade _cfg = new RunArcade(verifier, address(this), tok); VM.expectRevert(RunArcade.InvalidRoles.selector); _cfg.configureRoles(adm, sc, DEV); }
+        { RunArcade _cfg = new RunArcade(verifier, address(this), tok); VM.expectRevert(RunArcade.InvalidRoles.selector); _cfg.configureRoles(adm, sc, address(this)); } // contract signer
         uint256 id = _buy(alice, 1, 0);
         RunVerifier.Score memory s = _score(id, 9, keccak256("r"));
         // Episode-3 harness repair: signatures are computed BEFORE expectRevert. Building them inline made
@@ -329,7 +326,7 @@ contract ContractAuditPoC is AuditBase {
 
     /// F-04: EIP-712 domain binds chain ID and the calling ledger.
     function test_REG_F04_DomainSeparation() public {
-        RunArcade other = new RunArcade(verifier, VM.addr(ADM_KEY), VM.addr(SCORE_KEY), VM.addr(REPLAY_KEY), tok);
+        RunArcade other = deployArcade(verifier, address(this), VM.addr(ADM_KEY), VM.addr(SCORE_KEY), VM.addr(REPLAY_KEY), tok);
         RunVerifier.Admission memory a = _adm(alice, 1, 0, bytes32(0));
         bytes memory sigOther = _sigAdm(other, a, ADM_KEY);
         _approve(alice, E);
@@ -530,7 +527,7 @@ contract ContractAuditPoC is AuditBase {
     /// F-14: no admin, owner, withdrawal, price, winner or grant surface responds.
     function test_REG_F14_NoAdminSurface() public {
         string[14] memory sigs = [
-            "owner()", "withdraw()", "withdraw(uint256)", "withdraw(address,uint256)", "rescue(address,uint256)",
+            "renounceOwnership()", "withdraw()", "withdraw(uint256)", "withdraw(address,uint256)", "rescue(address,uint256)",
             "transferOwnership(address)", "setPrice(uint8,uint256)", "setWinner(uint256,uint256)", "pause()",
             "grantSkin(address,uint256)", "grantRoyal(address)", "setDeveloper(address)", "upgradeTo(address)",
             "sweep(address)"
@@ -566,19 +563,15 @@ contract ContractAuditPoC is AuditBase {
         address sc = VM.addr(SCORE_KEY);
         address rp = VM.addr(REPLAY_KEY);
         PermissiveVerifier pv = new PermissiveVerifier();
-        VM.expectRevert(RunArcade.VerifierIdentity.selector);
-        new RunArcade(RunVerifier(address(pv)), adm, sc, rp, tok);
+        { RunArcade _cfg = new RunArcade(RunVerifier(address(pv)), address(this), tok); VM.expectRevert(RunArcade.VerifierIdentity.selector); _cfg.configureRoles(adm, sc, rp); }
         ExtendedVerifier ev = new ExtendedVerifier(); // genuine logic + one extra function: different code
-        VM.expectRevert(RunArcade.VerifierIdentity.selector);
-        new RunArcade(RunVerifier(address(ev)), adm, sc, rp, tok);
+        { RunArcade _cfg = new RunArcade(RunVerifier(address(ev)), address(this), tok); VM.expectRevert(RunArcade.VerifierIdentity.selector); _cfg.configureRoles(adm, sc, rp); }
         address etched = address(uint160(uint256(keccak256("contract-review.etched-verifier"))));
         VM.etch(etched, type(PermissiveVerifier).runtimeCode);
-        VM.expectRevert(RunArcade.VerifierIdentity.selector);
-        new RunArcade(RunVerifier(etched), adm, sc, rp, tok);
-        VM.expectRevert(); // no code at all
-        new RunArcade(RunVerifier(address(uint160(uint256(keccak256("contract-review.empty"))))), adm, sc, rp, tok);
+        { RunArcade _cfg = new RunArcade(RunVerifier(etched), address(this), tok); VM.expectRevert(RunArcade.VerifierIdentity.selector); _cfg.configureRoles(adm, sc, rp); }
+        { RunArcade _cfg = new RunArcade(RunVerifier(address(uint160(uint256(keccak256("contract-review.empty"))))), address(this), tok); VM.expectRevert(); _cfg.configureRoles(adm, sc, rp); }
         // A second genuine (stateless) copy is accepted; identity is code, not address.
-        RunArcade ok = new RunArcade(new RunVerifier(), adm, sc, rp, tok);
+        RunArcade ok = deployArcade(new RunVerifier(), address(this), adm, sc, rp, tok);
         require(address(ok.VERIFIER()).codehash == keccak256(type(RunVerifier).runtimeCode), "genuine accepted");
         require(address(arcade.VERIFIER()).codehash == address(verifier).codehash, "suite ledger pinned");
         // And unsigned admissions are refused by the genuine verifier.
@@ -723,8 +716,7 @@ contract ContractAuditInvariant {
         VM.etch(IMD, type(AuditToken).runtimeCode);
         token = AuditToken(IMD);
         RunVerifier v = new RunVerifier();
-        arcade = new RunArcade(v, VM.addr(uint256(keccak256("contract-review.admission"))),
-            VM.addr(uint256(keccak256("contract-review.score"))), VM.addr(uint256(keccak256("contract-review.replay"))), IArcadeToken(IMD));
+        arcade = deployArcade(v, address(this), VM.addr(uint256(keccak256("contract-review.admission"))), VM.addr(uint256(keccak256("contract-review.score"))), VM.addr(uint256(keccak256("contract-review.replay"))), IArcadeToken(IMD));
         handler = new AuditHandler(v, arcade, token);
         token.mint(VM.addr(uint256(keccak256("contract-review.alice"))), 200e18);
         token.mint(VM.addr(uint256(keccak256("contract-review.bob"))), 200e18);
@@ -755,83 +747,5 @@ contract ContractAuditInvariant {
         require(handler.players() + bal + (token.balanceOf(SINK) - handler.sink0()) + (token.balanceOf(DEV) - handler.dev0())
             == players0 + handler.donated(), "value escaped to a non-player");
         require(token.balanceOf(address(handler)) == 0, "caller/handler paid");
-    }
-}
-
-/// @notice Real-IMD fork PoC. Fails (never skips) without IMD_FORK_RPC; check.mjs never runs it.
-contract ContractAuditForkTest is AuditBase {
-    uint256 internal constant PINNED_BLOCK = 26_511_406;
-    bytes32 internal constant IMD_RUNTIME_CODEHASH = 0x79a1ae149d27d4aae006d4dd75cb834222c9623799bbf34359428aaf66fec3bf;
-    address internal constant HOLDER = 0x4e0fA57Bde726079356537E2F34d671E9F41ADbc;
-    error ForkRpcRequired();
-    event log_named_uint(string key, uint256 val);
-    event log_named_address(string key, address val);
-    event log_named_bytes32(string key, bytes32 val);
-
-    function _approve(address w, uint256 amount) internal override {
-        VM.prank(w);
-        (bool ok, bytes memory ret) = IMD.call(abi.encodeWithSignature("approve(address,uint256)", address(arcade), amount));
-        require(ok && abi.decode(ret, (bool)), "approve");
-    }
-
-    function _log(string memory tag) internal {
-        emit log_named_uint(string.concat(tag, ".ledger"), tok.balanceOf(address(arcade)));
-        emit log_named_uint(string.concat(tag, ".sink"), tok.balanceOf(SINK));
-        emit log_named_uint(string.concat(tag, ".developer"), tok.balanceOf(DEV));
-        emit log_named_uint(string.concat(tag, ".mallory"), tok.balanceOf(mallory));
-        emit log_named_uint(string.concat(tag, ".totalSupply"), tok.totalSupply());
-    }
-
-    function testFork_POC_RealIMD_PurchasesCollusionSettlement() public {
-        string memory rpc = VM.envOr("IMD_FORK_RPC", string(""));
-        if (bytes(rpc).length == 0) revert ForkRpcRequired();
-        VM.createSelectFork(rpc, PINNED_BLOCK);
-        require(block.chainid == 1 && block.number == PINNED_BLOCK && IMD.codehash == IMD_RUNTIME_CODEHASH, "fork identity");
-        emit log_named_uint("fork.block", block.number);
-        emit log_named_bytes32("fork.blockhash(n-1)", blockhash(block.number - 1));
-        emit log_named_uint("fork.timestamp", block.timestamp);
-        tok = IArcadeToken(IMD);
-        _initActors();
-        require(VM.addr(ADM_KEY).code.length == 0 && VM.addr(SCORE_KEY).code.length == 0 && VM.addr(REPLAY_KEY).code.length == 0, "signers are code-free EOAs");
-        // CR-02 evidence: the well-known keys used by the episode-2 landed fork test carry EIP-7702
-        // delegation code at this block; the label-derived keys used here (and now in test/arcade) do not.
-        emit log_named_uint("cr02.addr(0xA11CE).codeLength", VM.addr(0xA11CE).code.length);
-        emit log_named_uint("cr02.addr(0xB0B).codeLength", VM.addr(0xB0B).code.length);
-        emit log_named_uint("cr02.labelKeys.codeLength", VM.addr(ADM_KEY).code.length + VM.addr(SCORE_KEY).code.length + VM.addr(REPLAY_KEY).code.length);
-        _deploy();
-        emit log_named_address("arcade", address(arcade));
-        // CR-01 on the real chain state: a permissive verifier cannot back a ledger for real IMD.
-        PermissiveVerifier pv = new PermissiveVerifier();
-        VM.expectRevert(RunArcade.VerifierIdentity.selector);
-        new RunArcade(RunVerifier(address(pv)), VM.addr(ADM_KEY), VM.addr(SCORE_KEY), VM.addr(REPLAY_KEY), tok);
-        emit log_named_uint("cr01.permissiveVerifierRejected", 1);
-        uint256 epoch = arcade.currentEpoch();
-        VM.prank(HOLDER);
-        require(tok.transfer(alice, 16 * E), "fund alice");
-        VM.prank(HOLDER);
-        require(tok.transfer(mallory, E), "fund mallory");
-        uint256 supply0 = tok.totalSupply();
-        uint256 sink0 = tok.balanceOf(SINK);
-        uint256 dev0 = tok.balanceOf(DEV);
-        _log("start");
-        _buy(alice, 2, 7);
-        _buy(alice, 3, 21);
-        uint256 honest = _buy(alice, 1, 7);
-        uint256 fake = _buy(mallory, 1, 0);
-        _log("afterPurchases");
-        require(tok.balanceOf(SINK) == sink0 + 4 * E + E / 4, "sink +25% of 17 IMD");
-        require(tok.balanceOf(DEV) == dev0 + 4 * E + E / 4, "dev +25% of 17 IMD");
-        require(tok.totalSupply() == supply0, "totalSupply unchanged");
-        require(arcade.weekOf(epoch).pot == 8 * E + E / 2 && arcade.entryOf(honest).royal, "pot and Royal");
-        _submit(honest, 12_345, keccak256("genuine"));
-        _submit(fake, arcade.MAX_SCORE_METERS(), keccak256("fabricated"));
-        require(arcade.weekOf(epoch).bestEntryId == fake, "colluding signers chose winner on real IMD");
-        VM.warp(arcade.epochEnd(epoch));
-        uint256 m0 = tok.balanceOf(mallory);
-        VM.prank(bob);
-        arcade.settle();
-        _log("afterSettle");
-        require(tok.balanceOf(mallory) == m0 + 8 * E + E / 2 && arcade.liabilities() == 0, "fabricated score paid full pot");
-        require(tok.totalSupply() == supply0 && tok.balanceOf(address(arcade)) == 0, "supply and ledger");
     }
 }

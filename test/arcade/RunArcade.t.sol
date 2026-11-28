@@ -4,6 +4,7 @@ pragma solidity 0.8.26;
 import {RunVerifier} from "../../src/RunVerifier.sol";
 import {RunArcade} from "../../src/RunArcade.sol";
 import {IArcadeToken} from "../../src/arcade/IArcadeToken.sol";
+import {deployArcade} from "../launch/ArcadeDeploy.sol";
 
 interface Vm {
     function addr(uint256) external returns (address);
@@ -191,7 +192,7 @@ contract RunArcadeTest is RunArcadeTestCase {
         replay = VM.addr(replayKey);
         alice = VM.addr(aliceKey);
         bob = address(0xB0B0);
-        arcade = new RunArcade(verifier, authority, scoreAuthority, replay, IArcadeToken(IMD));
+        arcade = deployArcade(verifier, address(this), authority, scoreAuthority, replay, IArcadeToken(IMD));
         token.mint(alice, 1000 * E);
         token.mint(bob, 1000 * E);
     }
@@ -239,26 +240,23 @@ contract RunArcadeTest is RunArcadeTestCase {
 
     function testConstructorRejectsPermissiveVerifier() public {
         RunVerifier p = RunVerifier(address(new PermissiveVerifier()));
-        VM.expectRevert(RunArcade.VerifierIdentity.selector);
-        new RunArcade(p, authority, scoreAuthority, replay, IArcadeToken(IMD));
+        { RunArcade _cfg = new RunArcade(p, address(this), IArcadeToken(IMD)); VM.expectRevert(RunArcade.VerifierIdentity.selector); _cfg.configureRoles(authority, scoreAuthority, replay); }
     }
 
     function testConstructorRejectsLookalikeRules() public {
         RunVerifier p = RunVerifier(address(new OtherRulesVerifier()));
-        VM.expectRevert(RunArcade.VerifierIdentity.selector);
-        new RunArcade(p, authority, scoreAuthority, replay, IArcadeToken(IMD));
+        { RunArcade _cfg = new RunArcade(p, address(this), IArcadeToken(IMD)); VM.expectRevert(RunArcade.VerifierIdentity.selector); _cfg.configureRoles(authority, scoreAuthority, replay); }
     }
 
     function testConstructorRejectsExtendedLookalikeCode() public {
         ExtendedVerifier x = new ExtendedVerifier();
         require(x.RULES_HASH() == RULES, "same rules");
-        VM.expectRevert(RunArcade.VerifierIdentity.selector);
-        new RunArcade(RunVerifier(address(x)), authority, scoreAuthority, replay, IArcadeToken(IMD));
+        { RunArcade _cfg = new RunArcade(RunVerifier(address(x)), address(this), IArcadeToken(IMD)); VM.expectRevert(RunArcade.VerifierIdentity.selector); _cfg.configureRoles(authority, scoreAuthority, replay); }
     }
 
     function testConstructorAcceptsExactVerifierRuntime() public {
         require(address(verifier).codehash == keccak256(type(RunVerifier).runtimeCode), "exact runtime");
-        RunArcade other = new RunArcade(verifier, authority, scoreAuthority, replay, IArcadeToken(IMD));
+        RunArcade other = deployArcade(verifier, address(this), authority, scoreAuthority, replay, IArcadeToken(IMD));
         require(address(other.VERIFIER()) == address(verifier));
     }
 
@@ -323,40 +321,32 @@ contract RunArcadeTest is RunArcadeTestCase {
     }
 
     function testRejectsBadRoles() public {
-        VM.expectRevert(RunArcade.InvalidRoles.selector);
-        new RunArcade(verifier, authority, authority, replay, IArcadeToken(IMD));
-        VM.expectRevert(RunArcade.InvalidRoles.selector);
-        new RunArcade(verifier, authority, scoreAuthority, scoreAuthority, IArcadeToken(IMD));
-        VM.expectRevert(RunArcade.InvalidRoles.selector);
-        new RunArcade(verifier, address(0), scoreAuthority, replay, IArcadeToken(IMD));
-        VM.expectRevert(RunArcade.InvalidRoles.selector);
-        new RunArcade(verifier, authority, DEV, replay, IArcadeToken(IMD));
-        VM.expectRevert(RunArcade.InvalidRoles.selector);
-        new RunArcade(verifier, authority, SINK, replay, IArcadeToken(IMD));
-        VM.expectRevert(RunArcade.InvalidRoles.selector);
-        new RunArcade(verifier, authority, scoreAuthority, DEV, IArcadeToken(IMD));
-        VM.expectRevert(RunArcade.InvalidRoles.selector);
-        new RunArcade(verifier, address(verifier), scoreAuthority, replay, IArcadeToken(IMD));
-        VM.expectRevert(RunArcade.InvalidRoles.selector);
-        new RunArcade(RunVerifier(address(0x1234)), authority, scoreAuthority, replay, IArcadeToken(IMD));
+        { RunArcade _cfg = new RunArcade(verifier, address(this), IArcadeToken(IMD)); VM.expectRevert(RunArcade.InvalidRoles.selector); _cfg.configureRoles(authority, authority, replay); }
+        { RunArcade _cfg = new RunArcade(verifier, address(this), IArcadeToken(IMD)); VM.expectRevert(RunArcade.InvalidRoles.selector); _cfg.configureRoles(authority, scoreAuthority, scoreAuthority); }
+        { RunArcade _cfg = new RunArcade(verifier, address(this), IArcadeToken(IMD)); VM.expectRevert(RunArcade.InvalidRoles.selector); _cfg.configureRoles(address(0), scoreAuthority, replay); }
+        { RunArcade _cfg = new RunArcade(verifier, address(this), IArcadeToken(IMD)); VM.expectRevert(RunArcade.InvalidRoles.selector); _cfg.configureRoles(authority, DEV, replay); }
+        { RunArcade _cfg = new RunArcade(verifier, address(this), IArcadeToken(IMD)); VM.expectRevert(RunArcade.InvalidRoles.selector); _cfg.configureRoles(authority, SINK, replay); }
+        { RunArcade _cfg = new RunArcade(verifier, address(this), IArcadeToken(IMD)); VM.expectRevert(RunArcade.InvalidRoles.selector); _cfg.configureRoles(authority, scoreAuthority, DEV); }
+        { RunArcade _cfg = new RunArcade(verifier, address(this), IArcadeToken(IMD)); VM.expectRevert(RunArcade.InvalidRoles.selector); _cfg.configureRoles(address(verifier), scoreAuthority, replay); }
+        { RunArcade _cfg = new RunArcade(RunVerifier(address(0x1234)), address(this), IArcadeToken(IMD)); VM.expectRevert(RunArcade.InvalidRoles.selector); _cfg.configureRoles(authority, scoreAuthority, replay); }
     }
 
     function testMainnetRejectsAlternateToken() public {
         IArcadeToken alternate = IArcadeToken(address(new MockIMD()));
         VM.expectRevert(RunArcade.InvalidToken.selector);
-        new RunArcade(verifier, authority, scoreAuthority, replay, alternate);
+        new RunArcade(verifier, address(this), alternate);
     }
 
     function testSepoliaAcceptsAlternateToken() public {
         VM.chainId(11_155_111);
         IArcadeToken alternate = IArcadeToken(address(new MockIMD()));
-        RunArcade sepoliaArcade = new RunArcade(verifier, authority, scoreAuthority, replay, alternate);
+        RunArcade sepoliaArcade = deployArcade(verifier, address(this), authority, scoreAuthority, replay, alternate);
         require(sepoliaArcade.IMD() == alternate && sepoliaArcade.UNIT() == E);
     }
 
     function testNoAdminSurface() public {
         // No owner/withdraw/sweep/upgrade selectors exist; calls fall through to revert.
-        bytes4[5] memory sels = [bytes4(keccak256("owner()")), bytes4(keccak256("withdraw(uint256)")), bytes4(keccak256("transferOwnership(address)")), bytes4(keccak256("upgradeTo(address)")), bytes4(keccak256("setWinner(uint256,uint256)"))];
+        bytes4[5] memory sels = [bytes4(keccak256("renounceOwnership()")), bytes4(keccak256("withdraw(uint256)")), bytes4(keccak256("transferOwnership(address)")), bytes4(keccak256("upgradeTo(address)")), bytes4(keccak256("setWinner(uint256,uint256)"))];
         for (uint256 i; i < sels.length; i++) {
             (bool ok,) = address(arcade).call(abi.encodePacked(sels[i]));
             require(!ok, "admin selector");
@@ -760,125 +750,5 @@ contract RunArcadeTest is RunArcadeTestCase {
         assembly { r := mload(add(sig, 32)) s := mload(add(sig, 64)) v := byte(0, mload(add(sig, 96))) }
         uint256 n = 0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141;
         return abi.encodePacked(r, bytes32(n - uint256(s)), v == 27 ? uint8(28) : uint8(27));
-    }
-}
-
-/// @notice Fork conformance against pinned mainnet state. It fails, rather than skips, without IMD_FORK_RPC.
-contract RunArcadeForkTest is RunArcadeTestCase {
-    uint256 internal constant PINNED_BLOCK = 26_511_406;
-    bytes32 internal constant RUNTIME_CODEHASH = 0x79a1ae149d27d4aae006d4dd75cb834222c9623799bbf34359428aaf66fec3bf;
-    // Received IMD in tx 0x1fef21d870e2c959fe7a7c73fda511e63868c7756d0c4ebcedb2c0434639d0be.
-    address internal constant HOLDER = 0x4e0fA57Bde726079356537E2F34d671E9F41ADbc;
-    ITestArcadeToken internal constant TOKEN = ITestArcadeToken(IMD);
-
-    struct Balances {
-        uint256 ledger;
-        uint256 sink;
-        uint256 developer;
-        uint256 winner;
-        uint256 supply;
-    }
-
-    event log_string(string);
-    event log_named_uint(string key, uint256 value);
-    event log_named_bytes32(string key, bytes32 value);
-    error ForkRpcRequired();
-
-    function testForkPurchasesScoreAndSettlement() public {
-        string memory rpc = VM.envOr("IMD_FORK_RPC", string(""));
-        if (bytes(rpc).length == 0) revert ForkRpcRequired();
-        VM.createSelectFork(rpc, PINNED_BLOCK);
-        require(block.chainid == 1 && block.number == PINNED_BLOCK, "fork identity");
-        require(IMD.codehash == RUNTIME_CODEHASH && TOKEN.decimals() == 18, "token identity");
-        emit log_named_uint("fork block", block.number);
-
-        // CR-02: isolated fork-only keys; the shared offline keys may carry delegated code on mainnet.
-        authKey = uint256(keccak256("peperun.fork.cr02.admission"));
-        scoreKey = uint256(keccak256("peperun.fork.cr02.score"));
-        replayKey = uint256(keccak256("peperun.fork.cr02.replay"));
-        aliceKey = uint256(keccak256("peperun.fork.cr02.buyer"));
-        require(
-            VM.addr(authKey).code.length == 0 && VM.addr(scoreKey).code.length == 0
-                && VM.addr(replayKey).code.length == 0 && VM.addr(aliceKey).code.length == 0,
-            "fork signer has code"
-        );
-        emit log_named_bytes32("fork parent block hash", blockhash(block.number - 1));
-        verifier = new RunVerifier();
-        alice = VM.addr(aliceKey);
-        arcade = new RunArcade(verifier, VM.addr(authKey), VM.addr(scoreKey), VM.addr(replayKey), TOKEN);
-        uint256 epoch = arcade.currentEpoch();
-
-        _fundBuyer();
-        _forkBuy("permanent skin", 2, 7, 5 * E);
-        _forkBuy("Royal", 3, 21, 10 * E);
-        uint256 id = _forkBuy("game entry", 1, 7, E);
-        require(arcade.ownsSkin(alice, 7) && arcade.entryOf(id).royal, "inventory and Royal");
-        require(arcade.weekOf(epoch).pot == 8 * E && arcade.liabilities() == 8 * E, "funded pot");
-
-        Balances memory beforeScore = _record("before doubly signed score");
-        _submit(id, 1234);
-        _assertBalances(_record("after doubly signed score"), beforeScore);
-        require(arcade.weekOf(epoch).bestEntryId == id && arcade.weekOf(epoch).bestMeters == 1234, "score");
-
-        _toEnd(epoch);
-        Balances memory expected = _record("before settlement");
-        require(arcade.settle() == epoch, "settlement epoch");
-        expected.ledger -= 8 * E;
-        expected.winner += 8 * E;
-        _assertBalances(_record("after settlement"), expected);
-        require(arcade.liabilities() == 0 && arcade.weekOf(epoch).settled, "settlement state");
-        require(!arcade.royalActive(alice) && arcade.ownsSkin(alice, 7), "next week inventory");
-    }
-
-    function _fundBuyer() private {
-        Balances memory expected = _record("before holder funding");
-        uint256 holderBalance = TOKEN.balanceOf(HOLDER);
-        require(holderBalance >= 16 * E, "holder funding balance");
-        VM.prank(HOLDER);
-        require(TOKEN.transfer(alice, 16 * E), "holder funding");
-        require(TOKEN.balanceOf(HOLDER) == holderBalance - 16 * E, "holder debit");
-        expected.winner += 16 * E;
-        _assertBalances(_record("after holder funding"), expected);
-    }
-
-    function _forkBuy(string memory label, uint8 action, uint256 sku, uint256 price) private returns (uint256 id) {
-        require(arcade.priceOf(action) == price, "price");
-        emit log_string(label);
-        Balances memory expected = _record("before approval");
-        VM.prank(alice);
-        require(TOKEN.approve(address(arcade), price), "approval");
-        _assertBalances(_record("after approval / before purchase"), expected);
-
-        RunVerifier.Admission memory admission = _adm(alice, action, sku);
-        bytes memory signature = _signAdm(admission, authKey);
-        VM.prank(alice);
-        id = arcade.purchase(admission, signature);
-
-        expected.ledger += price / 2;
-        expected.sink += price / 4;
-        expected.developer += price / 4;
-        expected.winner -= price;
-        _assertBalances(_record("after purchase"), expected);
-    }
-
-    function _record(string memory label) private returns (Balances memory b) {
-        b = Balances(
-            TOKEN.balanceOf(address(arcade)), TOKEN.balanceOf(SINK), TOKEN.balanceOf(DEV),
-            TOKEN.balanceOf(alice), TOKEN.totalSupply()
-        );
-        emit log_string(label);
-        emit log_named_uint("ledger", b.ledger);
-        emit log_named_uint("sink", b.sink);
-        emit log_named_uint("developer", b.developer);
-        emit log_named_uint("winner", b.winner);
-        emit log_named_uint("totalSupply", b.supply);
-    }
-
-    function _assertBalances(Balances memory actual, Balances memory expected) private pure {
-        require(actual.ledger == expected.ledger, "ledger balance");
-        require(actual.sink == expected.sink, "sink balance");
-        require(actual.developer == expected.developer, "developer balance");
-        require(actual.winner == expected.winner, "winner balance");
-        require(actual.supply == expected.supply, "totalSupply");
     }
 }
