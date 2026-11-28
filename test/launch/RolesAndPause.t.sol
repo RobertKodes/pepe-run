@@ -13,7 +13,9 @@ interface VmExtra {
 }
 
 contract SixDecimals {
-    function decimals() external pure returns (uint8) { return 6; }
+    function decimals() external pure returns (uint8) {
+        return 6;
+    }
 }
 
 /// @notice arcade-launch-fit: code-free constructor, one-time owner role configuration, purchase-only pause.
@@ -25,7 +27,9 @@ contract RolesAndPauseTest is RunArcadeTestCase {
     address internal sc;
     address internal rp;
 
-    event RolesConfigured(address indexed admissionAuthority, address indexed scoreAuthority, address indexed replayVerifier);
+    event RolesConfigured(
+        address indexed admissionAuthority, address indexed scoreAuthority, address indexed replayVerifier
+    );
     event PurchasesPausedSet(bool paused);
 
     function setUp() public {
@@ -65,7 +69,10 @@ contract RolesAndPauseTest is RunArcadeTestCase {
         RunArcade x = new RunArcade(RunVerifier(v), address(0xABCD), IArcadeToken(t));
         require(address(x.VERIFIER()) == v && address(x.IMD()) == t && x.owner() == address(0xABCD), "stored");
         require(!x.rolesConfigured() && !x.purchasesPaused(), "initial state");
-        require(x.ADMISSION_AUTHORITY() == address(0) && x.SCORE_AUTHORITY() == address(0) && x.REPLAY_VERIFIER() == address(0));
+        require(
+            x.ADMISSION_AUTHORITY() == address(0) && x.SCORE_AUTHORITY() == address(0)
+                && x.REPLAY_VERIFIER() == address(0)
+        );
         require(x.UNIT() == 1e18 && x.RULES_HASH() == verifier.RULES_HASH(), "constants");
         require(x.GENESIS_EPOCH() == EPOCH && x.nextUnsettledEpoch() == EPOCH, "genesis");
     }
@@ -134,8 +141,14 @@ contract RolesAndPauseTest is RunArcadeTestCase {
 
     function testConfigureRolesRejectsBadSigners() public {
         address[3][8] memory bad = [
-            [adm, adm, rp], [adm, sc, sc], [adm, sc, adm], [address(0), sc, rp],
-            [adm, DEV, rp], [adm, sc, SINK], [address(verifier), sc, rp], [adm, sc, address(this)]
+            [adm, adm, rp],
+            [adm, sc, sc],
+            [adm, sc, adm],
+            [address(0), sc, rp],
+            [adm, DEV, rp],
+            [adm, sc, SINK],
+            [address(verifier), sc, rp],
+            [adm, sc, address(this)]
         ];
         for (uint256 i; i < bad.length; i++) {
             VX.expectRevert(RunArcade.InvalidRoles.selector);

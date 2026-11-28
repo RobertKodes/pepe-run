@@ -46,34 +46,94 @@ contract RunVerifierTest {
         bytes32 secret = 0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e;
         bytes32 blockHash = 0xabababababababababababababababababababababababababababababababab;
         VM.prank(LEDGER);
-        require(verifier.deriveSeed(3, secret, blockHash) == 0x7d623efdcb2726c0877099239f7adb6aadc80eaa322a2c88b46903676e754f2b);
-        require(verifier.courseBlock(0x7d623efdcb2726c0877099239f7adb6aadc80eaa322a2c88b46903676e754f2b, 0) == 0xb6a415fd694e3461103ed5be9887f0223a54348782dcebe78822c24f1205e63b);
-        require(uint32(bytes4(verifier.courseBlock(0x7d623efdcb2726c0877099239f7adb6aadc80eaa322a2c88b46903676e754f2b, 0))) == 3064206845);
-        require(verifier.courseBlock(0x7d623efdcb2726c0877099239f7adb6aadc80eaa322a2c88b46903676e754f2b, 1) == 0x35115654c3ca4bbf0cf1758276d36ec2c41f959fe114ccd4c943950c1e21b1da);
-        require(uint32(bytes4(verifier.courseBlock(0x7d623efdcb2726c0877099239f7adb6aadc80eaa322a2c88b46903676e754f2b, 1))) == 890328660);
-        require(verifier.courseBlock(0x7d623efdcb2726c0877099239f7adb6aadc80eaa322a2c88b46903676e754f2b, 2) == 0xadb02b9d1c9f22ef8d582205576d99a5fceed0e6948b1ff1c13dff424b623dcc);
-        require(uint32(bytes4(verifier.courseBlock(0x7d623efdcb2726c0877099239f7adb6aadc80eaa322a2c88b46903676e754f2b, 2))) == 2914003869);
-        require(verifier.courseBlock(0x7d623efdcb2726c0877099239f7adb6aadc80eaa322a2c88b46903676e754f2b, 3) == 0x2c79be928a83c6995a8a0104597d2d94d0a7f526b731e65b49fb62f91412fe57);
-        require(uint32(bytes4(verifier.courseBlock(0x7d623efdcb2726c0877099239f7adb6aadc80eaa322a2c88b46903676e754f2b, 3))) == 746176146);
-        require(verifier.courseBlock(0xfd623efdcb2726c0877099239f7adb6aadc80eaa322a2c88b46903676e754f2b, 0) == 0xc958605ac9703027237caf51b96164eac10762bd4332a17bf72e096852020d90);
-        require(uint32(bytes4(verifier.courseBlock(0xfd623efdcb2726c0877099239f7adb6aadc80eaa322a2c88b46903676e754f2b, 0))) == 3378012250);
-        require(verifier.courseBlock(0xfd623efdcb2726c0877099239f7adb6aadc80eaa322a2c88b46903676e754f2b, 1) == 0xb1ae4fb2c38072755c8d1929b2b243b774a2a65c4e61c46fe72e195ed242ef7a);
-        require(uint32(bytes4(verifier.courseBlock(0xfd623efdcb2726c0877099239f7adb6aadc80eaa322a2c88b46903676e754f2b, 1))) == 2980990898);
-        require(verifier.courseBlock(0xfd623efdcb2726c0877099239f7adb6aadc80eaa322a2c88b46903676e754f2b, 2) == 0xedfa4c5f16759f5ca46308ea2c90d1fdbc8f68e43cb131c9ede04466606ee466);
-        require(uint32(bytes4(verifier.courseBlock(0xfd623efdcb2726c0877099239f7adb6aadc80eaa322a2c88b46903676e754f2b, 2))) == 3992603743);
-        require(verifier.courseBlock(0xfd623efdcb2726c0877099239f7adb6aadc80eaa322a2c88b46903676e754f2b, 3) == 0x7a7404b6367769d770c8e11a355838eda77ecb8190bc84ed21eac51c4356b17f);
-        require(uint32(bytes4(verifier.courseBlock(0xfd623efdcb2726c0877099239f7adb6aadc80eaa322a2c88b46903676e754f2b, 3))) == 2054423734);
+        require(
+            verifier.deriveSeed(3, secret, blockHash)
+                == 0x7d623efdcb2726c0877099239f7adb6aadc80eaa322a2c88b46903676e754f2b
+        );
+        require(
+            verifier.courseBlock(0x7d623efdcb2726c0877099239f7adb6aadc80eaa322a2c88b46903676e754f2b, 0)
+                == 0xb6a415fd694e3461103ed5be9887f0223a54348782dcebe78822c24f1205e63b
+        );
+        require(
+            uint32(bytes4(verifier.courseBlock(0x7d623efdcb2726c0877099239f7adb6aadc80eaa322a2c88b46903676e754f2b, 0)))
+                == 3064206845
+        );
+        require(
+            verifier.courseBlock(0x7d623efdcb2726c0877099239f7adb6aadc80eaa322a2c88b46903676e754f2b, 1)
+                == 0x35115654c3ca4bbf0cf1758276d36ec2c41f959fe114ccd4c943950c1e21b1da
+        );
+        require(
+            uint32(bytes4(verifier.courseBlock(0x7d623efdcb2726c0877099239f7adb6aadc80eaa322a2c88b46903676e754f2b, 1)))
+                == 890328660
+        );
+        require(
+            verifier.courseBlock(0x7d623efdcb2726c0877099239f7adb6aadc80eaa322a2c88b46903676e754f2b, 2)
+                == 0xadb02b9d1c9f22ef8d582205576d99a5fceed0e6948b1ff1c13dff424b623dcc
+        );
+        require(
+            uint32(bytes4(verifier.courseBlock(0x7d623efdcb2726c0877099239f7adb6aadc80eaa322a2c88b46903676e754f2b, 2)))
+                == 2914003869
+        );
+        require(
+            verifier.courseBlock(0x7d623efdcb2726c0877099239f7adb6aadc80eaa322a2c88b46903676e754f2b, 3)
+                == 0x2c79be928a83c6995a8a0104597d2d94d0a7f526b731e65b49fb62f91412fe57
+        );
+        require(
+            uint32(bytes4(verifier.courseBlock(0x7d623efdcb2726c0877099239f7adb6aadc80eaa322a2c88b46903676e754f2b, 3)))
+                == 746176146
+        );
+        require(
+            verifier.courseBlock(0xfd623efdcb2726c0877099239f7adb6aadc80eaa322a2c88b46903676e754f2b, 0)
+                == 0xc958605ac9703027237caf51b96164eac10762bd4332a17bf72e096852020d90
+        );
+        require(
+            uint32(bytes4(verifier.courseBlock(0xfd623efdcb2726c0877099239f7adb6aadc80eaa322a2c88b46903676e754f2b, 0)))
+                == 3378012250
+        );
+        require(
+            verifier.courseBlock(0xfd623efdcb2726c0877099239f7adb6aadc80eaa322a2c88b46903676e754f2b, 1)
+                == 0xb1ae4fb2c38072755c8d1929b2b243b774a2a65c4e61c46fe72e195ed242ef7a
+        );
+        require(
+            uint32(bytes4(verifier.courseBlock(0xfd623efdcb2726c0877099239f7adb6aadc80eaa322a2c88b46903676e754f2b, 1)))
+                == 2980990898
+        );
+        require(
+            verifier.courseBlock(0xfd623efdcb2726c0877099239f7adb6aadc80eaa322a2c88b46903676e754f2b, 2)
+                == 0xedfa4c5f16759f5ca46308ea2c90d1fdbc8f68e43cb131c9ede04466606ee466
+        );
+        require(
+            uint32(bytes4(verifier.courseBlock(0xfd623efdcb2726c0877099239f7adb6aadc80eaa322a2c88b46903676e754f2b, 2)))
+                == 3992603743
+        );
+        require(
+            verifier.courseBlock(0xfd623efdcb2726c0877099239f7adb6aadc80eaa322a2c88b46903676e754f2b, 3)
+                == 0x7a7404b6367769d770c8e11a355838eda77ecb8190bc84ed21eac51c4356b17f
+        );
+        require(
+            uint32(bytes4(verifier.courseBlock(0xfd623efdcb2726c0877099239f7adb6aadc80eaa322a2c88b46903676e754f2b, 3)))
+                == 2054423734
+        );
     }
     // END GENERATED V3 VECTORS
 
     function testLegacyV2DigestsAndSignaturesRejected() public {
-        bytes32 oldDomain = keccak256(abi.encode(
-            keccak256("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)"),
-            keccak256("RunVerifier"), keccak256("2"), uint256(1), LEDGER
-        ));
+        bytes32 oldDomain = keccak256(
+            abi.encode(
+                keccak256("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)"),
+                keccak256("RunVerifier"),
+                keccak256("2"),
+                uint256(1),
+                LEDGER
+            )
+        );
         require(oldDomain == 0xac058b1c39d060b4471b3dde9f267d532462c6cddb5a1f4767440eb119f65a3b);
-        bytes32 oldAdmission = keccak256(abi.encodePacked(hex"1901", oldDomain, keccak256(abi.encode(verifier.ADMISSION_TYPEHASH(), _admission()))));
-        bytes32 oldScore = keccak256(abi.encodePacked(hex"1901", oldDomain, keccak256(abi.encode(verifier.SCORE_TYPEHASH(), _score()))));
+        bytes32 oldAdmission = keccak256(
+            abi.encodePacked(hex"1901", oldDomain, keccak256(abi.encode(verifier.ADMISSION_TYPEHASH(), _admission())))
+        );
+        bytes32 oldScore = keccak256(
+            abi.encodePacked(hex"1901", oldDomain, keccak256(abi.encode(verifier.SCORE_TYPEHASH(), _score())))
+        );
         require(oldAdmission == 0x915ddd7dff55aa5e7af645647f87b134981537a4080b1e0c138c9334d68cf842);
         require(oldScore == 0x0a15720ce9dbb39bd9889f99e6759fc8a2cc0f5937a092f9d6e6d19b545f8b75);
         _rejectAdmission(_admission(), _sign(AUTHORITY_KEY, oldAdmission));
@@ -85,7 +145,8 @@ contract RunVerifierTest {
         bytes32 blockHash = 0xabababababababababababababababababababababababababababababababab;
         VM.prank(LEDGER);
         require(
-            verifier.seedCommitment(WALLET, 9, secret) == 0x034316df8448b42d0c37a9e1f545e4cd42a091b12fda4dfb529e562e2c8d07a3
+            verifier.seedCommitment(WALLET, 9, secret)
+                == 0x034316df8448b42d0c37a9e1f545e4cd42a091b12fda4dfb529e562e2c8d07a3
         );
         VM.prank(LEDGER);
         require(verifier.deriveSeedLegacyV1(3, secret, blockHash) == 3417026948);
@@ -275,7 +336,16 @@ contract RunVerifierTest {
 
     function _admission() private pure returns (RunVerifier.Admission memory) {
         return RunVerifier.Admission(
-            WALLET, 1, 5, 42, 9, EXPIRY, bytes32(uint256(5)), bytes32(uint256(7)), bytes32(uint256(8)), bytes32(uint256(4))
+            WALLET,
+            1,
+            5,
+            42,
+            9,
+            EXPIRY,
+            bytes32(uint256(5)),
+            bytes32(uint256(7)),
+            bytes32(uint256(8)),
+            bytes32(uint256(4))
         );
     }
 

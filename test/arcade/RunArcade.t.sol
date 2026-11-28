@@ -52,11 +52,28 @@ contract MockIMD {
     bool public reenterOk;
     bytes4 public reenterErr;
 
-    function decimals() external pure returns (uint8) { return 18; }
-    function setMode(Mode m) external { mode = m; }
-    function setReenter(address t, bytes calldata d) external { reenterTarget = t; reenterData = d; }
-    function mint(address to, uint256 a) external { balanceOf[to] += a; totalSupply += a; }
-    function approve(address s, uint256 a) external returns (bool) { allowance[msg.sender][s] = a; return true; }
+    function decimals() external pure returns (uint8) {
+        return 18;
+    }
+
+    function setMode(Mode m) external {
+        mode = m;
+    }
+
+    function setReenter(address t, bytes calldata d) external {
+        reenterTarget = t;
+        reenterData = d;
+    }
+
+    function mint(address to, uint256 a) external {
+        balanceOf[to] += a;
+        totalSupply += a;
+    }
+
+    function approve(address s, uint256 a) external returns (bool) {
+        allowance[msg.sender][s] = a;
+        return true;
+    }
 
     function transfer(address to, uint256 a) external returns (bool) {
         if (mode == Mode.FalsePayment) return false;
@@ -99,26 +116,51 @@ contract MockIMD {
         balanceOf[address(this)] += 1;
     }
 
-    function _move(address f, address t, uint256 a) private { balanceOf[f] -= a; balanceOf[t] += a; }
+    function _move(address f, address t, uint256 a) private {
+        balanceOf[f] -= a;
+        balanceOf[t] += a;
+    }
 }
 
 /// @dev CR-01 reproduction: same ABI and RULES_HASH as RunVerifier, but accepts every signature.
 contract PermissiveVerifier {
     bytes32 public constant RULES_HASH = 0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338;
-    function verifyAdmission(RunVerifier.Admission calldata, address, bytes calldata) external pure returns (bool) { return true; }
-    function verifyScore(RunVerifier.Score calldata, address, address, bytes calldata, bytes calldata) external pure returns (bool) { return true; }
+
+    function verifyAdmission(RunVerifier.Admission calldata, address, bytes calldata) external pure returns (bool) {
+        return true;
+    }
+
+    function verifyScore(RunVerifier.Score calldata, address, address, bytes calldata, bytes calldata)
+        external
+        pure
+        returns (bool)
+    {
+        return true;
+    }
 }
 
 /// @dev Lookalike with alternate rules.
 contract OtherRulesVerifier {
     bytes32 public constant RULES_HASH = keccak256("peperun-physics/999");
-    function verifyAdmission(RunVerifier.Admission calldata, address, bytes calldata) external pure returns (bool) { return true; }
-    function verifyScore(RunVerifier.Score calldata, address, address, bytes calldata, bytes calldata) external pure returns (bool) { return true; }
+
+    function verifyAdmission(RunVerifier.Admission calldata, address, bytes calldata) external pure returns (bool) {
+        return true;
+    }
+
+    function verifyScore(RunVerifier.Score calldata, address, address, bytes calldata, bytes calldata)
+        external
+        pure
+        returns (bool)
+    {
+        return true;
+    }
 }
 
 /// @dev Lookalike that keeps every RunVerifier function and rule but adds one byte of extra behaviour.
 contract ExtendedVerifier is RunVerifier {
-    function extra() external pure returns (uint256) { return 1; }
+    function extra() external pure returns (uint256) {
+        return 1;
+    }
 }
 
 abstract contract RunArcadeTestCase {
@@ -143,7 +185,18 @@ abstract contract RunArcadeTestCase {
     // ------------------------------------------------------------ helpers
     function _adm(address w, uint8 action, uint256 sku) internal returns (RunVerifier.Admission memory a) {
         uint256 n = ++nonceCounter;
-        a = RunVerifier.Admission(w, action, sku, arcade.currentEpoch(), n, block.timestamp + 600, RULES, TERMS, POLICY, keccak256(abi.encode("seed", n)));
+        a = RunVerifier.Admission(
+            w,
+            action,
+            sku,
+            arcade.currentEpoch(),
+            n,
+            block.timestamp + 600,
+            RULES,
+            TERMS,
+            POLICY,
+            keccak256(abi.encode("seed", n))
+        );
     }
 
     function _signAdm(RunVerifier.Admission memory a, uint256 key) internal returns (bytes memory) {
@@ -155,7 +208,17 @@ abstract contract RunArcadeTestCase {
 
     function _score(uint256 id, uint256 meters) internal view returns (RunVerifier.Score memory s) {
         RunArcade.Entry memory e = arcade.entryOf(id);
-        s = RunVerifier.Score(e.wallet, bytes32(id), e.epoch, meters, e.royal, e.seedCommitment, e.rulesHash, keccak256(abi.encode(id, meters)), block.timestamp + 600);
+        s = RunVerifier.Score(
+            e.wallet,
+            bytes32(id),
+            e.epoch,
+            meters,
+            e.royal,
+            e.seedCommitment,
+            e.rulesHash,
+            keccak256(abi.encode(id, meters)),
+            block.timestamp + 600
+        );
     }
 
     function _sigScore(RunVerifier.Score memory s, uint256 key) internal returns (bytes memory) {
@@ -170,7 +233,9 @@ abstract contract RunArcadeTestCase {
         arcade.submitScore(s, _sigScore(s, scoreKey), _sigScore(s, replayKey));
     }
 
-    function _toEnd(uint256 epoch) internal { VM.warp(arcade.epochEnd(epoch)); }
+    function _toEnd(uint256 epoch) internal {
+        VM.warp(arcade.epochEnd(epoch));
+    }
 }
 
 contract RunArcadeTest is RunArcadeTestCase {
@@ -230,7 +295,8 @@ contract RunArcadeTest is RunArcadeTestCase {
         // scores would be accepted. Etching simulates such a verifier; the constructor now prevents it.
         RunVerifier.Admission memory a = _adm(alice, 1, 0);
         VM.etch(address(verifier), type(PermissiveVerifier).runtimeCode);
-        VM.prank(alice); token.approve(address(arcade), E);
+        VM.prank(alice);
+        token.approve(address(arcade), E);
         VM.prank(alice);
         uint256 id = arcade.purchase(a, "");
         RunVerifier.Score memory s = _score(id, 129_600);
@@ -240,18 +306,30 @@ contract RunArcadeTest is RunArcadeTestCase {
 
     function testConstructorRejectsPermissiveVerifier() public {
         RunVerifier p = RunVerifier(address(new PermissiveVerifier()));
-        { RunArcade _cfg = new RunArcade(p, address(this), IArcadeToken(IMD)); VM.expectRevert(RunArcade.VerifierIdentity.selector); _cfg.configureRoles(authority, scoreAuthority, replay); }
+        {
+            RunArcade _cfg = new RunArcade(p, address(this), IArcadeToken(IMD));
+            VM.expectRevert(RunArcade.VerifierIdentity.selector);
+            _cfg.configureRoles(authority, scoreAuthority, replay);
+        }
     }
 
     function testConstructorRejectsLookalikeRules() public {
         RunVerifier p = RunVerifier(address(new OtherRulesVerifier()));
-        { RunArcade _cfg = new RunArcade(p, address(this), IArcadeToken(IMD)); VM.expectRevert(RunArcade.VerifierIdentity.selector); _cfg.configureRoles(authority, scoreAuthority, replay); }
+        {
+            RunArcade _cfg = new RunArcade(p, address(this), IArcadeToken(IMD));
+            VM.expectRevert(RunArcade.VerifierIdentity.selector);
+            _cfg.configureRoles(authority, scoreAuthority, replay);
+        }
     }
 
     function testConstructorRejectsExtendedLookalikeCode() public {
         ExtendedVerifier x = new ExtendedVerifier();
         require(x.RULES_HASH() == RULES, "same rules");
-        { RunArcade _cfg = new RunArcade(RunVerifier(address(x)), address(this), IArcadeToken(IMD)); VM.expectRevert(RunArcade.VerifierIdentity.selector); _cfg.configureRoles(authority, scoreAuthority, replay); }
+        {
+            RunArcade _cfg = new RunArcade(RunVerifier(address(x)), address(this), IArcadeToken(IMD));
+            VM.expectRevert(RunArcade.VerifierIdentity.selector);
+            _cfg.configureRoles(authority, scoreAuthority, replay);
+        }
     }
 
     function testConstructorAcceptsExactVerifierRuntime() public {
@@ -262,18 +340,27 @@ contract RunArcadeTest is RunArcadeTestCase {
 
     function testUnsignedAdmissionAndScoreRejected() public {
         RunVerifier.Admission memory a = _adm(alice, 1, 0);
-        VM.prank(alice); token.approve(address(arcade), E);
-        VM.prank(alice); VM.expectRevert(RunVerifier.InvalidSignature.selector); arcade.purchase(a, "");
+        VM.prank(alice);
+        token.approve(address(arcade), E);
+        VM.prank(alice);
+        VM.expectRevert(RunVerifier.InvalidSignature.selector);
+        arcade.purchase(a, "");
         bytes memory zero = new bytes(65);
-        VM.prank(alice); VM.expectRevert(RunVerifier.InvalidSignature.selector); arcade.purchase(a, zero);
+        VM.prank(alice);
+        VM.expectRevert(RunVerifier.InvalidSignature.selector);
+        arcade.purchase(a, zero);
         require(arcade.lastEntryId() == 0 && token.balanceOf(alice) == 1000 * E, "nothing admitted");
         uint256 id = _buy(alice, 1, 0);
         RunVerifier.Score memory s = _score(id, 100);
         bytes memory good = _sigScore(s, scoreKey);
-        VM.expectRevert(RunVerifier.InvalidSignature.selector); arcade.submitScore(s, "", "");
-        VM.expectRevert(RunVerifier.InvalidSignature.selector); arcade.submitScore(s, good, "");
-        VM.expectRevert(RunVerifier.InvalidSignature.selector); arcade.submitScore(s, good, zero);
-        VM.expectRevert(RunVerifier.InvalidSignature.selector); arcade.submitScore(s, good, good);
+        VM.expectRevert(RunVerifier.InvalidSignature.selector);
+        arcade.submitScore(s, "", "");
+        VM.expectRevert(RunVerifier.InvalidSignature.selector);
+        arcade.submitScore(s, good, "");
+        VM.expectRevert(RunVerifier.InvalidSignature.selector);
+        arcade.submitScore(s, good, zero);
+        VM.expectRevert(RunVerifier.InvalidSignature.selector);
+        arcade.submitScore(s, good, good);
         require(!arcade.entryOf(id).scored && arcade.weekOf(EPOCH).bestEntryId == 0, "no score");
     }
 
@@ -285,11 +372,14 @@ contract RunArcadeTest is RunArcadeTestCase {
         RunVerifier.Admission memory a = _adm(bob, 1, 0);
         a.seedCommitment = c; // fresh nonce, other wallet, validly signed, reused commitment
         bytes memory sig = _signAdm(a, authKey);
-        VM.prank(bob); token.approve(address(arcade), E);
+        VM.prank(bob);
+        token.approve(address(arcade), E);
         uint256 potBefore = arcade.weekOf(EPOCH).pot;
         uint256 sinkBefore = token.balanceOf(SINK);
         uint256 devBefore = token.balanceOf(DEV);
-        VM.prank(bob); VM.expectRevert(RunArcade.SeedCommitmentUsed.selector); arcade.purchase(a, sig);
+        VM.prank(bob);
+        VM.expectRevert(RunArcade.SeedCommitmentUsed.selector);
+        arcade.purchase(a, sig);
         require(arcade.lastEntryId() == id && !arcade.nonceUsed(bob, a.nonce), "admission rolled back");
         require(token.balanceOf(bob) == 1000 * E && token.allowance(bob, address(arcade)) == E, "payer rolled back");
         require(arcade.weekOf(EPOCH).pot == potBefore && arcade.liabilities() == potBefore, "pot rolled back");
@@ -299,36 +389,76 @@ contract RunArcadeTest is RunArcadeTestCase {
         RunVerifier.Admission memory b = _adm(alice, 1, 0);
         b.seedCommitment = c;
         bytes memory sigB = _signAdm(b, authKey);
-        VM.prank(alice); token.approve(address(arcade), E);
-        VM.prank(alice); VM.expectRevert(RunArcade.SeedCommitmentUsed.selector); arcade.purchase(b, sigB);
+        VM.prank(alice);
+        token.approve(address(arcade), E);
+        VM.prank(alice);
+        VM.expectRevert(RunArcade.SeedCommitmentUsed.selector);
+        arcade.purchase(b, sigB);
     }
 
     function testRejectedTransferDoesNotConsumeSeedCommitment() public {
         token.setMode(MockIMD.Mode.FalsePayment);
         RunVerifier.Admission memory a = _adm(alice, 1, 0);
         bytes memory sig = _signAdm(a, authKey);
-        VM.prank(alice); token.approve(address(arcade), E);
-        VM.prank(alice); VM.expectRevert(RunArcade.TokenTransferFailed.selector); arcade.purchase(a, sig);
+        VM.prank(alice);
+        token.approve(address(arcade), E);
+        VM.prank(alice);
+        VM.expectRevert(RunArcade.TokenTransferFailed.selector);
+        arcade.purchase(a, sig);
         require(!arcade.seedCommitmentUsed(a.seedCommitment), "commitment rolled back");
     }
 
     function testSkinAndRoyalDoNotConsumeSeedCommitment() public {
         RunVerifier.Admission memory a = _adm(alice, 2, 3);
         bytes memory sig = _signAdm(a, authKey);
-        VM.prank(alice); token.approve(address(arcade), 5 * E);
-        VM.prank(alice); arcade.purchase(a, sig);
+        VM.prank(alice);
+        token.approve(address(arcade), 5 * E);
+        VM.prank(alice);
+        arcade.purchase(a, sig);
         require(!arcade.seedCommitmentUsed(a.seedCommitment), "skin does not record");
     }
 
     function testRejectsBadRoles() public {
-        { RunArcade _cfg = new RunArcade(verifier, address(this), IArcadeToken(IMD)); VM.expectRevert(RunArcade.InvalidRoles.selector); _cfg.configureRoles(authority, authority, replay); }
-        { RunArcade _cfg = new RunArcade(verifier, address(this), IArcadeToken(IMD)); VM.expectRevert(RunArcade.InvalidRoles.selector); _cfg.configureRoles(authority, scoreAuthority, scoreAuthority); }
-        { RunArcade _cfg = new RunArcade(verifier, address(this), IArcadeToken(IMD)); VM.expectRevert(RunArcade.InvalidRoles.selector); _cfg.configureRoles(address(0), scoreAuthority, replay); }
-        { RunArcade _cfg = new RunArcade(verifier, address(this), IArcadeToken(IMD)); VM.expectRevert(RunArcade.InvalidRoles.selector); _cfg.configureRoles(authority, DEV, replay); }
-        { RunArcade _cfg = new RunArcade(verifier, address(this), IArcadeToken(IMD)); VM.expectRevert(RunArcade.InvalidRoles.selector); _cfg.configureRoles(authority, SINK, replay); }
-        { RunArcade _cfg = new RunArcade(verifier, address(this), IArcadeToken(IMD)); VM.expectRevert(RunArcade.InvalidRoles.selector); _cfg.configureRoles(authority, scoreAuthority, DEV); }
-        { RunArcade _cfg = new RunArcade(verifier, address(this), IArcadeToken(IMD)); VM.expectRevert(RunArcade.InvalidRoles.selector); _cfg.configureRoles(address(verifier), scoreAuthority, replay); }
-        { RunArcade _cfg = new RunArcade(RunVerifier(address(0x1234)), address(this), IArcadeToken(IMD)); VM.expectRevert(RunArcade.InvalidRoles.selector); _cfg.configureRoles(authority, scoreAuthority, replay); }
+        {
+            RunArcade _cfg = new RunArcade(verifier, address(this), IArcadeToken(IMD));
+            VM.expectRevert(RunArcade.InvalidRoles.selector);
+            _cfg.configureRoles(authority, authority, replay);
+        }
+        {
+            RunArcade _cfg = new RunArcade(verifier, address(this), IArcadeToken(IMD));
+            VM.expectRevert(RunArcade.InvalidRoles.selector);
+            _cfg.configureRoles(authority, scoreAuthority, scoreAuthority);
+        }
+        {
+            RunArcade _cfg = new RunArcade(verifier, address(this), IArcadeToken(IMD));
+            VM.expectRevert(RunArcade.InvalidRoles.selector);
+            _cfg.configureRoles(address(0), scoreAuthority, replay);
+        }
+        {
+            RunArcade _cfg = new RunArcade(verifier, address(this), IArcadeToken(IMD));
+            VM.expectRevert(RunArcade.InvalidRoles.selector);
+            _cfg.configureRoles(authority, DEV, replay);
+        }
+        {
+            RunArcade _cfg = new RunArcade(verifier, address(this), IArcadeToken(IMD));
+            VM.expectRevert(RunArcade.InvalidRoles.selector);
+            _cfg.configureRoles(authority, SINK, replay);
+        }
+        {
+            RunArcade _cfg = new RunArcade(verifier, address(this), IArcadeToken(IMD));
+            VM.expectRevert(RunArcade.InvalidRoles.selector);
+            _cfg.configureRoles(authority, scoreAuthority, DEV);
+        }
+        {
+            RunArcade _cfg = new RunArcade(verifier, address(this), IArcadeToken(IMD));
+            VM.expectRevert(RunArcade.InvalidRoles.selector);
+            _cfg.configureRoles(address(verifier), scoreAuthority, replay);
+        }
+        {
+            RunArcade _cfg = new RunArcade(RunVerifier(address(0x1234)), address(this), IArcadeToken(IMD));
+            VM.expectRevert(RunArcade.InvalidRoles.selector);
+            _cfg.configureRoles(authority, scoreAuthority, replay);
+        }
     }
 
     function testMainnetRejectsAlternateToken() public {
@@ -346,7 +476,13 @@ contract RunArcadeTest is RunArcadeTestCase {
 
     function testNoAdminSurface() public {
         // No owner/withdraw/sweep/upgrade selectors exist; calls fall through to revert.
-        bytes4[5] memory sels = [bytes4(keccak256("renounceOwnership()")), bytes4(keccak256("withdraw(uint256)")), bytes4(keccak256("transferOwnership(address)")), bytes4(keccak256("upgradeTo(address)")), bytes4(keccak256("setWinner(uint256,uint256)"))];
+        bytes4[5] memory sels = [
+            bytes4(keccak256("renounceOwnership()")),
+            bytes4(keccak256("withdraw(uint256)")),
+            bytes4(keccak256("transferOwnership(address)")),
+            bytes4(keccak256("upgradeTo(address)")),
+            bytes4(keccak256("setWinner(uint256,uint256)"))
+        ];
         for (uint256 i; i < sels.length; i++) {
             (bool ok,) = address(arcade).call(abi.encodePacked(sels[i]));
             require(!ok, "admin selector");
@@ -450,74 +586,123 @@ contract RunArcadeTest is RunArcadeTestCase {
     function testAdmissionMutationsAndReplay() public {
         RunVerifier.Admission memory a = _adm(alice, 1, 0);
         bytes memory sig = _signAdm(a, authKey);
-        VM.prank(alice); token.approve(address(arcade), 10 * E);
+        VM.prank(alice);
+        token.approve(address(arcade), 10 * E);
 
-        RunVerifier.Admission memory m = _copy(a); m.rulesHash = keccak256("x");
-        VM.prank(alice); VM.expectRevert(RunArcade.RulesHashMismatch.selector); arcade.purchase(m, sig);
-        m = _copy(a); m.termsHash = 0;
-        VM.prank(alice); VM.expectRevert(RunVerifier.InvalidSignature.selector); arcade.purchase(m, sig);
-        m = _copy(a); m.seedCommitment = 0;
-        VM.prank(alice); VM.expectRevert(RunVerifier.InvalidSignature.selector); arcade.purchase(m, sig);
+        RunVerifier.Admission memory m = _copy(a);
+        m.rulesHash = keccak256("x");
+        VM.prank(alice);
+        VM.expectRevert(RunArcade.RulesHashMismatch.selector);
+        arcade.purchase(m, sig);
+        m = _copy(a);
+        m.termsHash = 0;
+        VM.prank(alice);
+        VM.expectRevert(RunVerifier.InvalidSignature.selector);
+        arcade.purchase(m, sig);
+        m = _copy(a);
+        m.seedCommitment = 0;
+        VM.prank(alice);
+        VM.expectRevert(RunVerifier.InvalidSignature.selector);
+        arcade.purchase(m, sig);
         // wrong signer
         bytes memory bad = _signAdm(a, replayKey);
-        VM.prank(alice); VM.expectRevert(RunVerifier.InvalidSignature.selector); arcade.purchase(a, bad);
+        VM.prank(alice);
+        VM.expectRevert(RunVerifier.InvalidSignature.selector);
+        arcade.purchase(a, bad);
         // wrong sender
-        VM.prank(bob); VM.expectRevert(RunArcade.NotWallet.selector); arcade.purchase(a, sig);
+        VM.prank(bob);
+        VM.expectRevert(RunArcade.NotWallet.selector);
+        arcade.purchase(a, sig);
         // high-s malleated signature
         bytes memory mal = _malleate(sig);
-        VM.prank(alice); VM.expectRevert(RunVerifier.InvalidSignature.selector); arcade.purchase(a, mal);
+        VM.prank(alice);
+        VM.expectRevert(RunVerifier.InvalidSignature.selector);
+        arcade.purchase(a, mal);
         // ok then replay
-        VM.prank(alice); arcade.purchase(a, sig);
-        VM.prank(alice); VM.expectRevert(RunArcade.NonceUsed.selector); arcade.purchase(a, sig);
+        VM.prank(alice);
+        arcade.purchase(a, sig);
+        VM.prank(alice);
+        VM.expectRevert(RunArcade.NonceUsed.selector);
+        arcade.purchase(a, sig);
     }
 
     function testAdmissionExpiryInclusive() public {
         RunVerifier.Admission memory a = _adm(alice, 1, 0);
         bytes memory sig = _signAdm(a, authKey);
-        VM.prank(alice); token.approve(address(arcade), E);
+        VM.prank(alice);
+        token.approve(address(arcade), E);
         VM.warp(a.expiry + 1);
-        VM.prank(alice); VM.expectRevert(RunVerifier.Expired.selector); arcade.purchase(a, sig);
+        VM.prank(alice);
+        VM.expectRevert(RunVerifier.Expired.selector);
+        arcade.purchase(a, sig);
         VM.warp(a.expiry);
-        VM.prank(alice); arcade.purchase(a, sig);
+        VM.prank(alice);
+        arcade.purchase(a, sig);
     }
 
     function testWrongEpochAndCutoff() public {
         RunVerifier.Admission memory a = _adm(alice, 1, 0);
         a.epoch = EPOCH + 1;
         bytes memory sig = _signAdm(a, authKey);
-        VM.prank(alice); VM.expectRevert(RunArcade.WrongEpoch.selector); arcade.purchase(a, sig);
+        VM.prank(alice);
+        VM.expectRevert(RunArcade.WrongEpoch.selector);
+        arcade.purchase(a, sig);
         VM.warp(arcade.entryCutoff(EPOCH) - 1);
         _buy(alice, 1, 0);
         VM.warp(arcade.entryCutoff(EPOCH));
-        a = _adm(alice, 1, 0); sig = _signAdm(a, authKey);
-        VM.prank(alice); VM.expectRevert(RunArcade.EntriesClosed.selector); arcade.purchase(a, sig);
-        a = _adm(alice, 3, 21); sig = _signAdm(a, authKey);
-        VM.prank(alice); VM.expectRevert(RunArcade.EntriesClosed.selector); arcade.purchase(a, sig);
+        a = _adm(alice, 1, 0);
+        sig = _signAdm(a, authKey);
+        VM.prank(alice);
+        VM.expectRevert(RunArcade.EntriesClosed.selector);
+        arcade.purchase(a, sig);
+        a = _adm(alice, 3, 21);
+        sig = _signAdm(a, authKey);
+        VM.prank(alice);
+        VM.expectRevert(RunArcade.EntriesClosed.selector);
+        arcade.purchase(a, sig);
         _buy(alice, 2, 3); // skins remain purchasable until week end
         require(arcade.ownsSkin(alice, 3));
     }
 
     // ------------------------------------------------------------ inventory
     function testSkinsOnceAndBounds() public {
-        for (uint256 s = 1; s <= 20; s++) _buy(alice, 2, s);
-        for (uint256 s = 1; s <= 20; s++) require(arcade.ownsSkin(alice, s));
+        for (uint256 s = 1; s <= 20; s++) {
+            _buy(alice, 2, s);
+        }
+        for (uint256 s = 1; s <= 20; s++) {
+            require(arcade.ownsSkin(alice, s));
+        }
         require(!arcade.ownsSkin(bob, 5));
         RunVerifier.Admission memory a = _adm(alice, 2, 4);
         bytes memory sig = _signAdm(a, authKey);
-        VM.prank(alice); token.approve(address(arcade), 5 * E);
-        VM.prank(alice); VM.expectRevert(RunArcade.AlreadyOwned.selector); arcade.purchase(a, sig);
+        VM.prank(alice);
+        token.approve(address(arcade), 5 * E);
+        VM.prank(alice);
+        VM.expectRevert(RunArcade.AlreadyOwned.selector);
+        arcade.purchase(a, sig);
         uint256[3] memory badSkus = [uint256(0), 21, 22];
         for (uint256 i; i < 3; i++) {
-            a = _adm(bob, 2, badSkus[i]); sig = _signAdm(a, authKey);
-            VM.prank(bob); token.approve(address(arcade), 5 * E);
-            VM.prank(bob); VM.expectRevert(RunArcade.BadAction.selector); arcade.purchase(a, sig);
+            a = _adm(bob, 2, badSkus[i]);
+            sig = _signAdm(a, authKey);
+            VM.prank(bob);
+            token.approve(address(arcade), 5 * E);
+            VM.prank(bob);
+            VM.expectRevert(RunArcade.BadAction.selector);
+            arcade.purchase(a, sig);
         }
-        a = _adm(bob, 9, 0); sig = _signAdm(a, authKey);
-        VM.prank(bob); VM.expectRevert(RunArcade.BadAction.selector); arcade.purchase(a, sig);
+        a = _adm(bob, 9, 0);
+        sig = _signAdm(a, authKey);
+        VM.prank(bob);
+        VM.expectRevert(RunArcade.BadAction.selector);
+        arcade.purchase(a, sig);
         // entry with unowned skin
-        a = _adm(bob, 1, 5); sig = _signAdm(a, authKey);
-        VM.prank(bob); token.approve(address(arcade), E);
-        VM.prank(bob); VM.expectRevert(RunArcade.SkinNotOwned.selector); arcade.purchase(a, sig);
+        a = _adm(bob, 1, 5);
+        sig = _signAdm(a, authKey);
+        VM.prank(bob);
+        token.approve(address(arcade), E);
+        VM.prank(bob);
+        VM.expectRevert(RunArcade.SkinNotOwned.selector);
+        arcade.purchase(a, sig);
         uint256 id = _buy(alice, 1, 5);
         require(arcade.entryOf(id).skin == 5);
     }
@@ -528,10 +713,16 @@ contract RunArcadeTest is RunArcadeTestCase {
         require(arcade.royalActive(alice));
         RunVerifier.Admission memory a = _adm(alice, 3, 21);
         bytes memory sig = _signAdm(a, authKey);
-        VM.prank(alice); token.approve(address(arcade), 10 * E);
-        VM.prank(alice); VM.expectRevert(RunArcade.RoyalActive.selector); arcade.purchase(a, sig);
-        a = _adm(alice, 3, 7); sig = _signAdm(a, authKey);
-        VM.prank(alice); VM.expectRevert(RunArcade.BadAction.selector); arcade.purchase(a, sig);
+        VM.prank(alice);
+        token.approve(address(arcade), 10 * E);
+        VM.prank(alice);
+        VM.expectRevert(RunArcade.RoyalActive.selector);
+        arcade.purchase(a, sig);
+        a = _adm(alice, 3, 7);
+        sig = _signAdm(a, authKey);
+        VM.prank(alice);
+        VM.expectRevert(RunArcade.BadAction.selector);
+        arcade.purchase(a, sig);
         uint256 royalEntry = _buy(alice, 1, 0);
         require(!arcade.entryOf(plain).royal && arcade.entryOf(royalEntry).royal);
         // expires at week end; repurchase next week allowed
@@ -545,15 +736,19 @@ contract RunArcadeTest is RunArcadeTestCase {
         VM.warp(arcade.epochStart(EPOCH) + 1000);
         RunVerifier.Score memory s = _score(royalEntry, 50);
         s.royal = false;
-        bytes memory s1 = _sigScore(s, scoreKey); bytes memory s2 = _sigScore(s, replayKey);
-        VM.expectRevert(RunArcade.ScoreMismatch.selector); arcade.submitScore(s, s1, s2);
+        bytes memory s1 = _sigScore(s, scoreKey);
+        bytes memory s2 = _sigScore(s, replayKey);
+        VM.expectRevert(RunArcade.ScoreMismatch.selector);
+        arcade.submitScore(s, s1, s2);
         _submit(royalEntry, 50);
         _submit(plain, 40);
         require(arcade.weekOf(EPOCH).bestEntryId == royalEntry);
     }
 
     function testEntryIdsMonotonic() public {
-        for (uint256 i = 1; i <= 5; i++) require(_buy(i % 2 == 0 ? bob : alice, 1, 0) == i);
+        for (uint256 i = 1; i <= 5; i++) {
+            require(_buy(i % 2 == 0 ? bob : alice, 1, 0) == i);
+        }
         require(arcade.lastEntryId() == 5);
         require(arcade.entryOf(3).entryBlock == block.number);
     }
@@ -564,25 +759,42 @@ contract RunArcadeTest is RunArcadeTestCase {
         RunVerifier.Score memory s = _score(id, 123);
         bytes memory a1 = _sigScore(s, scoreKey);
         bytes memory r1 = _sigScore(s, replayKey);
-        RunVerifier.Score memory m = _copyS(s); m.distanceMeters = 124;
-        VM.expectRevert(RunVerifier.InvalidSignature.selector); arcade.submitScore(m, a1, r1);
-        m = _copyS(s); m.replayHash = 0;
-        VM.expectRevert(RunVerifier.InvalidSignature.selector); arcade.submitScore(m, a1, r1);
-        m = _copyS(s); m.seedCommitment = 0;
-        VM.expectRevert(RunArcade.ScoreMismatch.selector); arcade.submitScore(m, a1, r1);
-        m = _copyS(s); m.rulesHash = 0;
-        VM.expectRevert(RunArcade.ScoreMismatch.selector); arcade.submitScore(m, a1, r1);
-        m = _copyS(s); m.wallet = bob;
-        VM.expectRevert(RunArcade.ScoreMismatch.selector); arcade.submitScore(m, a1, r1);
-        m = _copyS(s); m.sessionId = bytes32(uint256(99));
-        VM.expectRevert(RunArcade.UnknownEntry.selector); arcade.submitScore(m, a1, r1);
+        RunVerifier.Score memory m = _copyS(s);
+        m.distanceMeters = 124;
+        VM.expectRevert(RunVerifier.InvalidSignature.selector);
+        arcade.submitScore(m, a1, r1);
+        m = _copyS(s);
+        m.replayHash = 0;
+        VM.expectRevert(RunVerifier.InvalidSignature.selector);
+        arcade.submitScore(m, a1, r1);
+        m = _copyS(s);
+        m.seedCommitment = 0;
+        VM.expectRevert(RunArcade.ScoreMismatch.selector);
+        arcade.submitScore(m, a1, r1);
+        m = _copyS(s);
+        m.rulesHash = 0;
+        VM.expectRevert(RunArcade.ScoreMismatch.selector);
+        arcade.submitScore(m, a1, r1);
+        m = _copyS(s);
+        m.wallet = bob;
+        VM.expectRevert(RunArcade.ScoreMismatch.selector);
+        arcade.submitScore(m, a1, r1);
+        m = _copyS(s);
+        m.sessionId = bytes32(uint256(99));
+        VM.expectRevert(RunArcade.UnknownEntry.selector);
+        arcade.submitScore(m, a1, r1);
         bytes memory admissionKeyScore = _sigScore(s, authKey);
-        VM.expectRevert(RunVerifier.InvalidSignature.selector); arcade.submitScore(s, admissionKeyScore, r1);
-        VM.expectRevert(RunVerifier.InvalidSignature.selector); arcade.submitScore(s, a1, a1); // same signer twice
-        VM.expectRevert(RunVerifier.InvalidSignature.selector); arcade.submitScore(s, r1, a1); // swapped
-        VM.expectRevert(RunVerifier.InvalidSignature.selector); arcade.submitScore(s, a1, _malleate(r1));
+        VM.expectRevert(RunVerifier.InvalidSignature.selector);
+        arcade.submitScore(s, admissionKeyScore, r1);
+        VM.expectRevert(RunVerifier.InvalidSignature.selector); // same signer twice
+        arcade.submitScore(s, a1, a1);
+        VM.expectRevert(RunVerifier.InvalidSignature.selector); // swapped
+        arcade.submitScore(s, r1, a1);
+        VM.expectRevert(RunVerifier.InvalidSignature.selector);
+        arcade.submitScore(s, a1, _malleate(r1));
         arcade.submitScore(s, a1, r1);
-        VM.expectRevert(RunArcade.AlreadyScored.selector); arcade.submitScore(s, a1, r1);
+        VM.expectRevert(RunArcade.AlreadyScored.selector);
+        arcade.submitScore(s, a1, r1);
         require(arcade.entryOf(id).scored && arcade.weekOf(EPOCH).bestMeters == 123);
     }
 
@@ -591,16 +803,21 @@ contract RunArcadeTest is RunArcadeTestCase {
         uint256 id2 = _buy(bob, 1, 0);
         VM.warp(arcade.epochEnd(EPOCH) - 1);
         RunVerifier.Score memory s = _score(id, 10);
-        bytes memory a1 = _sigScore(s, scoreKey); bytes memory r1 = _sigScore(s, replayKey);
+        bytes memory a1 = _sigScore(s, scoreKey);
+        bytes memory r1 = _sigScore(s, replayKey);
         VM.warp(arcade.epochEnd(EPOCH)); // signature still within inclusive expiry, but week closed
         require(block.timestamp <= s.expiry);
-        VM.expectRevert(RunArcade.ScoreAfterClose.selector); arcade.submitScore(s, a1, r1);
+        VM.expectRevert(RunArcade.ScoreAfterClose.selector);
+        arcade.submitScore(s, a1, r1);
         VM.warp(arcade.epochEnd(EPOCH) - 1);
         arcade.submitScore(s, a1, r1);
         // expired score signature
-        s = _score(id2, 10); s.expiry = block.timestamp - 1;
-        a1 = _sigScore(s, scoreKey); r1 = _sigScore(s, replayKey);
-        VM.expectRevert(RunVerifier.Expired.selector); arcade.submitScore(s, a1, r1);
+        s = _score(id2, 10);
+        s.expiry = block.timestamp - 1;
+        a1 = _sigScore(s, scoreKey);
+        r1 = _sigScore(s, replayKey);
+        VM.expectRevert(RunVerifier.Expired.selector);
+        arcade.submitScore(s, a1, r1);
     }
 
     function testScoreCeilingUsesRuntimeBounds() public {
@@ -608,7 +825,8 @@ contract RunArcadeTest is RunArcadeTestCase {
         RunVerifier.Score memory s = _score(id, arcade.MAX_SCORE_METERS() + 1);
         bytes memory scoreSig = _sigScore(s, scoreKey);
         bytes memory replaySig = _sigScore(s, replayKey);
-        VM.expectRevert(RunArcade.ScoreTooHigh.selector); arcade.submitScore(s, scoreSig, replaySig);
+        VM.expectRevert(RunArcade.ScoreTooHigh.selector);
+        arcade.submitScore(s, scoreSig, replaySig);
 
         s = _score(id, arcade.MAX_SCORE_METERS());
         arcade.submitScore(s, _sigScore(s, scoreKey), _sigScore(s, replayKey));
@@ -643,15 +861,19 @@ contract RunArcadeTest is RunArcadeTestCase {
         uint256 a = _buy(alice, 1, 0);
         uint256 b = _buy(bob, 1, 0);
         _buy(bob, 2, 1);
-        _submit(a, 10); _submit(b, 20);
-        VM.expectRevert(RunArcade.WeekOpen.selector); arcade.settle();
+        _submit(a, 10);
+        _submit(b, 20);
+        VM.expectRevert(RunArcade.WeekOpen.selector);
+        arcade.settle();
         _toEnd(EPOCH);
         uint256 b0 = token.balanceOf(bob);
-        VM.prank(address(0xCAFE)); arcade.settle(); // permissionless
+        VM.prank(address(0xCAFE)); // permissionless
+        arcade.settle();
         require(token.balanceOf(bob) - b0 == 3.5e18, "pot");
         require(token.balanceOf(address(arcade)) == 0 && arcade.liabilities() == 0);
         require(arcade.weekOf(EPOCH).settled && arcade.nextUnsettledEpoch() == EPOCH + 1);
-        VM.expectRevert(RunArcade.WeekOpen.selector); arcade.settle();
+        VM.expectRevert(RunArcade.WeekOpen.selector);
+        arcade.settle();
     }
 
     function testMultiweekRolloverNoLoss() public {
@@ -664,7 +886,10 @@ contract RunArcadeTest is RunArcadeTestCase {
         VM.warp(arcade.epochEnd(EPOCH + 3) + 5 * weeksSec());
         uint256 total = token.balanceOf(address(arcade));
         require(total == 8e18 && arcade.liabilities() == total);
-        for (uint256 i; i < 3; i++) { arcade.settle(); _conserved(); }
+        for (uint256 i; i < 3; i++) {
+            arcade.settle();
+            _conserved();
+        }
         require(arcade.weekOf(EPOCH + 3).pot == total);
         uint256 a0 = token.balanceOf(alice);
         require(arcade.settle() == EPOCH + 3);
@@ -675,11 +900,14 @@ contract RunArcadeTest is RunArcadeTestCase {
         require(arcade.nextUnsettledEpoch() == EPOCH + 5);
     }
 
-    function weeksSec() internal pure returns (uint256) { return 604_800; }
+    function weeksSec() internal pure returns (uint256) {
+        return 604_800;
+    }
 
     function testDonationAccounting() public {
         _buy(alice, 1, 0);
-        VM.prank(bob); token.transfer(address(arcade), 3 * E);
+        VM.prank(bob);
+        token.transfer(address(arcade), 3 * E);
         require(arcade.liabilities() == E / 2);
         _conserved();
         require(arcade.absorbDonations() == 3 * E);
@@ -693,28 +921,30 @@ contract RunArcadeTest is RunArcadeTestCase {
         require(token.balanceOf(bob) - b0 == 4e18 && token.balanceOf(address(arcade)) == 0);
     }
 
-    function testSettleFailedPayoutReverts() public {
+    /// CR-05: a false-returning payout is deferred to unpaid(winner); settlement still advances.
+    function testSettleFailedPayoutDefers() public {
         uint256 id = _buy(alice, 1, 0);
         _submit(id, 1);
         _toEnd(EPOCH);
         token.setMode(MockIMD.Mode.FalsePayment);
-        VM.expectRevert(RunArcade.TokenTransferFailed.selector); arcade.settle();
-        require(!arcade.weekOf(EPOCH).settled);
-        token.setMode(MockIMD.Mode.Honest);
         arcade.settle();
+        require(arcade.weekOf(EPOCH).settled && arcade.nextUnsettledEpoch() == EPOCH + 1, "advanced");
+        require(arcade.unpaid(alice) == E / 2 && arcade.liabilities() == E / 2, "deferred");
+        token.setMode(MockIMD.Mode.Honest);
+        arcade.claim(alice);
+        require(arcade.unpaid(alice) == 0 && arcade.liabilities() == 0, "claimed");
     }
 
-    function testSettlementSupplyChangeReverts() public {
+    /// CR-05: settlement never stalls on token side effects; an exact payout is final even if the token
+    /// mints elsewhere (the real IMD has no such hook). Purchases still reject supply changes.
+    function testSettlementSupplyChangeDoesNotStall() public {
         uint256 id = _buy(alice, 1, 0);
         _submit(id, 1);
         _toEnd(EPOCH);
-        uint256 supply = token.totalSupply();
         token.setMode(MockIMD.Mode.MintOnSettlementPayment);
-        VM.expectRevert(RunArcade.TokenSupplyChanged.selector); arcade.settle();
-        require(!arcade.weekOf(EPOCH).settled && token.totalSupply() == supply, "payout rollback");
-        token.setMode(MockIMD.Mode.Honest);
         arcade.settle();
-        require(token.totalSupply() == supply, "payout supply");
+        require(arcade.weekOf(EPOCH).settled && arcade.nextUnsettledEpoch() == EPOCH + 1, "advanced");
+        require(token.balanceOf(address(arcade)) >= arcade.liabilities(), "backed");
     }
 
     function testFuzzConservation(uint8 n, uint256 seed) public {
@@ -722,9 +952,17 @@ contract RunArcadeTest is RunArcadeTestCase {
         for (uint256 i; i < uint256(n) % 12; i++) {
             uint256 r = uint256(keccak256(abi.encode(seed, i)));
             address w = r & 1 == 0 ? alice : bob;
-            if (r % 3 == 0) { uint256 id = _buy(w, 1, 0); paid += E; _submit(id, r % 1000); }
-            else if (r % 3 == 1 && !arcade.royalActive(w)) { _buy(w, 3, 21); paid += 10 * E; }
-            else if (!arcade.ownsSkin(w, 1 + r % 20)) { _buy(w, 2, 1 + r % 20); paid += 5 * E; }
+            if (r % 3 == 0) {
+                uint256 id = _buy(w, 1, 0);
+                paid += E;
+                _submit(id, r % 1000);
+            } else if (r % 3 == 1 && !arcade.royalActive(w)) {
+                _buy(w, 3, 21);
+                paid += 10 * E;
+            } else if (!arcade.ownsSkin(w, 1 + r % 20)) {
+                _buy(w, 2, 1 + r % 20);
+                paid += 5 * E;
+            }
             _conserved();
         }
         require(token.balanceOf(address(arcade)) == paid / 2 && arcade.liabilities() == paid / 2);
@@ -738,16 +976,43 @@ contract RunArcadeTest is RunArcadeTestCase {
 
     // ------------------------------------------------------------ utils
     function _copy(RunVerifier.Admission memory a) internal pure returns (RunVerifier.Admission memory) {
-        return RunVerifier.Admission(a.wallet, a.action, a.sku, a.epoch, a.nonce, a.expiry, a.rulesHash, a.termsHash, a.policyHash, a.seedCommitment);
+        return RunVerifier.Admission(
+            a.wallet,
+            a.action,
+            a.sku,
+            a.epoch,
+            a.nonce,
+            a.expiry,
+            a.rulesHash,
+            a.termsHash,
+            a.policyHash,
+            a.seedCommitment
+        );
     }
 
     function _copyS(RunVerifier.Score memory s) internal pure returns (RunVerifier.Score memory) {
-        return RunVerifier.Score(s.wallet, s.sessionId, s.epoch, s.distanceMeters, s.royal, s.seedCommitment, s.rulesHash, s.replayHash, s.expiry);
+        return RunVerifier.Score(
+            s.wallet,
+            s.sessionId,
+            s.epoch,
+            s.distanceMeters,
+            s.royal,
+            s.seedCommitment,
+            s.rulesHash,
+            s.replayHash,
+            s.expiry
+        );
     }
 
     function _malleate(bytes memory sig) internal pure returns (bytes memory) {
-        bytes32 r; bytes32 s; uint8 v;
-        assembly { r := mload(add(sig, 32)) s := mload(add(sig, 64)) v := byte(0, mload(add(sig, 96))) }
+        bytes32 r;
+        bytes32 s;
+        uint8 v;
+        assembly {
+            r := mload(add(sig, 32))
+            s := mload(add(sig, 64))
+            v := byte(0, mload(add(sig, 96)))
+        }
         uint256 n = 0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141;
         return abi.encodePacked(r, bytes32(n - uint256(s)), v == 27 ? uint8(28) : uint8(27));
     }

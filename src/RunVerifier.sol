@@ -30,8 +30,7 @@ contract RunVerifier {
         uint256 expiry;
     }
 
-    bytes32 public constant ADMISSION_TYPEHASH =
-        keccak256(
+    bytes32 public constant ADMISSION_TYPEHASH = keccak256(
         "Admission(address wallet,uint8 action,uint256 sku,uint256 epoch,uint256 nonce,uint256 expiry,bytes32 rulesHash,bytes32 termsHash,bytes32 policyHash,bytes32 seedCommitment)"
     );
     bytes32 public constant SCORE_TYPEHASH = keccak256(
@@ -109,9 +108,24 @@ contract RunVerifier {
     }
 
     /// @notice Archive-only v1 derivation, explicitly named; v3 signatures never use this course.
-    function deriveSeedLegacyV1(uint256 entryId, bytes32 seedSecret, bytes32 seedBlockHash) external view returns (uint32) {
+    function deriveSeedLegacyV1(uint256 entryId, bytes32 seedSecret, bytes32 seedBlockHash)
+        external
+        view
+        returns (uint32)
+    {
         return uint32(
-            uint256(keccak256(abi.encode(keccak256("PEPE_RUN_SEED_DERIVE_V1"), block.chainid, msg.sender, entryId, seedSecret, seedBlockHash)))
+            uint256(
+                keccak256(
+                    abi.encode(
+                        keccak256("PEPE_RUN_SEED_DERIVE_V1"),
+                        block.chainid,
+                        msg.sender,
+                        entryId,
+                        seedSecret,
+                        seedBlockHash
+                    )
+                )
+            )
         );
     }
 

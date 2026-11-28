@@ -74,8 +74,10 @@ contract RunArcade {
 
     uint256 public lastEntryId;
     uint256 public nextUnsettledEpoch;
-    uint256 public liabilities; // sum of unsettled week pots; equals token balance minus unabsorbed donations
+    uint256 public liabilities; // unsettled week pots plus unpaid winner amounts; equals token balance minus unabsorbed donations
     uint256 private _lock = 1;
+    /// @notice CR-05: deferred winner payouts, counted inside liabilities until claimed.
+    mapping(address => uint256) public unpaid;
 
     mapping(uint256 => Entry) private _entries;
     mapping(uint256 => Week) private _weeks;
@@ -87,21 +89,45 @@ contract RunArcade {
     mapping(bytes32 => bool) public seedCommitmentUsed;
 
     // ---------------------------------------------------------------- events
-    event AdmissionConsumed(uint256 indexed entryId, address indexed wallet, uint256 indexed epoch, uint8 action, uint256 sku, uint256 nonce, bytes32 seedCommitment, bytes32 rulesHash, bytes32 termsHash, bytes32 policyHash);
-    event EntryPurchased(uint256 indexed entryId, address indexed wallet, uint256 indexed epoch, bool royal, uint256 price);
+    event AdmissionConsumed(
+        uint256 indexed entryId,
+        address indexed wallet,
+        uint256 indexed epoch,
+        uint8 action,
+        uint256 sku,
+        uint256 nonce,
+        bytes32 seedCommitment,
+        bytes32 rulesHash,
+        bytes32 termsHash,
+        bytes32 policyHash
+    );
+    event EntryPurchased(
+        uint256 indexed entryId, address indexed wallet, uint256 indexed epoch, bool royal, uint256 price
+    );
     event SkinPurchased(address indexed wallet, uint256 indexed sku, uint256 price);
     event RoyalPurchased(address indexed wallet, uint256 indexed epoch, uint256 price);
     /// @param burned Amount transferred to SINK. The field name is retained for existing indexers.
     event Distributed(uint256 indexed epoch, uint256 jackpot, uint256 burned, uint256 developer);
-    event ScoreRecorded(uint256 indexed entryId, address indexed wallet, uint256 indexed epoch, uint256 distanceMeters, bytes32 replayHash);
+    event ScoreRecorded(
+        uint256 indexed entryId,
+        address indexed wallet,
+        uint256 indexed epoch,
+        uint256 distanceMeters,
+        bytes32 replayHash
+    );
     event WeekSettled(uint256 indexed epoch, uint256 indexed winnerEntryId, address indexed winner, uint256 amount);
     event JackpotRolledOver(uint256 indexed fromEpoch, uint256 indexed toEpoch, uint256 amount);
     event DonationAbsorbed(uint256 indexed epoch, uint256 amount);
-    event RolesConfigured(address indexed admissionAuthority, address indexed scoreAuthority, address indexed replayVerifier);
+    event RolesConfigured(
+        address indexed admissionAuthority, address indexed scoreAuthority, address indexed replayVerifier
+    );
     event PurchasesPausedSet(bool paused);
+    event PayoutDeferred(uint256 indexed epoch, address indexed winner, uint256 amount);
+    event PayoutClaimed(address indexed winner, uint256 amount);
 
     // ---------------------------------------------------------------- errors
     error InvalidRoles();
+    error NothingUnpaid();
     error Reentrancy();
     error NotWallet();
     error WrongEpoch();
@@ -282,7 +308,9 @@ contract RunArcade {
         } else {
             revert BadAction();
         }
-        emit AdmissionConsumed(entryId, a.wallet, epoch, a.action, a.sku, a.nonce, a.seedCommitment, a.rulesHash, a.termsHash, a.policyHash);
+        emit AdmissionConsumed(
+            entryId, a.wallet, epoch, a.action, a.sku, a.nonce, a.seedCommitment, a.rulesHash, a.termsHash, a.policyHash
+        );
         _collect(a.wallet, epoch, price);
     }
 
@@ -371,18 +399,38 @@ contract RunArcade {
         }
         address winner = _entries[w.bestEntryId].wallet;
         w.pot = 0;
-        liabilities -= amount;
         emit WeekSettled(epoch, w.bestEntryId, winner, amount);
-        if (amount != 0) {
-            uint256 bal0 = IMD.balanceOf(address(this));
-            uint256 win0 = IMD.balanceOf(winner);
-            uint256 supply0 = IMD.totalSupply();
-            _call(abi.encodeCall(IArcadeToken.transfer, (winner, amount)));
-            if (IMD.balanceOf(address(this)) + amount != bal0 || IMD.balanceOf(winner) != win0 + amount) {
-                revert TokenTransferFailed();
-            }
-            if (IMD.totalSupply() != supply0) revert TokenSupplyChanged();
+        if (amount == 0) return epoch;
+        // CR-05: a failed or inexact payout never stalls the queue; the unpaid remainder stays a liability.
+        uint256 bal0 = IMD.balanceOf(address(this));
+        uint256 win0 = IMD.balanceOf(winner);
+        (bool ok, bytes memory ret) = address(IMD).call(abi.encodeCall(IArcadeToken.transfer, (winner, amount)));
+        ok = ok && (ret.length == 0 || (ret.length == 32 && abi.decode(ret, (uint256)) == 1));
+        uint256 bal1 = IMD.balanceOf(address(this));
+        uint256 sent = bal1 < bal0 ? bal0 - bal1 : 0;
+        if (sent > amount) sent = amount;
+        liabilities -= sent;
+        if (ok && sent == amount && IMD.balanceOf(winner) == win0 + amount) return epoch;
+        uint256 owed = amount - sent;
+        if (owed != 0) {
+            unpaid[winner] += owed;
+            emit PayoutDeferred(epoch, winner, owed);
         }
+    }
+
+    /// @notice Permissionless retry of a deferred payout; pays exactly the recorded amount to `winner` only.
+    function claim(address winner) external nonReentrant returns (uint256 amount) {
+        amount = unpaid[winner];
+        if (amount == 0) revert NothingUnpaid();
+        unpaid[winner] = 0;
+        liabilities -= amount;
+        uint256 bal0 = IMD.balanceOf(address(this));
+        uint256 win0 = IMD.balanceOf(winner);
+        _call(abi.encodeCall(IArcadeToken.transfer, (winner, amount)));
+        if (IMD.balanceOf(address(this)) + amount != bal0 || IMD.balanceOf(winner) != win0 + amount) {
+            revert TokenTransferFailed();
+        }
+        emit PayoutClaimed(winner, amount);
     }
 
     /// @notice Permissionless: credits IMD sent directly to this contract to the current week's pot.
