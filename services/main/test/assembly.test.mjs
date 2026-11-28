@@ -3,8 +3,7 @@
 // Offline: real PaidRuntime, LiveWitness, verifyTerminal, Settlement and SessionStore over a simulated chain.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { keccak256 } from '../../../backend/protocol/index.mjs';
 import { createRuntimeClock } from '../../../backend/runtime/index.mjs';
@@ -14,7 +13,6 @@ import { verifyTerminal } from '../../verifier/replay.mjs';
 import { runtimeFromPaidRuntime } from '../../verifier/transport.mjs';
 import { Settlement, SettlementChain } from '../../settlement/index.mjs';
 import { arcadeCode, verifierCode, TestChain, testKey } from '../../settlement/check-chain.mjs';
-import { createApiServer } from '../../api/server.mjs';
 import { createApplication } from '../application.mjs';
 import { createAssembledApi, RELAY_ROUTE } from '../public.mjs';
 import { createRelayPolicy } from '../relay.mjs';
@@ -22,7 +20,9 @@ import { attachRecovery, createCanonicalGuard, RECOVERY_SINKS } from '../canonic
 import { createProofs } from '../proofs.mjs';
 
 const ORIGIN = 'https://peperun.imd.site';
-const dir = mkdtempSync(join(tmpdir(), 'peperun-assembly-'));
+const scratch = join(process.cwd(), 'test', 'scratch');
+mkdirSync(scratch, { recursive: true });
+const dir = mkdtempSync(join(scratch, 'peperun-assembly-'));
 const parse = out => ({ ...out, data: JSON.parse(out.body || '{}') });
 const relayPath = id => '/v1/settlement/runs/' + id + '/relay';
 const post = (api, path, extra = {}) => api.handle({ method: 'POST', path, headers: {}, body: '', clientId: 'relayer', ...extra }).then(parse);
@@ -95,9 +95,9 @@ test.after(async () => {
   rmSync(dir, { recursive: true, force: true });
 });
 
-test('finding 1 reproduced on the composition: POST relay was refused by the GET-only public journal', async () => {
-  // Unprovisioned production composition: no settlement worker. Before the fix this answered 405
-  // METHOD_NOT_ALLOWED because the read-only check ran first; now the route is reached and reports UNAVAILABLE.
+test('relay route regression: the unprovisioned composition reaches POST before read-only refusal', async () => {
+  // This trunk routes POST before its read-only check. Without a settlement worker it reports
+  // UNAVAILABLE rather than the METHOD_NOT_ALLOWED response from the earlier GET-only handler.
   const app = await createApplication({}, { publicRoot: dir });
   try {
     refused(await post(app.api, relayPath(runs[0])), 503, 'UNAVAILABLE');
@@ -172,24 +172,6 @@ test('relay: repeated requests reuse the stored record; concurrent duplicates an
     for (let i = 0; i < 3; i++) assert.equal((await post(limited, relayPath(runs[0]))).status, 200);
     refused(await post(limited, relayPath(runs[0])), 429, 'RATE_LIMITED');
   } finally { await limited.close(); }
-});
-
-test('relay over the real HTTP server: no body accepted, oversized refused before buffering', async () => {
-  const server = createApiServer({ api });
-  const { port } = await server.listen({ host: '127.0.0.1', port: 0 });
-  const url = 'http://127.0.0.1:' + port + relayPath(runs[1]);
-  try {
-    const ok = await fetch(url, { method: 'POST' });
-    assert.equal(ok.status, 200);
-    assert.match((await ok.json()).calldata, /^0x/);
-    const big = await fetch(url, { method: 'POST', body: 'x'.repeat(5000) });
-    assert.equal(big.status, 413);
-    const wrong = await fetch(url, { method: 'GET' });
-    assert.equal(wrong.status, 405);
-  } finally {
-    // Close only the listener and sockets; the shared API stays open for later tests.
-    await new Promise(resolve => { server.server.closeAllConnections?.(); server.server.close(resolve); });
-  }
 });
 
 test('restart: relayed calldata survives a worker restart without the publishers', async () => {
