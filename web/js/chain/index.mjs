@@ -4,7 +4,7 @@ export { PINNED } from './pinned.mjs';
 export { SUPPORTED_WALLETS, createProviderRegistry, createWalletSession, validateAnnouncement, walletErrorCode } from './provider.mjs';
 export {
   SINK, DEV, MAINNET_IMD, ACTION, PRICE_UNITS, SPLIT_BPS, SINK_DISCLOSURE,
-  parseDeploymentConfig, createReader, verifyDeployment, contractReads, maskImmutables,
+  parseDeploymentConfig, createReader, verifyDeployment, contractReads, maskImmutables, readPurchaseState, assertPurchaseReady, EVENT,
 } from './contract.mjs';
 export { createApiClient, validateChallenge, validateQuote, expectedSiweMessage } from './api.mjs';
 export { createPurchaseFlow, waitForReceipt, parsePurchaseLogs, purchaseCalldata, approveCalldata } from './purchase.mjs';
@@ -24,8 +24,11 @@ export async function loadDeploymentConfig(url, { fetch = globalThis.fetch } = {
 }
 
 /**
- * Readiness of the paid path for the connected wallet: chain 1, verified deployment, server gates open.
- * Returns {paid:false, reasons} instead of throwing so the UI can keep free play available.
+ * Readiness of the paid path for the connected wallet: chain 1, verified deployment identity, storage-backed
+ * purchase state (roles configured and matching the published descriptor, purchases not paused), server gates open.
+ * Returns {paid:false, reasons, deployment} instead of throwing so the UI keeps free play available.
+ * `deployment` is returned whenever identity verified, even when purchases are closed, so read-only paths
+ * (skin restore from wallet ownership, Royal status, payouts) never depend on purchase approval.
  */
 export async function paidReadiness({ walletSession, api, deploymentConfig }) {
   const reasons = [];
@@ -35,6 +38,8 @@ export async function paidReadiness({ walletSession, api, deploymentConfig }) {
     try { deployment = await verifyDeployment(createReader(walletSession.request), deploymentConfig); }
     catch (e) { reasons.push({ code: e.code ?? 'DEPLOYMENT_INVALID', component: 'contract' }); }
   }
-  try { await api.assertPaidOpen(); } catch (e) { for (const r of e.reasons ?? [{ code: e.code, component: 'api' }]) reasons.push(r); }
+  if (deployment && deployment.purchase?.ready !== true) for (const r of deployment.purchase?.reasons ?? [{ code: 'PURCHASE_STATE_UNKNOWN' }]) reasons.push(r);
+  if (!api || typeof api.assertPaidOpen !== 'function') reasons.push({ code: 'API_NOT_CONFIGURED', component: 'api' });
+  else { try { await api.assertPaidOpen(); } catch (e) { for (const r of e.reasons ?? [{ code: e.code, component: 'api' }]) reasons.push(r); } }
   return Object.freeze({ paid: reasons.length === 0, reasons: Object.freeze(reasons), deployment });
 }

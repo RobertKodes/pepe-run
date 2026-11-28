@@ -1,7 +1,7 @@
 // Deployment configuration, on-chain identity verification and read-only contract access.
 import { PINNED } from './pinned.mjs';
 import {
-  fail, isAddress, isHex, sameAddress, keccak256, encodeCall, decodeWords, decodeString, quantity, toQuantity, checksumAddress,
+  ChainError, fail, isAddress, isHex, sameAddress, keccak256, encodeCall, decodeWords, decodeString, quantity, toQuantity, checksumAddress,
 } from './abi.mjs';
 
 export const SINK = '0x000000000000000000000000000000000000dEaD';
@@ -18,48 +18,56 @@ export const SIG = Object.freeze({
   approve: 'approve(address,uint256)', allowance: 'allowance(address,address)', balanceOf: 'balanceOf(address)',
   decimals: 'decimals()', symbol: 'symbol()', name: 'name()', totalSupply: 'totalSupply()',
 });
+// Event topics come from the compiled ABI (pinned.mjs); the literal signature is a cross-check against ABI drift.
+const topic = (name, sig) => { const e = PINNED.RunArcade.events?.[name]; if (!e || e.signature !== sig) fail('PINS_INVALID', `event ${name}`); return e.topic0; };
 export const EVENT = Object.freeze({
-  AdmissionConsumed: keccak256(new TextEncoder().encode('AdmissionConsumed(uint256,address,uint256,uint8,uint256,uint256,bytes32,bytes32,bytes32,bytes32)')),
-  EntryPurchased: keccak256(new TextEncoder().encode('EntryPurchased(uint256,address,uint256,bool,uint256)')),
+  AdmissionConsumed: topic('AdmissionConsumed', 'AdmissionConsumed(uint256,address,uint256,uint8,uint256,uint256,bytes32,bytes32,bytes32,bytes32)'),
+  EntryPurchased: topic('EntryPurchased', 'EntryPurchased(uint256,address,uint256,bool,uint256)'),
 });
+const ROLE_KEYS = Object.freeze([['admissionAuthority', 'ADMISSION_AUTHORITY'], ['scoreAuthority', 'SCORE_AUTHORITY'], ['replayVerifier', 'REPLAY_VERIFIER']]);
 
 /**
  * Validate a deployment descriptor (deployments/chain-1.json schema peperun.deployment-config/1).
  * Every value must be supplied by the operators; nothing is defaulted. Missing values => DEPLOYMENT_MISSING.
+ * `requireRoles:false` (browser) accepts null role addresses: RunArcade's roles are storage set once by
+ * configureRoles(), so the browser reads them on-chain and only purchase readiness depends on them.
  */
-export function parseDeploymentConfig(cfg) {
+export function parseDeploymentConfig(cfg, { requireRoles = true } = {}) {
   if (!cfg || typeof cfg !== 'object') fail('DEPLOYMENT_MISSING', 'no configuration');
   if (cfg.schema !== 'peperun.deployment-config/1') fail('DEPLOYMENT_INVALID', 'schema');
   if (cfg.chainId !== 1) fail('DEPLOYMENT_INVALID', 'chainId must be 1');
-  const need = {
-    'deployed.RunArcade': cfg.deployed?.RunArcade, 'deployed.RunVerifier': cfg.deployed?.RunVerifier, 'token.address': cfg.token?.address,
-    'roles.admissionAuthority': cfg.roles?.admissionAuthority, 'roles.scoreAuthority': cfg.roles?.scoreAuthority, 'roles.replayVerifier': cfg.roles?.replayVerifier,
-  };
+  const need = { 'deployed.RunArcade': cfg.deployed?.RunArcade, 'deployed.RunVerifier': cfg.deployed?.RunVerifier, 'token.address': cfg.token?.address };
+  const roleIn = Object.fromEntries(ROLE_KEYS.map(([k]) => [`roles.${k}`, cfg.roles?.[k]]));
+  const rolesGiven = Object.values(roleIn).filter(v => v != null).length;
+  if (requireRoles || rolesGiven) Object.assign(need, roleIn); // partial role sets are never accepted
   const missing = Object.entries(need).filter(([, v]) => v == null).map(([k]) => k);
   if (missing.length) fail('DEPLOYMENT_MISSING', missing.join(','));
   for (const [k, v] of Object.entries(need)) if (!isAddress(v) || BigInt(v) === 0n) fail('DEPLOYMENT_INVALID', k);
   if (!sameAddress(need['token.address'], MAINNET_IMD)) fail('DEPLOYMENT_INVALID', 'token is not pinned mainnet IMD');
-  const roles = [need['roles.admissionAuthority'], need['roles.scoreAuthority'], need['roles.replayVerifier']].map(x => x.toLowerCase());
-  if (new Set(roles).size !== 3 || roles.some(r => sameAddress(r, SINK) || sameAddress(r, DEV))) fail('DEPLOYMENT_INVALID', 'roles');
-  return Object.freeze({
-    arcade: need['deployed.RunArcade'].toLowerCase(), verifier: need['deployed.RunVerifier'].toLowerCase(), token: need['token.address'].toLowerCase(),
-    roles: Object.freeze({ admissionAuthority: roles[0], scoreAuthority: roles[1], replayVerifier: roles[2] }),
-  });
+  const contracts = [need['deployed.RunArcade'], need['deployed.RunVerifier'], need['token.address']].map(x => x.toLowerCase());
+  if (new Set(contracts).size !== 3) fail('DEPLOYMENT_INVALID', 'contracts');
+  let roles = null;
+  if ('roles.admissionAuthority' in need) {
+    const r = ROLE_KEYS.map(([k]) => need[`roles.${k}`].toLowerCase());
+    if (new Set(r).size !== 3 || r.some(x => sameAddress(x, SINK) || sameAddress(x, DEV) || contracts.includes(x))) fail('DEPLOYMENT_INVALID', 'roles');
+    roles = Object.freeze({ admissionAuthority: r[0], scoreAuthority: r[1], replayVerifier: r[2] });
+  }
+  return Object.freeze({ arcade: contracts[0], verifier: contracts[1], token: contracts[2], roles });
 }
 
-/** JSON-RPC reader over an EIP-1193 request function. Validates every response shape. */
+/** JSON-RPC reader over an EIP-1193 request function. Validates every response shape. `block` is a tag or QUANTITY. */
 export function createReader(request) {
   const call = async (to, data, block = 'latest', from) => {
     const r = await request('eth_call', [from ? { from, to, data } : { to, data }, block]);
     if (!isHex(r)) fail('RPC_BAD_RESPONSE', 'eth_call'); return r;
   };
   return Object.freeze({
-    call,
+    call, request,
     chainId: async () => Number(quantity(await request('eth_chainId'))),
-    code: async (a) => { const c = await request('eth_getCode', [a, 'latest']); if (!isHex(c)) fail('RPC_BAD_RESPONSE', 'code'); return c; },
+    code: async (a, block = 'latest') => { const c = await request('eth_getCode', [a, block]); if (!isHex(c)) fail('RPC_BAD_RESPONSE', 'code'); return c; },
     block: async (tag) => { const b = await request('eth_getBlockByNumber', [tag, false]); if (b && (!isHex(b.hash, 32) || typeof b.number !== 'string')) fail('RPC_BAD_RESPONSE', 'block'); return b; },
     word: async (to, sig, types, values, out, block) => decodeWords([out], await call(to, encodeCall(sig, types, values), block))[0],
-    string: async (to, sig) => decodeString(await call(to, encodeCall(sig))),
+    string: async (to, sig, block) => decodeString(await call(to, encodeCall(sig), block)),
   });
 }
 
@@ -78,48 +86,108 @@ export function maskImmutables(code) {
   return { maskedHash: keccak256('0x' + masked), words };
 }
 
-const asWord = (v) => (typeof v === 'bigint' ? v : BigInt(v)).toString(16).padStart(64, '0');
+const asWord = (v) => (typeof v === 'boolean' ? BigInt(v) : typeof v === 'bigint' ? v : BigInt(v)).toString(16).padStart(64, '0');
+const ZERO = '0x' + '0'.repeat(40);
+
+/** Pin a block: every identity/state read of one verification uses this number; the hash is re-checked afterwards. */
+async function pinBlock(reader, block) {
+  const b = await reader.block(block ?? 'latest');
+  if (!b) fail('RPC_BAD_RESPONSE', 'no block');
+  return { number: toQuantity(quantity(b.number)), hash: b.hash.toLowerCase() };
+}
+async function assertSameBlock(reader, at) {
+  const b = await reader.block(at.number);
+  if (!b || b.hash.toLowerCase() !== at.hash) fail('STATE_REORGED', at.number);
+}
 
 /**
- * Verify the configured deployment against the pinned build, then read its immutable values and token identity.
- * Refuses (throws) on: wrong chain, missing code, bytecode hash mismatch, immutable/getter mismatch, role mismatch,
- * rules hash mismatch, token identity/decimals mismatch, or price/split constants that are not 1/5/10 IMD.
+ * Storage-backed purchase state of a verified RunArcade, read at ONE block: the three role signers,
+ * rolesConfigured and purchasesPaused. Returns {block, rolesConfigured, purchasesPaused, roles, ready, reasons}.
+ * Fail-closed: any inconsistency yields ready:false. It never throws for paused/unconfigured state, so
+ * reads (inventory / skin restore, leaderboard, payouts) stay independent of purchase approval.
  */
-export async function verifyDeployment(reader, config) {
-  const cfg = parseDeploymentConfig(config);
+export async function readPurchaseState(reader, d, { at } = {}) {
+  const A = d.arcade; const blk = at ?? await pinBlock(reader);
+  const S = PINNED.RunArcade.storage;
+  const v = {}; for (const [n, t] of Object.entries(S)) v[n] = await reader.word(A, `${n}()`, [], [], t, blk.number);
+  if (!at) await assertSameBlock(reader, blk);
+  const reasons = [];
+  const onchain = Object.fromEntries(ROLE_KEYS.map(([k, n]) => [k, v[n].toLowerCase()]));
+  const set = Object.values(onchain);
+  let roles = null;
+  if (v.rolesConfigured !== true) {
+    reasons.push({ code: 'ROLES_NOT_CONFIGURED', component: 'contract' });
+    if (set.some(x => x !== ZERO)) reasons.push({ code: 'STATE_INCONSISTENT', component: 'contract' });
+  } else if (set.some(x => x === ZERO) || new Set(set).size !== 3 ||
+      set.some(x => sameAddress(x, SINK) || sameAddress(x, DEV) || sameAddress(x, d.owner) || [d.arcade, d.verifier, d.token.address].includes(x))) {
+    reasons.push({ code: 'ROLES_INVALID', component: 'contract' });
+  } else {
+    roles = Object.freeze(onchain);
+    if (!d.publishedRoles) reasons.push({ code: 'ROLES_NOT_PUBLISHED', component: 'deployment' });
+    else if (ROLE_KEYS.some(([k]) => !sameAddress(d.publishedRoles[k], onchain[k]))) reasons.push({ code: 'ROLE_MISMATCH', component: 'contract' });
+  }
+  if (v.purchasesPaused !== false) reasons.push({ code: 'PURCHASES_PAUSED', component: 'contract' });
+  return Object.freeze({ block: blk, rolesConfigured: v.rolesConfigured, purchasesPaused: v.purchasesPaused, roles,
+    ready: reasons.length === 0, reasons: Object.freeze(reasons) });
+}
+
+/** Throw the first purchase-readiness reason (fail-closed) or return the fresh state. */
+export async function assertPurchaseReady(reader, d) {
+  const s = await readPurchaseState(reader, d);
+  if (!s.ready) { const e = new ChainError(s.reasons[0].code); e.reasons = s.reasons; throw e; }
+  return s;
+}
+
+/**
+ * Verify the configured deployment against the pinned build at one pinned block, then read its immutables,
+ * constants, token identity, prices and storage-backed purchase state.
+ * Throws (identity failure: nothing may be read from these addresses) on: wrong chain, missing code, bytecode
+ * size/hash mismatch (e.g. the superseded runtime), immutable/getter mismatch, wrong RunArcade/RunVerifier pair,
+ * rules hash, constant, token identity/decimals or price mismatch, or a reorg during the reads.
+ * Does NOT throw for unconfigured roles, paused purchases or role mismatch: those only close `purchase`.
+ */
+export async function verifyDeployment(reader, config, { block } = {}) {
+  const cfg = parseDeploymentConfig(config, { requireRoles: false });
   if (await reader.chainId() !== 1) fail('WRONG_CHAIN');
-  const vcode = await reader.code(cfg.verifier), acode = await reader.code(cfg.arcade), tcode = await reader.code(cfg.token);
+  const at = await pinBlock(reader, block), B = at.number;
+  const vcode = await reader.code(cfg.verifier, B), acode = await reader.code(cfg.arcade, B), tcode = await reader.code(cfg.token, B);
   if (vcode === '0x' || acode === '0x' || tcode === '0x') fail('CODE_MISSING');
   if ((vcode.length - 2) / 2 !== PINNED.RunVerifier.runtimeBytes || keccak256(vcode) !== PINNED.RunVerifier.runtimeBytecodeKeccak256) fail('CODE_MISMATCH', 'RunVerifier');
   if ((acode.length - 2) / 2 !== PINNED.RunArcade.runtimeBytes) fail('CODE_MISMATCH', 'RunArcade size');
   const { maskedHash, words } = maskImmutables(acode);
   if (maskedHash !== PINNED.RunArcade.runtimeBytecodeKeccak256) fail('CODE_MISMATCH', 'RunArcade');
-  const A = cfg.arcade, g = (name, out = 'address') => reader.word(A, `${name}()`, [], [], out);
-  const values = {
-    IMD: await g('IMD'), VERIFIER: await g('VERIFIER'), RULES_HASH: await g('RULES_HASH', 'bytes32'),
-    ADMISSION_AUTHORITY: await g('ADMISSION_AUTHORITY'), SCORE_AUTHORITY: await g('SCORE_AUTHORITY'), REPLAY_VERIFIER: await g('REPLAY_VERIFIER'),
-    UNIT: await g('UNIT', 'uint256'), GENESIS_EPOCH: await g('GENESIS_EPOCH', 'uint256'),
-  };
-  for (const [k, v] of Object.entries(values)) if (words[k] !== (typeof v === 'bigint' ? asWord(v) : asWord(BigInt(v)))) fail('IMMUTABLE_MISMATCH', k);
-  if (!sameAddress(values.IMD, cfg.token)) fail('TOKEN_MISMATCH');
-  if (!sameAddress(values.VERIFIER, cfg.verifier)) fail('VERIFIER_MISMATCH');
-  if (!sameAddress(values.ADMISSION_AUTHORITY, cfg.roles.admissionAuthority) || !sameAddress(values.SCORE_AUTHORITY, cfg.roles.scoreAuthority) ||
-      !sameAddress(values.REPLAY_VERIFIER, cfg.roles.replayVerifier)) fail('ROLE_MISMATCH');
-  if (values.RULES_HASH !== PINNED.rulesHash.toLowerCase()) fail('RULES_MISMATCH');
-  if (await reader.word(cfg.verifier, 'RULES_HASH()', [], [], 'bytes32') !== PINNED.rulesHash.toLowerCase()) fail('RULES_MISMATCH', 'verifier');
-  if (!sameAddress(await g('SINK'), SINK) || !sameAddress(await g('DEV'), DEV)) fail('CONSTANT_MISMATCH', 'sink/dev');
-  const decimals = await reader.word(cfg.token, SIG.decimals, [], [], 'uint8');
-  if (decimals > 36n || 10n ** decimals !== values.UNIT) fail('TOKEN_MISMATCH', 'decimals');
+  const A = cfg.arcade, g = (name, out) => reader.word(A, `${name}()`, [], [], out, B);
+  // Immutables: every embedded word must equal its public getter (mapping derived from compiler data).
+  const imm = {};
+  for (const [n, t] of Object.entries(PINNED.RunArcade.immutableTypes)) {
+    imm[n] = await g(n, t);
+    if (words[n] !== asWord(imm[n])) fail('IMMUTABLE_MISMATCH', n);
+  }
+  if (!sameAddress(imm.IMD, cfg.token)) fail('TOKEN_MISMATCH');
+  if (!sameAddress(imm.VERIFIER, cfg.verifier)) fail('VERIFIER_MISMATCH', 'RunArcade.VERIFIER is not the configured RunVerifier');
+  const owner = imm.owner.toLowerCase();
+  if (owner === ZERO || sameAddress(owner, SINK) || [cfg.arcade, cfg.verifier, cfg.token].includes(owner)) fail('OWNER_INVALID');
+  // Constants are inside the hashed code; their getters are re-read as a cross-check.
+  const k = {}; for (const [n, t] of Object.entries(PINNED.RunArcade.constants)) k[n] = await g(n, t);
+  if (k.RULES_HASH !== PINNED.rulesHash.toLowerCase()) fail('RULES_MISMATCH');
+  if (await reader.word(cfg.verifier, 'RULES_HASH()', [], [], 'bytes32', B) !== PINNED.rulesHash.toLowerCase()) fail('RULES_MISMATCH', 'verifier');
+  if (!sameAddress(k.SINK, SINK) || !sameAddress(k.DEV, DEV)) fail('CONSTANT_MISMATCH', 'sink/dev');
+  const decimals = await reader.word(cfg.token, SIG.decimals, [], [], 'uint8', B);
+  if (decimals > 36n || 10n ** decimals !== k.UNIT) fail('TOKEN_MISMATCH', 'decimals');
   const prices = {};
   for (const a of [1, 2, 3]) {
-    prices[a] = await reader.word(A, 'priceOf(uint8)', ['uint8'], [a], 'uint256');
-    if (prices[a] !== PRICE_UNITS[a] * values.UNIT) fail('PRICE_MISMATCH', String(a));
+    prices[a] = await reader.word(A, 'priceOf(uint8)', ['uint8'], [a], 'uint256', B);
+    if (prices[a] !== PRICE_UNITS[a] * k.UNIT) fail('PRICE_MISMATCH', String(a));
   }
-  const symbol = await reader.string(cfg.token, SIG.symbol), name = await reader.string(cfg.token, SIG.name);
+  const symbol = await reader.string(cfg.token, SIG.symbol, B), name = await reader.string(cfg.token, SIG.name, B);
+  const token = Object.freeze({ address: cfg.token, checksum: checksumAddress(cfg.token), decimals: Number(decimals), symbol, name });
+  const base = { chainId: 1, arcade: cfg.arcade, verifier: cfg.verifier, owner, token, publishedRoles: cfg.roles };
+  const purchase = await readPurchaseState(reader, base, { at });
+  await assertSameBlock(reader, at);
   return Object.freeze({
-    chainId: 1, arcade: cfg.arcade, verifier: cfg.verifier, roles: cfg.roles, rulesHash: values.RULES_HASH,
-    unit: values.UNIT, genesisEpoch: values.GENESIS_EPOCH, prices: Object.freeze(prices),
-    token: Object.freeze({ address: cfg.token, checksum: checksumAddress(cfg.token), decimals: Number(decimals), symbol, name }),
+    ...base, block: at, rulesHash: k.RULES_HASH, unit: k.UNIT, genesisEpoch: imm.GENESIS_EPOCH, prices: Object.freeze(prices),
+    roles: purchase.roles, // on-chain roles (null until configureRoles); purchases use only these
+    purchase,
   });
 }
 

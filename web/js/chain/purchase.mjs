@@ -2,7 +2,7 @@
 // purchase simulation -> explicit confirmation -> receipt (status / replacement / revert) -> finalized entry.
 // Success is only ever derived from chain receipts, finalized blocks and the finalized indexer projection.
 import { ChainError, fail, encodeCall, decodeWords, isHex, quantity, sameAddress, toQuantity } from './abi.mjs';
-import { SIG, ACTION, EVENT, contractReads } from './contract.mjs';
+import { SIG, ACTION, EVENT, contractReads, assertPurchaseReady } from './contract.mjs';
 import { validateQuote } from './api.mjs';
 import { walletErrorCode } from './provider.mjs';
 
@@ -95,11 +95,14 @@ export function createPurchaseFlow({ wallet, reader, deployment, api, confirm, o
       if (!sameAddress(api.signedInWallet, account)) fail('NOT_SIGNED_IN');
       const price = deployment.prices[action]; if (price === undefined) fail('BAD_ACTION');
       if (await reader.chainId() !== 1) fail('WRONG_CHAIN');
+      // Storage-backed state is re-read at one fresh block: roles configured, published roles match, not paused.
+      const ready = await assertPurchaseReady(reader, deployment); step('contract-ready', { block: ready.block.number });
+      const authority = ready.roles.admissionAuthority;
       const epoch = await reads.currentEpoch();
       const quote = validateQuote(await api.quote(action, sku), { deployment, wallet: account, action, sku, epoch, nowS: Math.floor(now() / 1000) });
       live(); step('quote-valid', { quoteId: quote.quoteId });
       // RunVerifier's domain is msg.sender, so simulate verification as the ledger itself.
-      const ok = await reader.call(deployment.verifier, verifyAdmissionCalldata(quote, deployment.roles.admissionAuthority), 'latest', deployment.arcade)
+      const ok = await reader.call(deployment.verifier, verifyAdmissionCalldata(quote, authority), 'latest', deployment.arcade)
         .then(r => decodeWords(['bool'], r)[0], () => false);
       if (!ok) fail('ADMISSION_SIGNATURE_INVALID');
       if (await reads.nonceUsed(account, quote.admission.nonce)) fail('ADMISSION_USED');
@@ -119,6 +122,9 @@ export function createPurchaseFlow({ wallet, reader, deployment, api, confirm, o
         step('approved', { replaced: r.status !== 'success' });
       }
       live(); await api.assertPaidOpen();
+      // Pause or role change between approval and purchase: refuse before simulation and before sending.
+      const again = await assertPurchaseReady(reader, deployment);
+      if (!sameAddress(again.roles.admissionAuthority, authority)) fail('ROLE_MISMATCH');
       const data = purchaseCalldata(quote);
       try { await reader.call(deployment.arcade, data, 'latest', account); } catch (e) { fail('PURCHASE_SIMULATION_FAILED', e?.code); }
       step('simulated');

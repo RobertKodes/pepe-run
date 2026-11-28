@@ -6,9 +6,11 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import * as C from './index.mjs';
-import { selector, admissionDigest } from './abi.mjs';
+import { selector, admissionDigest, keccakText } from './abi.mjs';
 import { admissionDigest as backendDigest } from '../../../backend/protocol/hashing.mjs';
 import { challengeMessage } from '../../../backend/admission/index.mjs';
+import * as gate from '../app/gate.mjs';
+import * as siteConfig from '../app/config.mjs';
 import { createWorld, createFakeApi, createFakeWsServer, uuid, ICON, newKey } from './test/fixture.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -51,6 +53,7 @@ async function connected(o = {}) {
   return s;
 }
 const sends = p => p.calls.filter(m => m === 'eth_sendTransaction').length;
+const signIn = (s, action, sku) => s.api.signIn({ walletSession: s.wallet, action, sku, confirm: confirmAll() });
 
 // -------------------------------------------------------------- pins and encoding
 await test('pinned.mjs is in sync with deployments/compiled (build-pinned --check)', () => {
@@ -141,16 +144,146 @@ await test('verified deployment reads immutables, token identity, decimals and 1
   const inv = await C.contractReads(s.reader, d).inventory(s.world.users[0].address);
   assert(inv.block === 'finalized' && inv.skins.join() === '0' && inv.royalActive === false);
 });
-await test('code / immutable / role / rules / price / chain mismatches are refused', async () => {
-  const s = await connected(); const cfg = s.world.config();
-  s.world.S.tamperCode = true; await rejects(C.verifyDeployment(s.reader, cfg), 'CODE_MISMATCH'); s.world.S.tamperCode = false;
-  s.world.S.roleOverride = (await newKey()).address; await rejects(C.verifyDeployment(s.reader, cfg), 'IMMUTABLE_MISMATCH'); s.world.S.roleOverride = null;
-  await rejects(C.verifyDeployment(s.reader, { ...cfg, roles: { ...cfg.roles, admissionAuthority: (await newKey()).address } }), 'ROLE_MISMATCH');
+await test('pins are derived from compiler data: immutables by name, storage/constant getters typed from ABI, ABI event topics', async () => {
+  const art = JSON.parse(readFileSync(join(root, 'deployments/compiled/RunArcade.json'), 'utf8'));
+  const man = JSON.parse(readFileSync(join(root, 'deployments/manifest.json'), 'utf8'));
+  const P = C.PINNED.RunArcade;
+  assert(JSON.stringify(Object.keys(P.immutables).sort()) === JSON.stringify(Object.keys(art.immutableReferencesByName).sort()), 'immutable names');
+  for (const [n, refs] of Object.entries(art.immutableReferencesByName)) assert(JSON.stringify(P.immutables[n]) === JSON.stringify(refs.map(r => r.start)), n);
+  const byId = Object.values(man.contracts.RunArcade.immutableOffsets).map(x => JSON.stringify(x)).sort();
+  assert(JSON.stringify(Object.values(P.immutables).map(x => JSON.stringify(x)).sort()) === JSON.stringify(byId), 'manifest offsets');
+  for (const n of Object.keys(P.storage)) assert(!(n in P.immutables) && P.methodIdentifiers[`${n}()`], `storage ${n}`);
+  for (const n of ['ADMISSION_AUTHORITY', 'SCORE_AUTHORITY', 'REPLAY_VERIFIER', 'rolesConfigured', 'purchasesPaused']) assert(P.storage[n], `storage pin ${n}`);
+  assert(P.immutableTypes.owner === 'address' && P.immutableTypes.GENESIS_EPOCH === 'uint256' && !('RULES_HASH' in P.immutables) && P.constants.RULES_HASH === 'bytes32');
+  assert(C.EVENT.AdmissionConsumed === keccakText('AdmissionConsumed(uint256,address,uint256,uint8,uint256,uint256,bytes32,bytes32,bytes32,bytes32)'));
+  for (const e of Object.values(P.events)) assert(e.topic0 === keccakText(e.signature), e.signature);
+  for (const e of Object.values(P.errors)) assert(e.selector === selector(e.signature), e.signature);
+  assert(C.PINNED.RunVerifier.methodIdentifiers['verifyScore((address,bytes32,uint256,uint256,bool,bytes32,bytes32,bytes32,uint256),address,address,bytes,bytes)']);
+});
+await test('code / immutable / constant / rules / price / chain mismatches are refused; role mismatch closes purchases only', async () => {
+  const s = await connected(); const cfg = s.world.config(); const S = s.world.S;
+  S.tamperCode = true; await rejects(C.verifyDeployment(s.reader, cfg), 'CODE_MISMATCH'); S.tamperCode = false;
+  for (const n of ['owner', 'GENESIS_EPOCH', 'IMD', 'VERIFIER']) {
+    S.getterOverride[n] = '0'.repeat(24) + (await newKey()).address.slice(2); await rejects(C.verifyDeployment(s.reader, cfg), 'IMMUTABLE_MISMATCH'); delete S.getterOverride[n];
+  }
+  S.getterOverride.RULES_HASH = '11'.repeat(32); await rejects(C.verifyDeployment(s.reader, cfg), 'RULES_MISMATCH'); delete S.getterOverride.RULES_HASH;
+  S.getterOverride.DEV = '0'.repeat(24) + (await newKey()).address.slice(2); await rejects(C.verifyDeployment(s.reader, cfg), 'CONSTANT_MISMATCH'); delete S.getterOverride.DEV;
+  S.roleOverride = (await newKey()).address;
+  let d = await C.verifyDeployment(s.reader, cfg);
+  assert(d.purchase.ready === false && d.purchase.reasons.some(r => r.code === 'ROLE_MISMATCH'), JSON.stringify(d.purchase.reasons));
+  S.roleOverride = null;
+  d = await C.verifyDeployment(s.reader, { ...cfg, roles: { ...cfg.roles, admissionAuthority: (await newKey()).address } });
+  assert(d.purchase.ready === false && d.purchase.reasons[0].code === 'ROLE_MISMATCH');
+  await rejects(C.verifyDeployment(s.reader, { ...cfg, roles: { ...cfg.roles, scoreAuthority: null } }), 'DEPLOYMENT_MISSING'); // partial role set
   await rejects(C.verifyDeployment(s.reader, { ...cfg, deployed: { ...cfg.deployed, RunVerifier: (await newKey()).address } }), 'CODE_MISSING');
   await rejects(C.verifyDeployment(s.reader, { ...cfg, token: { address: (await newKey()).address } }), 'DEPLOYMENT_INVALID');
-  s.world.S.priceMul[2] = 4n; await rejects(C.verifyDeployment(s.reader, cfg), 'PRICE_MISMATCH'); s.world.S.priceMul[2] = 5n;
-  s.world.S.chainId = 5; await rejects(C.verifyDeployment(s.reader, cfg), 'WRONG_CHAIN'); s.world.S.chainId = 1;
-  assert(await C.verifyDeployment(s.reader, cfg));
+  S.priceMul[2] = 4n; await rejects(C.verifyDeployment(s.reader, cfg), 'PRICE_MISMATCH'); S.priceMul[2] = 5n;
+  S.chainId = 5; await rejects(C.verifyDeployment(s.reader, cfg), 'WRONG_CHAIN'); S.chainId = 1;
+  assert((await C.verifyDeployment(s.reader, cfg)).purchase.ready === true);
+});
+await test('old runtime (superseded 8-immutable RunArcade build) is refused and paid readiness stays closed', async () => {
+  const s = await connected(); s.world.S.oldRuntime = true;
+  const e = await rejects(C.verifyDeployment(s.reader, s.world.config()), 'CODE_MISMATCH'); assert(/size/.test(e.detail));
+  const r = await C.paidReadiness({ walletSession: s.wallet, api: s.api, deploymentConfig: s.world.config() });
+  assert(r.paid === false && r.deployment === null && r.reasons[0].code === 'CODE_MISMATCH');
+});
+await test('wrong RunArcade/RunVerifier pair (genuine RunVerifier code, not this arcade\'s VERIFIER) is refused', async () => {
+  const s = await connected(); const cfg = s.world.config();
+  await rejects(C.verifyDeployment(s.reader, { ...cfg, deployed: { ...cfg.deployed, RunVerifier: s.world.otherVerifier } }), 'VERIFIER_MISMATCH');
+  await rejects(C.verifyDeployment(s.reader, { ...cfg, deployed: { RunVerifier: cfg.deployed.RunArcade, RunArcade: cfg.deployed.RunVerifier } }), 'CODE_MISMATCH');
+});
+await test('identity and storage state are read at one pinned block; a reorg during the reads is refused', async () => {
+  const s = await connected(); const S = s.world.S; S.callBlocks.length = 0;
+  const pinned = S.block; let advanced = false; S.hooks.onCall = () => { if (!advanced) { advanced = true; s.world.mine(5n); } }; // chain moves on mid-verification
+  const d = await C.verifyDeployment(s.reader, s.world.config());
+  const want = '0x' + pinned.toString(16); S.hooks.onCall = null;
+  assert(S.block === pinned + 5n, 'chain advanced during the reads');
+  assert(d.block.number === want && d.purchase.block.number === want, JSON.stringify(d.block));
+  assert(S.callBlocks.length > 20 && S.callBlocks.every(b => b === want), JSON.stringify([...new Set(S.callBlocks)]));
+  let reads = 0; S.hooks.onBlockRead = t => { if (/^0x/.test(t) && ++reads === 1) S.blocks.set(BigInt(t), '0x' + 'ee'.repeat(32)); };
+  await rejects(C.verifyDeployment(s.reader, s.world.config()), 'STATE_REORGED');
+  S.hooks.onBlockRead = null;
+});
+await test('paused purchases: reads, inventory and payouts-facing views stay available; every purchase path fails closed', async () => {
+  const s = await connected(); await signIn(s, 2, 7); const S = s.world.S;
+  S.skinMask.set(s.world.users[0].address, (1n << 3n) | (1n << 7n)); S.purchasesPaused = true;
+  const d = await C.verifyDeployment(s.reader, s.world.config());
+  assert(d.purchase.ready === false && d.purchase.purchasesPaused === true && d.purchase.reasons.map(r => r.code).join() === 'PURCHASES_PAUSED');
+  assert(d.roles?.admissionAuthority === s.world.authority.address, 'on-chain roles still read');
+  const r = await C.paidReadiness({ walletSession: s.wallet, api: s.api, deploymentConfig: s.world.config() });
+  assert(r.paid === false && r.deployment && r.reasons.some(x => x.code === 'PURCHASES_PAUSED'));
+  const g = gate.paidGate({ apiConfigured: true, walletStatus: 'connected', readiness: r });
+  assert(!g.enabled && g.reasons.includes('PURCHASES_PAUSED') && !/^Not available/.test(gate.reasonText('PURCHASES_PAUSED')));
+  const reads = C.contractReads(s.reader, r.deployment);
+  assert((await reads.inventory(s.world.users[0].address)).skins.join() === '0,3,7');
+  assert((await reads.currentEpoch()) === s.world.epochNow());
+  await rejects(s.flow().buy({ action: 2, sku: 7 }), 'PURCHASES_PAUSED');
+  assert(sends(s.provider) === 0 && !s.confirms.length);
+  S.purchasesPaused = false; // pause lands between approval and purchase
+  const flow = s.flow({ confirm: async (q) => { if (q.kind === 'approve') S.purchasesPaused = true; return true; } });
+  await rejects(flow.buy({ action: 2, sku: 7 }), 'PURCHASES_PAUSED');
+  assert(sends(s.provider) === 1, 'only the exact approval was sent');
+});
+await test('unconfigured roles: deployment verifies for reads, roles null, purchases refused; unpublished/inconsistent roles fail closed', async () => {
+  const s = await connected(); await signIn(s, 1, 0); const S = s.world.S; S.rolesConfigured = false;
+  const nullRoles = { ...s.world.config(), roles: { admissionAuthority: null, scoreAuthority: null, replayVerifier: null } };
+  for (const cfg of [s.world.config(), nullRoles]) {
+    const d = await C.verifyDeployment(s.reader, cfg);
+    assert(d.roles === null && d.purchase.rolesConfigured === false && d.purchase.reasons[0].code === 'ROLES_NOT_CONFIGURED');
+    assert((await C.contractReads(s.reader, d).inventory(s.world.users[0].address)).skins.join() === '0');
+  }
+  await rejects(s.flow().buy({ action: 1, sku: 0 }), 'ROLES_NOT_CONFIGURED'); assert(sends(s.provider) === 0);
+  S.getterOverride.ADMISSION_AUTHORITY = '0'.repeat(24) + s.world.authority.address.slice(2);
+  assert((await C.verifyDeployment(s.reader, nullRoles)).purchase.reasons.some(r => r.code === 'STATE_INCONSISTENT'));
+  delete S.getterOverride.ADMISSION_AUTHORITY; S.rolesConfigured = true;
+  const d = await C.verifyDeployment(s.reader, nullRoles); // configured on-chain but descriptor does not publish them
+  assert(d.purchase.reasons.map(r => r.code).join() === 'ROLES_NOT_PUBLISHED' && d.roles.scoreAuthority === s.world.score.address);
+  await rejects(() => C.parseDeploymentConfig(nullRoles), 'DEPLOYMENT_MISSING'); // services keep requiring roles
+  S.getterOverride.SCORE_AUTHORITY = '0'.repeat(24) + s.world.authority.address.slice(2); // two roles collude on one key
+  assert((await C.verifyDeployment(s.reader, s.world.config())).purchase.reasons[0].code === 'ROLES_INVALID');
+  S.getterOverride.SCORE_AUTHORITY = '0'.repeat(24) + s.world.owner.address.slice(2); // owner as signer
+  assert((await C.verifyDeployment(s.reader, s.world.config())).purchase.reasons[0].code === 'ROLES_INVALID');
+  delete S.getterOverride.SCORE_AUTHORITY;
+});
+await test('EIP-6963 Rabby/MetaMask flow: wrong chain -> switch -> verify -> read-only skin restore -> wallet change, no signature/tx', async () => {
+  for (const rdns of ['io.rabby', 'io.metamask']) {
+    const world = await createWorld(); const provider = world.createWallet(); const target = new EventTarget();
+    const registry = C.createProviderRegistry({ target });
+    const id = announce(target, provider, { rdns, name: rdns === 'io.rabby' ? 'Rabby Wallet' : 'MetaMask' });
+    const wallet = C.createWalletSession({ registry });
+    world.S.purchasesPaused = true; world.S.rolesConfigured = false; world.S.chainId = 11155111; // most closed state
+    world.S.skinMask.set(world.users[0].address, (1n << 1n) | (1n << 20n)); world.S.royal.set(world.users[0].address, world.epochNow() + 1n);
+    world.S.skinMask.set(world.users[1].address, 1n << 12n);
+    assert((await wallet.connect(id)).status === 'wrong-chain');
+    let r = await C.paidReadiness({ walletSession: wallet, api: null, deploymentConfig: world.config() });
+    assert(r.paid === false && r.deployment === null && r.reasons[0].code === 'WRONG_CHAIN');
+    assert((await wallet.switchToMainnet()).status === 'connected');
+    r = await C.paidReadiness({ walletSession: wallet, api: null, deploymentConfig: world.config() });
+    const codes = r.reasons.map(x => x.code);
+    assert(r.paid === false && r.deployment && ['ROLES_NOT_CONFIGURED', 'PURCHASES_PAUSED', 'API_NOT_CONFIGURED'].every(c => codes.includes(c)), codes.join());
+    const reads = C.contractReads(C.createReader(wallet.request), r.deployment);
+    let inv = await reads.inventory(wallet.state().account);
+    assert(inv.skins.join() === '0,1,20' && inv.royalActive === true && inv.wallet === world.users[0].address);
+    const gen = wallet.state().generation; provider.switchAccount(1);
+    assert(wallet.state().generation > gen && wallet.state().account === world.users[1].address);
+    inv = await reads.inventory(wallet.state().account);
+    assert(inv.skins.join() === '0,12' && inv.royalActive === false);
+    for (const m of ['personal_sign', 'eth_sendTransaction', 'eth_signTypedData_v4', 'wallet_addEthereumChain']) assert(!provider.calls.includes(m), `${rdns}: ${m}`);
+  }
+});
+await test('production configuration stays closed: repository descriptor and site meta tags open nothing', async () => {
+  const cfg = JSON.parse(readFileSync(join(root, 'deployments/chain-1.json'), 'utf8'));
+  await rejects(() => C.parseDeploymentConfig(cfg, { requireRoles: false }), 'DEPLOYMENT_MISSING');
+  const s = await setup(); await s.wallet.connect(s.id);
+  const r = await C.paidReadiness({ walletSession: s.wallet, api: null, deploymentConfig: cfg });
+  assert(r.paid === false && r.deployment === null && r.reasons.some(x => x.code === 'DEPLOYMENT_MISSING'));
+  const html = readFileSync(join(root, 'web/index.html'), 'utf8');
+  const doc = { querySelector: q => { const n = /meta\[name="([^"]+)"\]/.exec(q)[1]; const m = new RegExp(`<meta[^>]*name="${n}"[^>]*content="([^"]*)"`).exec(html); return m ? { getAttribute: () => m[1] } : null; } };
+  const site = siteConfig.readSiteConfig(doc);
+  // No API origin is published, and the only descriptor the site points at is the all-null repository one.
+  assert(site.apiBase === null && site.swapPolicyUrl === null, JSON.stringify(site));
+  if (site.deploymentUrl) assert(new URL(site.deploymentUrl, 'https://peperun.imd.site/web/').pathname === '/deployments/chain-1.json', site.deploymentUrl);
+  assert(gate.paidGate({ apiConfigured: false, walletStatus: 'connected', readiness: null }).enabled === false);
 });
 
 // -------------------------------------------------------------- gates, SIWE
@@ -190,7 +323,6 @@ await test('SIWE: rejected signature and declined confirmation leave the client 
 });
 
 // -------------------------------------------------------------- quotes and purchases
-const signIn = (s, action, sku) => s.api.signIn({ walletSession: s.wallet, action, sku, confirm: confirmAll() });
 await test('quote validation: ledger, digest, epoch, rules, scope, signature authority, expiry', async () => {
   const s = await connected(); await signIn(s, 1, 0);
   const cases = [

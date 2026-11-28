@@ -38,23 +38,30 @@ const revert = (name) => Object.assign(new Error('execution reverted: ' + name),
 export async function createWorld({ now = () => Date.now() } = {}) {
   const users = [await newKey(), await newKey()];
   const authority = await newKey(), score = await newKey(), replay = await newKey();
-  const arcade = randAddr(), verifier = randAddr();
+  const arcade = randAddr(), verifier = randAddr(), otherVerifier = randAddr(); // otherVerifier: same RunVerifier code, not this arcade's pair
+  const owner = await newKey();
   const UNIT = 10n ** 18n;
   const genesis = BigInt(Math.floor((Math.floor(now() / 1000) - 331200) / 604800));
   const S = {
     chainId: 1, block: 100n, finalized: 98n, blocks: new Map(), txs: new Map(), receipts: new Map(), nonces: new Map(),
     bal: new Map(users.map(u => [u.address, 100n * UNIT])), allow: new Map(), skinMask: new Map(), royal: new Map(), nonceUsed: new Set(),
     entries: new Map(), lastEntryId: 0n, priceMul: { 1: 1n, 2: 5n, 3: 10n }, tamperCode: false, roleOverride: null,
-    hooks: {}, // test hooks: beforeSend(tx), replaceNext, revertNext
+    // Storage-backed RunArcade state (set once by configureRoles / owner pause): not part of the code hash.
+    rolesConfigured: true, purchasesPaused: false,
+    oldRuntime: false, // serve the superseded build's runtime (test/old-runarcade-runtime.json) at the arcade address
+    getterOverride: {}, // name -> 32-byte hex word returned by that arcade getter instead of the real value
+    callBlocks: [], // block parameter of every eth_call / eth_getCode, to check single-block reads
+    hooks: {}, // test hooks: beforeSend(tx), replaceNext, revertNext, onBlockRead(tag)
   };
   const blockHash = n => { if (!S.blocks.has(n)) S.blocks.set(n, hex(randomBytes(32))); return S.blocks.get(n); };
   const epochNow = () => BigInt(Math.floor((Math.floor(now() / 1000) - 331200) / 604800));
   // Deployed RunArcade code = pinned artifact runtime with immutables spliced in, exactly as solc deploys it.
   const arcadeRuntime = () => {
+    if (S.oldRuntime) return JSON.parse(readFileSync(new URL('./old-runarcade-runtime.json', import.meta.url), 'utf8')).runtimeBytecode;
     let c = artifact('RunArcade').runtimeBytecode.slice(2);
-    const values = { IMD: addrW(IMD), VERIFIER: addrW(verifier), RULES_HASH: PINNED.rulesHash.slice(2), ADMISSION_AUTHORITY: addrW(authority.address),
-      SCORE_AUTHORITY: addrW(score.address), REPLAY_VERIFIER: addrW(replay.address), UNIT: w(UNIT), GENESIS_EPOCH: w(genesis) };
-    for (const [n, starts] of Object.entries(PINNED.RunArcade.immutables)) for (const s of starts) c = c.slice(0, s * 2) + values[n] + c.slice(s * 2 + 64);
+    // Values by immutable NAME (artifact immutableReferencesByName), as the constructor stores them.
+    const values = { IMD: addrW(IMD), VERIFIER: addrW(verifier), GENESIS_EPOCH: w(genesis), owner: addrW(owner.address) };
+    for (const [n, starts] of Object.entries(artifact('RunArcade').immutableReferencesByName)) for (const { start: s } of starts) c = c.slice(0, s * 2) + values[n] + c.slice(s * 2 + 64);
     if (S.tamperCode) c = c.slice(0, 100) + (c[100] === 'f' ? '0' : 'f') + c.slice(101);
     return '0x' + c;
   };
@@ -69,6 +76,7 @@ export async function createWorld({ now = () => Date.now() } = {}) {
     return r === auth.toLowerCase() && BigInt(a.expiry) >= BigInt(Math.floor(now() / 1000));
   };
   const SEL = Object.fromEntries(['IMD()', 'VERIFIER()', 'RULES_HASH()', 'ADMISSION_AUTHORITY()', 'SCORE_AUTHORITY()', 'REPLAY_VERIFIER()', 'UNIT()', 'GENESIS_EPOCH()',
+    'owner()', 'rolesConfigured()', 'purchasesPaused()',
     'SINK()', 'DEV()', 'priceOf(uint8)', 'currentEpoch()', 'nonceUsed(address,uint256)', 'skinMask(address)', 'royalEpochPlusOne(address)', 'entryOf(uint256)',
     'purchase((address,uint8,uint256,uint256,uint256,uint256,bytes32,bytes32,bytes32,bytes32),bytes)',
     'verifyAdmission((address,uint8,uint256,uint256,uint256,uint256,bytes32,bytes32,bytes32,bytes32),address,bytes)',
@@ -80,10 +88,15 @@ export async function createWorld({ now = () => Date.now() } = {}) {
     const sig = SEL[data.slice(0, 10)]; const ws = words(data); to = to.toLowerCase(); from = from?.toLowerCase();
     if (to === arcade) {
       const role = S.roleOverride ?? authority.address;
+      const getter = sig?.endsWith('()') && sig.slice(0, -2);
+      if (getter && S.getterOverride[getter]) return '0x' + S.getterOverride[getter];
+      const roleW = a => '0x' + (S.rolesConfigured ? addrW(a) : w(0));
       switch (sig) {
         case 'IMD()': return '0x' + addrW(IMD); case 'VERIFIER()': return '0x' + addrW(verifier); case 'RULES_HASH()': return PINNED.rulesHash;
-        case 'ADMISSION_AUTHORITY()': return '0x' + addrW(role); case 'SCORE_AUTHORITY()': return '0x' + addrW(score.address);
-        case 'REPLAY_VERIFIER()': return '0x' + addrW(replay.address); case 'UNIT()': return '0x' + w(UNIT); case 'GENESIS_EPOCH()': return '0x' + w(genesis);
+        case 'ADMISSION_AUTHORITY()': return roleW(role); case 'SCORE_AUTHORITY()': return roleW(score.address);
+        case 'REPLAY_VERIFIER()': return roleW(replay.address); case 'UNIT()': return '0x' + w(UNIT); case 'GENESIS_EPOCH()': return '0x' + w(genesis);
+        case 'owner()': return '0x' + addrW(owner.address);
+        case 'rolesConfigured()': return '0x' + w(S.rolesConfigured ? 1 : 0); case 'purchasesPaused()': return '0x' + w(S.purchasesPaused ? 1 : 0);
         case 'SINK()': return '0x' + addrW(SINK); case 'DEV()': return '0x' + addrW(DEV);
         case 'priceOf(uint8)': return '0x' + w(S.priceMul[Number(BigInt('0x' + ws[0]))] * UNIT);
         case 'currentEpoch()': return '0x' + w(epochNow());
@@ -94,6 +107,8 @@ export async function createWorld({ now = () => Date.now() } = {}) {
           return '0x' + addrW(e.wallet) + w(e.epoch) + w(e.royal ? 1 : 0) + w(0) + w(e.entryBlock) + w(e.skin) + e.seedCommitment.slice(2) + e.rulesHash.slice(2); }
         case 'purchase((address,uint8,uint256,uint256,uint256,uint256,bytes32,bytes32,bytes32,bytes32),bytes)': {
           const a = tupleOf(ws), s = bytesAt(data, 10), price = S.priceMul[a.action] * UNIT;
+          if (!S.rolesConfigured) throw revert('RolesNotConfigured');
+          if (S.purchasesPaused) throw revert('PurchasesPaused');
           if (from !== a.wallet) throw revert('NotWallet');
           if (BigInt(a.epoch) !== epochNow()) throw revert('WrongEpoch');
           if (S.nonceUsed.has(key(a.wallet, a.nonce))) throw revert('NonceUsed');
@@ -112,7 +127,7 @@ export async function createWorld({ now = () => Date.now() } = {}) {
         }
       }
     }
-    if (to === verifier) {
+    if (to === verifier || to === otherVerifier) {
       if (sig === 'RULES_HASH()') return PINNED.rulesHash;
       if (sig?.startsWith('verifyAdmission')) {
         if (from !== arcade) throw revert('InvalidSignature'); // domain is msg.sender
@@ -174,13 +189,14 @@ export async function createWorld({ now = () => Date.now() } = {}) {
             const msg = Buffer.from(params[0].slice(2), 'hex').toString('utf8');
             return signDigest(self.signer, personalMessageDigest(msg));
           }
-          case 'eth_getCode': { const a = params[0].toLowerCase(); return a === arcade ? arcadeRuntime() : a === verifier ? artifact('RunVerifier').runtimeBytecode : a === IMD ? '0x6080' : '0x'; }
-          case 'eth_call': return exec(params[0], false);
+          case 'eth_getCode': { S.callBlocks.push(params[1]); const a = params[0].toLowerCase(); return a === arcade ? arcadeRuntime() : (a === verifier || a === otherVerifier) ? artifact('RunVerifier').runtimeBytecode : a === IMD ? '0x6080' : '0x'; }
+          case 'eth_call': S.callBlocks.push(params[1]); S.hooks.onCall?.(params); return exec(params[0], false);
           case 'eth_sendTransaction': if (params[0].from.toLowerCase() !== self.signer.address) throw err(4100); return sendTx(params[0]);
           case 'eth_getTransactionReceipt': return S.receipts.get(params[0]) ?? null;
           case 'eth_getTransactionByHash': return S.txs.get(params[0]) ?? null;
           case 'eth_getTransactionCount': S.hooks.replaceOnPoll?.(); return '0x' + (S.nonces.get(params[0].toLowerCase()) ?? 0n).toString(16);
           case 'eth_getBlockByNumber': {
+            S.hooks.onBlockRead?.(params[0]);
             const n = params[0] === 'finalized' ? S.finalized : params[0] === 'latest' ? S.block : BigInt(params[0]);
             return n > S.block ? null : { number: '0x' + n.toString(16), hash: blockHash(n) };
           }
@@ -194,7 +210,7 @@ export async function createWorld({ now = () => Date.now() } = {}) {
   const config = () => ({ schema: 'peperun.deployment-config/1', chainId: 1, token: { address: IMD },
     roles: { admissionAuthority: authority.address, scoreAuthority: score.address, replayVerifier: replay.address },
     deployed: { RunVerifier: verifier, RunArcade: arcade } });
-  return { S, users, authority, arcade, verifier, UNIT, mine, createWallet, config, epochNow, blockHash };
+  return { S, users, authority, score, replay, owner, arcade, verifier, otherVerifier, UNIT, mine, createWallet, config, epochNow, blockHash };
 }
 
 // ---------------- simulated services/api (browser routes used by the client)
