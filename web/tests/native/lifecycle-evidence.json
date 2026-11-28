@@ -1,0 +1,2771 @@
+{
+  "schema": "peperun.mounted-lifecycle/1",
+  "kind": "fixture",
+  "startingCommit": "fd03cfe5c6384fe91a5d68b31065aee0a9192f55",
+  "physicalDevices": "not tested",
+  "fork": "not tested",
+  "live": "not tested",
+  "sources": {
+    "game/course-rng.mjs": "734e0d9f3d0e45fe239919562929895fd900a4a2c1e4eb0e90be82e45693d5b1",
+    "game/engine.mjs": "ff86b317423b0a05dc7df6f7520ada3c3df4e1c001afc386d45e4692e171074f",
+    "game/replay-codec.mjs": "5534ad2e44a3b0280d4b24e612e6c1d7c50315781ac94272dba3160e4aa73291",
+    "media/backgrounds/backgrounds.json": "1373a183e7bd7975b4384c2f4c4c41caf77917920d716f79e5ef78a07b4db38e",
+    "media/backgrounds/backgrounds.png": "590da2a9662ef9711aebe711dded7d7a7a4ac80380579e4daf6113712e44f783",
+    "media/characters/character-effects.png": "dccec00d21fbf8d385f3557667847511f4a162037aea2850e58eb19a0dfd2fec",
+    "media/characters/characters-shop.png": "f229559104a364f9dfcccf0f8364cd85eece37e9cebcf9c48790e4c2f94362dc",
+    "media/characters/characters.json": "ac42f5498bdfb3f6357e5e5d3d82d9a052eae80e3f9cae8e9dad32b20106fe11",
+    "media/characters/characters.png": "9724d2db5417401b0c540550b8217294fbf4616a997ac8a31ab7068fec96b4a0",
+    "media/logo/apple-touch-icon.png": "3b5d6ae7f795f52f9441e234bc46d116190bdacb88868d869f66e897f986fd85",
+    "media/logo/favicon-32.png": "efd55de2e3b503f243d974814367a412a945c9a4347ae9b2ee5f0059b14125fe",
+    "media/logo/icon-192.png": "2183231db17951f243f5f5934d5ac248fe41675a1749e6d78410e1b8ebb73807",
+    "media/logo/icon-512.png": "c808c18280a674ba7ff541b3249275ef8723bf4ea44e270cc79ca1e4cd074104",
+    "media/logo/logo.png": "549834b7cc87d485681e3104c3ccbe526e8beac962a04f52096ce2ea092224a5",
+    "media/logo/site.webmanifest": "c453de2cce0f4baa0f9a8727d1235d888fa065032da0551ab20d9ac0fc7d7172",
+    "media/logo/social-card.png": "390067a8f930c8cace096fe5435ceeeac22a1f7681c550d7916f3190249b3b57",
+    "media/music/game-over.ogg": "fa9bee6a8c72cba9782c3d0c76e0607f4bba0add763de46b7cd51cc13c9043fe",
+    "media/music/jackpot.ogg": "5bdf6ca20ea339c27d53f01dc96e6eb802366a801d1ccdfe6eb11f04583f0c96",
+    "media/music/manifest.json": "13d906765c06cf5e4b7e3daec15ef0b61705eb2a5cbac6e6d0e9fb8920334027",
+    "media/music/menu.ogg": "3d77e6bce1906fc81c37497d093ffb7d08dd564688995b4015cf3d53b2f73310",
+    "media/music/neon-rooftops.ogg": "883465257d67f7e07f4db5dd946ba5b045e410c1fa1f92d12220e61fd1459534",
+    "media/music/ruined-observatory.ogg": "791752aef290d074a657ba8caea9b01f1fc399f130eb6a09cd801b2e2bfb0db5",
+    "media/music/run.ogg": "69087c346f8fd13ddc0015d4cc771d95ec138c2efe4580cbdcdb0bdf036d54ff",
+    "media/obstacles/obstacles-atlas.png": "5e24bae13faf61ffe05e436329a2969b193bfb3ffd3a492e923295487bfda1ce",
+    "media/obstacles/obstacles.json": "360a4dadfbd10ad3fd5109a42ff0446ad5020f1904a18308760d3af1922f1390",
+    "media/obstacles/obstacles.png": "8855ff088822342de9e29a48f93ca9772f59f34386b16a976f6b61e09ade777b",
+    "media/sfx/cues.json": "e6fd54e12ece4f8f6571f24dd458df25f7c2e70447f5cc660188b575e53bb912",
+    "media/sfx/cues.wav": "4c727460f058732703a0c5e262e86f42dcc6e10e86a8b59a9ca683d80a0d2f1d",
+    "web/js/render.mjs": "daee890f277624348537df31ad62dda90cc46681f2e3029448abe39d5ced4725",
+    "web/js/storage.mjs": "fda7552eb0624d51a84cd0e37f09c8fe341fe5d41e09872358f0010d5ea30a49",
+    "web/js/hud.mjs": "d10b32e48f073fbd501198f53c22fa083118964e54e93f7748ca34a74c1948b5",
+    "web/js/app/ui.mjs": "9a25f5ebe96b7d0059ec9d82cf2d18a8f1e761cb59cc670ea080f29cd9b98b71",
+    "web/js/controls.mjs": "96dc8a5b5c04cf3fe593e8dec10f2a20efba96d2ebfd1b03210a2dcf68142db1",
+    "web/js/main.mjs": "c95f662ecb77a09a0d91dcf4b73b4691d6367f0d3d43b89b034e074e6c1c2695",
+    "web/js/session.mjs": "1a4016d6de6a2db693237a5272693e7631476c19533c4c090b934576dd4987fb",
+    "web/js/audio.mjs": "c7a31e1dcb4c05b0ca2f6103497162482c508942305688441e4d66780e617c67",
+    "web/tests/native/check.mjs": "4787c09aa955dce800552f39be0abd4a6cb957d14cb35f8558b1484bfa9dd025",
+    "web/tests/session/check.mjs": "bdf7a3b221bf98011fc2fe0c0bad514986490cf50450d24d807ba55a7d62773f",
+    "web/tests/session/harness.mjs": "67f57c171e07426b4a5d6f8c62c17be024e59848491e5e8bab141198dde3ef9d",
+    "web/tests/native/lifecycle.mjs": "46305901b396c8c989a2289273cdeb57a6042c3c4fb474a5121cad3ebf62371d",
+    "web/tests/native/lifecycle-run.mjs": "1f7756524d7fcf0788df6bcdda256f91741208a9ab98d457b971a2fa34cedecf",
+    "web/tests/native/lifecycle-sources.mjs": "19d60adb03ac132644ff917fb365dc3a8e82bfc1cbbbb2cd4b01802dc3fabb11"
+  },
+  "buildSha256": "506084e8376afb0871ee71dcdf62c57513f01123b5a5bffd82e5a957b189ed87",
+  "checks": [
+    {
+      "mode": "keyboard",
+      "status": "pass",
+      "observed": {
+        "mode": "keyboard",
+        "fixture": true,
+        "syntheticRejected": true,
+        "witness": [
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "jump_start",
+                  "seq": 1,
+                  "tick": 1
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0xeb07d4ce2647fef2597ea29ffc9a6e894cc3a88ca3dc1a19a6f7441dc72ab09f",
+              "previousSeq": 0,
+              "root": "0xef5c9c78d19f8d7ba7b8186ff36d353f40b2b7e3c7dc561edd8d84b6be6baa65",
+              "seq": 1,
+              "tick": 1
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 1,
+              "tick": 1,
+              "root": "0xef5c9c78d19f8d7ba7b8186ff36d353f40b2b7e3c7dc561edd8d84b6be6baa65"
+            }
+          },
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "jump_end",
+                  "seq": 2,
+                  "tick": 7
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0xef5c9c78d19f8d7ba7b8186ff36d353f40b2b7e3c7dc561edd8d84b6be6baa65",
+              "previousSeq": 1,
+              "root": "0x6a0e1b08c28fb1d597557dc68ed29fd0a07bce11ad067db01805099e5482fd7b",
+              "seq": 2,
+              "tick": 7
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 2,
+              "tick": 7,
+              "root": "0x6a0e1b08c28fb1d597557dc68ed29fd0a07bce11ad067db01805099e5482fd7b"
+            }
+          },
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "duck_start",
+                  "seq": 3,
+                  "tick": 38
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0x6a0e1b08c28fb1d597557dc68ed29fd0a07bce11ad067db01805099e5482fd7b",
+              "previousSeq": 2,
+              "root": "0xb72756c1a4ff2c5d0a4cc3623f728a5f3591ff284218b087d5a3c51a25df2a10",
+              "seq": 3,
+              "tick": 38
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 3,
+              "tick": 38,
+              "root": "0xb72756c1a4ff2c5d0a4cc3623f728a5f3591ff284218b087d5a3c51a25df2a10"
+            }
+          },
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "duck_end",
+                  "seq": 4,
+                  "tick": 45
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0xb72756c1a4ff2c5d0a4cc3623f728a5f3591ff284218b087d5a3c51a25df2a10",
+              "previousSeq": 3,
+              "root": "0x19423205a7dde5b6d04464f404635e4ddf169f0148b5a09ec9c02e77a20d4c23",
+              "seq": 4,
+              "tick": 45
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 4,
+              "tick": 45,
+              "root": "0x19423205a7dde5b6d04464f404635e4ddf169f0148b5a09ec9c02e77a20d4c23"
+            }
+          },
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "duck_start",
+                  "seq": 5,
+                  "tick": 48
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0x19423205a7dde5b6d04464f404635e4ddf169f0148b5a09ec9c02e77a20d4c23",
+              "previousSeq": 4,
+              "root": "0xbc9a170e107d34eb5495e4340503e9f83568957644f2f69d7d255a879ccc5e01",
+              "seq": 5,
+              "tick": 48
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 5,
+              "tick": 48,
+              "root": "0xbc9a170e107d34eb5495e4340503e9f83568957644f2f69d7d255a879ccc5e01"
+            }
+          },
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "duck_end",
+                  "seq": 6,
+                  "tick": 51
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0xbc9a170e107d34eb5495e4340503e9f83568957644f2f69d7d255a879ccc5e01",
+              "previousSeq": 5,
+              "root": "0xe587850fdb2edc68c4763a773b8782cd1a253972ff4179c16939866901f7f26e",
+              "seq": 6,
+              "tick": 51
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 6,
+              "tick": 51,
+              "root": "0xe587850fdb2edc68c4763a773b8782cd1a253972ff4179c16939866901f7f26e"
+            }
+          },
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "jump_start",
+                  "seq": 7,
+                  "tick": 54
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0xe587850fdb2edc68c4763a773b8782cd1a253972ff4179c16939866901f7f26e",
+              "previousSeq": 6,
+              "root": "0x2d9536197693342bd0f33af9984fcc8c6874073dd418589b6cb11baed8e8c7dd",
+              "seq": 7,
+              "tick": 54
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 7,
+              "tick": 54,
+              "root": "0x2d9536197693342bd0f33af9984fcc8c6874073dd418589b6cb11baed8e8c7dd"
+            }
+          },
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "jump_end",
+                  "seq": 8,
+                  "tick": 57
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0x2d9536197693342bd0f33af9984fcc8c6874073dd418589b6cb11baed8e8c7dd",
+              "previousSeq": 7,
+              "root": "0x1ab6366448c08c33cd6503ae976918aa225b78e2eb2cfb352dae3dc700a06cf7",
+              "seq": 8,
+              "tick": 57
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 8,
+              "tick": 57,
+              "root": "0x1ab6366448c08c33cd6503ae976918aa225b78e2eb2cfb352dae3dc700a06cf7"
+            }
+          },
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "duck_start",
+                  "seq": 9,
+                  "tick": 90
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0x1ab6366448c08c33cd6503ae976918aa225b78e2eb2cfb352dae3dc700a06cf7",
+              "previousSeq": 8,
+              "root": "0x8e65b7a1ff468bf51def4e6ce2540c56c2dcb72ee20889eaf4172b8f12727286",
+              "seq": 9,
+              "tick": 90
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 9,
+              "tick": 90,
+              "root": "0x8e65b7a1ff468bf51def4e6ce2540c56c2dcb72ee20889eaf4172b8f12727286"
+            }
+          },
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "duck_end",
+                  "seq": 10,
+                  "tick": 93
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0x8e65b7a1ff468bf51def4e6ce2540c56c2dcb72ee20889eaf4172b8f12727286",
+              "previousSeq": 9,
+              "root": "0xbcf2abe727906da074c2cd09188e3b07ac01a23e23af8291e9e39e5eba08ed17",
+              "seq": 10,
+              "tick": 93
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 10,
+              "tick": 93,
+              "root": "0xbcf2abe727906da074c2cd09188e3b07ac01a23e23af8291e9e39e5eba08ed17"
+            }
+          }
+        ],
+        "terminalRoot": "0x56bcf073edd56d2fe8b856f2dc97601cded1da60323a797f2488ef49912010c3",
+        "practice": {
+          "tick": 3,
+          "plays": 0
+        },
+        "frozen": 3,
+        "observations": [
+          {
+            "action": "jump",
+            "held": {
+              "tick": 4,
+              "heightPx": 27,
+              "ducking": false
+            },
+            "input": [
+              {
+                "seq": 1,
+                "clientTick": 0,
+                "action": "jump_start"
+              },
+              {
+                "seq": 2,
+                "clientTick": 7,
+                "action": "jump_end"
+              }
+            ],
+            "ack": [
+              {
+                "seq": 1,
+                "tick": 1
+              },
+              {
+                "seq": 2,
+                "tick": 7
+              }
+            ]
+          },
+          {
+            "action": "duck",
+            "held": {
+              "tick": 42,
+              "heightPx": 0,
+              "ducking": true
+            },
+            "input": [
+              {
+                "seq": 3,
+                "clientTick": 38,
+                "action": "duck_start"
+              },
+              {
+                "seq": 4,
+                "clientTick": 45,
+                "action": "duck_end"
+              }
+            ],
+            "ack": [
+              {
+                "seq": 3,
+                "tick": 38
+              },
+              {
+                "seq": 4,
+                "tick": 45
+              }
+            ]
+          }
+        ],
+        "native": [
+          {
+            "type": "pointerdown",
+            "trusted": true,
+            "pointerType": "mouse",
+            "target": "sound"
+          },
+          {
+            "type": "blur",
+            "trusted": true,
+            "target": "primary"
+          },
+          {
+            "type": "pointerup",
+            "trusted": true,
+            "pointerType": "mouse",
+            "target": "sound"
+          },
+          {
+            "type": "pointerdown",
+            "trusted": true,
+            "pointerType": "mouse",
+            "target": "hud-distance"
+          },
+          {
+            "type": "blur",
+            "trusted": true,
+            "target": "sound"
+          },
+          {
+            "type": "pointerup",
+            "trusted": true,
+            "pointerType": "mouse",
+            "target": "hud-distance"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "code": "Space",
+            "target": ""
+          },
+          {
+            "type": "keyup",
+            "trusted": true,
+            "code": "Space",
+            "target": ""
+          },
+          {
+            "type": "keydown",
+            "trusted": false,
+            "code": "Space",
+            "target": ""
+          },
+          {
+            "type": "pointerdown",
+            "trusted": false,
+            "pointerType": "",
+            "target": "btn-duck"
+          },
+          {
+            "type": "pointerdown",
+            "trusted": true,
+            "pointerType": "mouse",
+            "target": "hud-distance"
+          },
+          {
+            "type": "pointerup",
+            "trusted": true,
+            "pointerType": "mouse",
+            "target": "hud-distance"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "code": "Space",
+            "target": ""
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "code": "Space",
+            "target": ""
+          },
+          {
+            "type": "keyup",
+            "trusted": true,
+            "code": "Space",
+            "target": ""
+          },
+          {
+            "type": "pointerdown",
+            "trusted": true,
+            "pointerType": "mouse",
+            "target": "hud-distance"
+          },
+          {
+            "type": "pointerup",
+            "trusted": true,
+            "pointerType": "mouse",
+            "target": "hud-distance"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "code": "ArrowDown",
+            "target": ""
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "code": "ArrowDown",
+            "target": ""
+          },
+          {
+            "type": "keyup",
+            "trusted": true,
+            "code": "ArrowDown",
+            "target": ""
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "code": "ArrowDown",
+            "target": ""
+          },
+          {
+            "type": "keyup",
+            "trusted": true,
+            "code": "ArrowDown",
+            "target": ""
+          },
+          {
+            "type": "pointerdown",
+            "trusted": true,
+            "pointerType": "mouse",
+            "target": "hud-distance"
+          },
+          {
+            "type": "pointerup",
+            "trusted": true,
+            "pointerType": "mouse",
+            "target": "hud-distance"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "code": "Space",
+            "target": ""
+          },
+          {
+            "type": "keyup",
+            "trusted": true,
+            "code": "Space",
+            "target": ""
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "code": "ArrowDown",
+            "target": ""
+          },
+          {
+            "type": "blur",
+            "trusted": true
+          }
+        ],
+        "frames": [
+          {
+            "seq": 1,
+            "clientTick": 0,
+            "action": "jump_start"
+          },
+          {
+            "seq": 2,
+            "clientTick": 7,
+            "action": "jump_end"
+          },
+          {
+            "seq": 3,
+            "clientTick": 38,
+            "action": "duck_start"
+          },
+          {
+            "seq": 4,
+            "clientTick": 45,
+            "action": "duck_end"
+          },
+          {
+            "seq": 5,
+            "clientTick": 48,
+            "action": "duck_start"
+          },
+          {
+            "seq": 6,
+            "clientTick": 51,
+            "action": "duck_end"
+          },
+          {
+            "seq": 7,
+            "clientTick": 54,
+            "action": "jump_start"
+          },
+          {
+            "seq": 8,
+            "clientTick": 57,
+            "action": "jump_end"
+          },
+          {
+            "seq": 9,
+            "clientTick": 90,
+            "action": "duck_start"
+          },
+          {
+            "seq": 10,
+            "clientTick": 93,
+            "action": "duck_end"
+          }
+        ],
+        "acks": [
+          {
+            "seq": 1,
+            "tick": 1
+          },
+          {
+            "seq": 2,
+            "tick": 7
+          },
+          {
+            "seq": 3,
+            "tick": 38
+          },
+          {
+            "seq": 4,
+            "tick": 45
+          },
+          {
+            "seq": 5,
+            "tick": 48
+          },
+          {
+            "seq": 6,
+            "tick": 51
+          },
+          {
+            "seq": 7,
+            "tick": 54
+          },
+          {
+            "seq": 8,
+            "tick": 57
+          },
+          {
+            "seq": 9,
+            "tick": 90
+          },
+          {
+            "seq": 10,
+            "tick": 93
+          }
+        ],
+        "reconnects": 1,
+        "replay": {
+          "seed": "0xfa724664d291aadff019b2de8f7ac9d0787fe5fd88312c316a54fd0f3f95277c",
+          "inputs": [
+            {
+              "seq": 1,
+              "tick": 1,
+              "action": "jump_start"
+            },
+            {
+              "seq": 2,
+              "tick": 7,
+              "action": "jump_end"
+            },
+            {
+              "seq": 3,
+              "tick": 38,
+              "action": "duck_start"
+            },
+            {
+              "seq": 4,
+              "tick": 45,
+              "action": "duck_end"
+            },
+            {
+              "seq": 5,
+              "tick": 48,
+              "action": "duck_start"
+            },
+            {
+              "seq": 6,
+              "tick": 51,
+              "action": "duck_end"
+            },
+            {
+              "seq": 7,
+              "tick": 54,
+              "action": "jump_start"
+            },
+            {
+              "seq": 8,
+              "tick": 57,
+              "action": "jump_end"
+            },
+            {
+              "seq": 9,
+              "tick": 90,
+              "action": "duck_start"
+            },
+            {
+              "seq": 10,
+              "tick": 93,
+              "action": "duck_end"
+            }
+          ],
+          "ticks": 348
+        },
+        "result": {
+          "state": "finished",
+          "reason": "death",
+          "distanceMm": 42100,
+          "distanceM": 42,
+          "royalUsed": true,
+          "replayDigest": "0x4adda925c191055dcebdcb9add0215168c940b36b94d01420ab24aa24ca73d85"
+        },
+        "mountedResult": {
+          "state": "finished",
+          "distanceM": 42,
+          "royalUsed": true,
+          "text": "Runtime result: finished. Not yet independently verified, accepted on chain or paid out. Server distance 42 m."
+        },
+        "hud": "42 m",
+        "final": {
+          "tick": 348,
+          "distanceMm": 42100,
+          "alive": false,
+          "revives": 1,
+          "stateHash": "0x61c9ab479d40b76cf7d8d92d14280b5d92aa6bb0786dc9dc47fba25f44d62779",
+          "matchesReplay": true
+        },
+        "errors": [
+          "snapshot: NOT_FOUND"
+        ]
+      }
+    },
+    {
+      "mode": "portrait",
+      "status": "pass",
+      "observed": {
+        "mode": "portrait",
+        "fixture": true,
+        "syntheticRejected": true,
+        "witness": [
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "jump_start",
+                  "seq": 1,
+                  "tick": 1
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0xeb07d4ce2647fef2597ea29ffc9a6e894cc3a88ca3dc1a19a6f7441dc72ab09f",
+              "previousSeq": 0,
+              "root": "0xef5c9c78d19f8d7ba7b8186ff36d353f40b2b7e3c7dc561edd8d84b6be6baa65",
+              "seq": 1,
+              "tick": 1
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 1,
+              "tick": 1,
+              "root": "0xef5c9c78d19f8d7ba7b8186ff36d353f40b2b7e3c7dc561edd8d84b6be6baa65"
+            }
+          },
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "jump_end",
+                  "seq": 2,
+                  "tick": 7
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0xef5c9c78d19f8d7ba7b8186ff36d353f40b2b7e3c7dc561edd8d84b6be6baa65",
+              "previousSeq": 1,
+              "root": "0x6a0e1b08c28fb1d597557dc68ed29fd0a07bce11ad067db01805099e5482fd7b",
+              "seq": 2,
+              "tick": 7
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 2,
+              "tick": 7,
+              "root": "0x6a0e1b08c28fb1d597557dc68ed29fd0a07bce11ad067db01805099e5482fd7b"
+            }
+          },
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "duck_start",
+                  "seq": 3,
+                  "tick": 38
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0x6a0e1b08c28fb1d597557dc68ed29fd0a07bce11ad067db01805099e5482fd7b",
+              "previousSeq": 2,
+              "root": "0xb72756c1a4ff2c5d0a4cc3623f728a5f3591ff284218b087d5a3c51a25df2a10",
+              "seq": 3,
+              "tick": 38
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 3,
+              "tick": 38,
+              "root": "0xb72756c1a4ff2c5d0a4cc3623f728a5f3591ff284218b087d5a3c51a25df2a10"
+            }
+          },
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "duck_end",
+                  "seq": 4,
+                  "tick": 45
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0xb72756c1a4ff2c5d0a4cc3623f728a5f3591ff284218b087d5a3c51a25df2a10",
+              "previousSeq": 3,
+              "root": "0x19423205a7dde5b6d04464f404635e4ddf169f0148b5a09ec9c02e77a20d4c23",
+              "seq": 4,
+              "tick": 45
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 4,
+              "tick": 45,
+              "root": "0x19423205a7dde5b6d04464f404635e4ddf169f0148b5a09ec9c02e77a20d4c23"
+            }
+          },
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "duck_start",
+                  "seq": 5,
+                  "tick": 48
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0x19423205a7dde5b6d04464f404635e4ddf169f0148b5a09ec9c02e77a20d4c23",
+              "previousSeq": 4,
+              "root": "0xbc9a170e107d34eb5495e4340503e9f83568957644f2f69d7d255a879ccc5e01",
+              "seq": 5,
+              "tick": 48
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 5,
+              "tick": 48,
+              "root": "0xbc9a170e107d34eb5495e4340503e9f83568957644f2f69d7d255a879ccc5e01"
+            }
+          },
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "duck_end",
+                  "seq": 6,
+                  "tick": 51
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0xbc9a170e107d34eb5495e4340503e9f83568957644f2f69d7d255a879ccc5e01",
+              "previousSeq": 5,
+              "root": "0xe587850fdb2edc68c4763a773b8782cd1a253972ff4179c16939866901f7f26e",
+              "seq": 6,
+              "tick": 51
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 6,
+              "tick": 51,
+              "root": "0xe587850fdb2edc68c4763a773b8782cd1a253972ff4179c16939866901f7f26e"
+            }
+          },
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "jump_start",
+                  "seq": 7,
+                  "tick": 54
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0xe587850fdb2edc68c4763a773b8782cd1a253972ff4179c16939866901f7f26e",
+              "previousSeq": 6,
+              "root": "0x2d9536197693342bd0f33af9984fcc8c6874073dd418589b6cb11baed8e8c7dd",
+              "seq": 7,
+              "tick": 54
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 7,
+              "tick": 54,
+              "root": "0x2d9536197693342bd0f33af9984fcc8c6874073dd418589b6cb11baed8e8c7dd"
+            }
+          },
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "jump_end",
+                  "seq": 8,
+                  "tick": 57
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0x2d9536197693342bd0f33af9984fcc8c6874073dd418589b6cb11baed8e8c7dd",
+              "previousSeq": 7,
+              "root": "0x1ab6366448c08c33cd6503ae976918aa225b78e2eb2cfb352dae3dc700a06cf7",
+              "seq": 8,
+              "tick": 57
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 8,
+              "tick": 57,
+              "root": "0x1ab6366448c08c33cd6503ae976918aa225b78e2eb2cfb352dae3dc700a06cf7"
+            }
+          },
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "duck_start",
+                  "seq": 9,
+                  "tick": 90
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0x1ab6366448c08c33cd6503ae976918aa225b78e2eb2cfb352dae3dc700a06cf7",
+              "previousSeq": 8,
+              "root": "0x8e65b7a1ff468bf51def4e6ce2540c56c2dcb72ee20889eaf4172b8f12727286",
+              "seq": 9,
+              "tick": 90
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 9,
+              "tick": 90,
+              "root": "0x8e65b7a1ff468bf51def4e6ce2540c56c2dcb72ee20889eaf4172b8f12727286"
+            }
+          },
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "duck_end",
+                  "seq": 10,
+                  "tick": 93
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0x8e65b7a1ff468bf51def4e6ce2540c56c2dcb72ee20889eaf4172b8f12727286",
+              "previousSeq": 9,
+              "root": "0xbcf2abe727906da074c2cd09188e3b07ac01a23e23af8291e9e39e5eba08ed17",
+              "seq": 10,
+              "tick": 93
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 10,
+              "tick": 93,
+              "root": "0xbcf2abe727906da074c2cd09188e3b07ac01a23e23af8291e9e39e5eba08ed17"
+            }
+          },
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "duck_start",
+                  "seq": 11,
+                  "tick": 96
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0xbcf2abe727906da074c2cd09188e3b07ac01a23e23af8291e9e39e5eba08ed17",
+              "previousSeq": 10,
+              "root": "0x7468b6667ab8fe66691ca3a922f24aefcf9057199e655ff94ea517973b3defcb",
+              "seq": 11,
+              "tick": 96
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 11,
+              "tick": 96,
+              "root": "0x7468b6667ab8fe66691ca3a922f24aefcf9057199e655ff94ea517973b3defcb"
+            }
+          },
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "duck_end",
+                  "seq": 12,
+                  "tick": 99
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0x7468b6667ab8fe66691ca3a922f24aefcf9057199e655ff94ea517973b3defcb",
+              "previousSeq": 11,
+              "root": "0xb2fd48c856c3ab7be46a314b2899c30e2cdf82804a631c9a5419ae3efe30733d",
+              "seq": 12,
+              "tick": 99
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 12,
+              "tick": 99,
+              "root": "0xb2fd48c856c3ab7be46a314b2899c30e2cdf82804a631c9a5419ae3efe30733d"
+            }
+          },
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "jump_start",
+                  "seq": 13,
+                  "tick": 102
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0xb2fd48c856c3ab7be46a314b2899c30e2cdf82804a631c9a5419ae3efe30733d",
+              "previousSeq": 12,
+              "root": "0x68262c208ce9567c484ee3e974e8c53b96b3a58e3cad37b1032c574d22fb73eb",
+              "seq": 13,
+              "tick": 102
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 13,
+              "tick": 102,
+              "root": "0x68262c208ce9567c484ee3e974e8c53b96b3a58e3cad37b1032c574d22fb73eb"
+            }
+          },
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "jump_end",
+                  "seq": 14,
+                  "tick": 105
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0x68262c208ce9567c484ee3e974e8c53b96b3a58e3cad37b1032c574d22fb73eb",
+              "previousSeq": 13,
+              "root": "0x5403f5331641b76f43a79b5b36767552ceaf387cc1b51b8622370702cc275cb5",
+              "seq": 14,
+              "tick": 105
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 14,
+              "tick": 105,
+              "root": "0x5403f5331641b76f43a79b5b36767552ceaf387cc1b51b8622370702cc275cb5"
+            }
+          },
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "duck_start",
+                  "seq": 15,
+                  "tick": 137
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0x5403f5331641b76f43a79b5b36767552ceaf387cc1b51b8622370702cc275cb5",
+              "previousSeq": 14,
+              "root": "0xcfa9b0e62100e726d34d8e8835baba4bd47a99e15ed80166a31b194aa718f45d",
+              "seq": 15,
+              "tick": 137
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 15,
+              "tick": 137,
+              "root": "0xcfa9b0e62100e726d34d8e8835baba4bd47a99e15ed80166a31b194aa718f45d"
+            }
+          },
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "duck_end",
+                  "seq": 16,
+                  "tick": 140
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0xcfa9b0e62100e726d34d8e8835baba4bd47a99e15ed80166a31b194aa718f45d",
+              "previousSeq": 15,
+              "root": "0xe4dfe3f39be13d7c01cb21fcf4624f95a341cbc360ea6dad33a8a04f12c0bcd7",
+              "seq": 16,
+              "tick": 140
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 16,
+              "tick": 140,
+              "root": "0xe4dfe3f39be13d7c01cb21fcf4624f95a341cbc360ea6dad33a8a04f12c0bcd7"
+            }
+          }
+        ],
+        "terminalRoot": "0xdd82f92dc23aa882c9c66a8a524f6c2fd17f2b832ce93195091659121ed384d6",
+        "practice": {
+          "tick": 3,
+          "plays": 0
+        },
+        "frozen": 3,
+        "observations": [
+          {
+            "action": "jump",
+            "held": {
+              "tick": 4,
+              "heightPx": 27,
+              "ducking": false
+            },
+            "input": [
+              {
+                "seq": 1,
+                "clientTick": 0,
+                "action": "jump_start"
+              },
+              {
+                "seq": 2,
+                "clientTick": 7,
+                "action": "jump_end"
+              }
+            ],
+            "ack": [
+              {
+                "seq": 1,
+                "tick": 1
+              },
+              {
+                "seq": 2,
+                "tick": 7
+              }
+            ]
+          },
+          {
+            "action": "duck",
+            "held": {
+              "tick": 42,
+              "heightPx": 0,
+              "ducking": true
+            },
+            "input": [
+              {
+                "seq": 3,
+                "clientTick": 38,
+                "action": "duck_start"
+              },
+              {
+                "seq": 4,
+                "clientTick": 45,
+                "action": "duck_end"
+              }
+            ],
+            "ack": [
+              {
+                "seq": 3,
+                "tick": 38
+              },
+              {
+                "seq": 4,
+                "tick": 45
+              }
+            ]
+          },
+          {
+            "orientation": {
+              "before": {
+                "time": 1.65096,
+                "paused": false
+              },
+              "after": {
+                "time": 1.788296,
+                "paused": false,
+                "events": []
+              },
+              "musicInterrupted": false
+            }
+          },
+          {
+            "afterOrientation": [
+              "jump_start",
+              "jump_end",
+              "duck_start",
+              "duck_end"
+            ]
+          }
+        ],
+        "native": [
+          {
+            "type": "pointerdown",
+            "trusted": true,
+            "pointerType": "mouse",
+            "target": "sound"
+          },
+          {
+            "type": "blur",
+            "trusted": true,
+            "target": "primary"
+          },
+          {
+            "type": "pointerup",
+            "trusted": true,
+            "pointerType": "mouse",
+            "target": "sound"
+          },
+          {
+            "type": "pointerdown",
+            "trusted": true,
+            "pointerType": "mouse",
+            "target": "hud-distance"
+          },
+          {
+            "type": "blur",
+            "trusted": true,
+            "target": "sound"
+          },
+          {
+            "type": "pointerup",
+            "trusted": true,
+            "pointerType": "mouse",
+            "target": "hud-distance"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "code": "Space",
+            "target": ""
+          },
+          {
+            "type": "keyup",
+            "trusted": true,
+            "code": "Space",
+            "target": ""
+          },
+          {
+            "type": "keydown",
+            "trusted": false,
+            "code": "Space",
+            "target": ""
+          },
+          {
+            "type": "pointerdown",
+            "trusted": false,
+            "pointerType": "",
+            "target": "btn-duck"
+          },
+          {
+            "type": "pointerdown",
+            "trusted": true,
+            "pointerType": "touch",
+            "target": "btn-jump"
+          },
+          {
+            "type": "pointerup",
+            "trusted": true,
+            "pointerType": "touch",
+            "target": "btn-jump"
+          },
+          {
+            "type": "pointerdown",
+            "trusted": true,
+            "pointerType": "touch",
+            "target": "btn-duck"
+          },
+          {
+            "type": "pointercancel",
+            "trusted": true,
+            "pointerType": "touch",
+            "target": "btn-duck"
+          },
+          {
+            "type": "pointerdown",
+            "trusted": true,
+            "pointerType": "touch",
+            "target": "btn-duck"
+          },
+          {
+            "type": "pointerup",
+            "trusted": true,
+            "pointerType": "touch",
+            "target": "btn-duck"
+          },
+          {
+            "type": "pointerdown",
+            "trusted": true,
+            "pointerType": "mouse",
+            "target": "hud-distance"
+          },
+          {
+            "type": "pointerup",
+            "trusted": true,
+            "pointerType": "mouse",
+            "target": "hud-distance"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "code": "Space",
+            "target": ""
+          },
+          {
+            "type": "keyup",
+            "trusted": true,
+            "code": "Space",
+            "target": ""
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "code": "ArrowDown",
+            "target": ""
+          },
+          {
+            "type": "blur",
+            "trusted": true
+          },
+          {
+            "type": "pointerdown",
+            "trusted": true,
+            "pointerType": "touch",
+            "target": "btn-duck"
+          },
+          {
+            "type": "orientationchange",
+            "trusted": true
+          },
+          {
+            "type": "orientation-change",
+            "trusted": true
+          },
+          {
+            "type": "orientation-change",
+            "trusted": true
+          },
+          {
+            "type": "pointerup",
+            "trusted": true,
+            "pointerType": "touch",
+            "target": "btn-duck"
+          },
+          {
+            "type": "pointerdown",
+            "trusted": true,
+            "pointerType": "touch",
+            "target": "btn-jump"
+          },
+          {
+            "type": "pointerup",
+            "trusted": true,
+            "pointerType": "touch",
+            "target": "btn-jump"
+          },
+          {
+            "type": "pointerdown",
+            "trusted": true,
+            "pointerType": "touch",
+            "target": "btn-duck"
+          },
+          {
+            "type": "pointerup",
+            "trusted": true,
+            "pointerType": "touch",
+            "target": "btn-duck"
+          }
+        ],
+        "frames": [
+          {
+            "seq": 1,
+            "clientTick": 0,
+            "action": "jump_start"
+          },
+          {
+            "seq": 2,
+            "clientTick": 7,
+            "action": "jump_end"
+          },
+          {
+            "seq": 3,
+            "clientTick": 38,
+            "action": "duck_start"
+          },
+          {
+            "seq": 4,
+            "clientTick": 45,
+            "action": "duck_end"
+          },
+          {
+            "seq": 5,
+            "clientTick": 48,
+            "action": "duck_start"
+          },
+          {
+            "seq": 6,
+            "clientTick": 51,
+            "action": "duck_end"
+          },
+          {
+            "seq": 7,
+            "clientTick": 54,
+            "action": "jump_start"
+          },
+          {
+            "seq": 8,
+            "clientTick": 57,
+            "action": "jump_end"
+          },
+          {
+            "seq": 9,
+            "clientTick": 90,
+            "action": "duck_start"
+          },
+          {
+            "seq": 10,
+            "clientTick": 93,
+            "action": "duck_end"
+          },
+          {
+            "seq": 11,
+            "clientTick": 96,
+            "action": "duck_start"
+          },
+          {
+            "seq": 12,
+            "clientTick": 99,
+            "action": "duck_end"
+          },
+          {
+            "seq": 13,
+            "clientTick": 102,
+            "action": "jump_start"
+          },
+          {
+            "seq": 14,
+            "clientTick": 105,
+            "action": "jump_end"
+          },
+          {
+            "seq": 15,
+            "clientTick": 137,
+            "action": "duck_start"
+          },
+          {
+            "seq": 16,
+            "clientTick": 140,
+            "action": "duck_end"
+          }
+        ],
+        "acks": [
+          {
+            "seq": 1,
+            "tick": 1
+          },
+          {
+            "seq": 2,
+            "tick": 7
+          },
+          {
+            "seq": 3,
+            "tick": 38
+          },
+          {
+            "seq": 4,
+            "tick": 45
+          },
+          {
+            "seq": 5,
+            "tick": 48
+          },
+          {
+            "seq": 6,
+            "tick": 51
+          },
+          {
+            "seq": 7,
+            "tick": 54
+          },
+          {
+            "seq": 8,
+            "tick": 57
+          },
+          {
+            "seq": 9,
+            "tick": 90
+          },
+          {
+            "seq": 10,
+            "tick": 93
+          },
+          {
+            "seq": 11,
+            "tick": 96
+          },
+          {
+            "seq": 12,
+            "tick": 99
+          },
+          {
+            "seq": 13,
+            "tick": 102
+          },
+          {
+            "seq": 14,
+            "tick": 105
+          },
+          {
+            "seq": 15,
+            "tick": 137
+          },
+          {
+            "seq": 16,
+            "tick": 140
+          }
+        ],
+        "reconnects": 1,
+        "replay": {
+          "seed": "0xfa724664d291aadff019b2de8f7ac9d0787fe5fd88312c316a54fd0f3f95277c",
+          "inputs": [
+            {
+              "seq": 1,
+              "tick": 1,
+              "action": "jump_start"
+            },
+            {
+              "seq": 2,
+              "tick": 7,
+              "action": "jump_end"
+            },
+            {
+              "seq": 3,
+              "tick": 38,
+              "action": "duck_start"
+            },
+            {
+              "seq": 4,
+              "tick": 45,
+              "action": "duck_end"
+            },
+            {
+              "seq": 5,
+              "tick": 48,
+              "action": "duck_start"
+            },
+            {
+              "seq": 6,
+              "tick": 51,
+              "action": "duck_end"
+            },
+            {
+              "seq": 7,
+              "tick": 54,
+              "action": "jump_start"
+            },
+            {
+              "seq": 8,
+              "tick": 57,
+              "action": "jump_end"
+            },
+            {
+              "seq": 9,
+              "tick": 90,
+              "action": "duck_start"
+            },
+            {
+              "seq": 10,
+              "tick": 93,
+              "action": "duck_end"
+            },
+            {
+              "seq": 11,
+              "tick": 96,
+              "action": "duck_start"
+            },
+            {
+              "seq": 12,
+              "tick": 99,
+              "action": "duck_end"
+            },
+            {
+              "seq": 13,
+              "tick": 102,
+              "action": "jump_start"
+            },
+            {
+              "seq": 14,
+              "tick": 105,
+              "action": "jump_end"
+            },
+            {
+              "seq": 15,
+              "tick": 137,
+              "action": "duck_start"
+            },
+            {
+              "seq": 16,
+              "tick": 140,
+              "action": "duck_end"
+            }
+          ],
+          "ticks": 348
+        },
+        "result": {
+          "state": "finished",
+          "reason": "death",
+          "distanceMm": 42100,
+          "distanceM": 42,
+          "royalUsed": true,
+          "replayDigest": "0x8a696c43b5646ba9d60f9cc0f8a601b37c1697c22173a198630bcf5cca2bdac6"
+        },
+        "mountedResult": {
+          "state": "finished",
+          "distanceM": 42,
+          "royalUsed": true,
+          "text": "Runtime result: finished. Not yet independently verified, accepted on chain or paid out. Server distance 42 m."
+        },
+        "hud": "42 m",
+        "final": {
+          "tick": 348,
+          "distanceMm": 42100,
+          "alive": false,
+          "revives": 1,
+          "stateHash": "0x37680ba75548690de4d81e9d2f6d2cbaa5e5f2b5cacae0aa9c0fbfabb251df4a",
+          "matchesReplay": true
+        },
+        "errors": [
+          "snapshot: NOT_FOUND"
+        ]
+      }
+    },
+    {
+      "mode": "landscape",
+      "status": "pass",
+      "observed": {
+        "mode": "landscape",
+        "fixture": true,
+        "syntheticRejected": true,
+        "witness": [
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "jump_start",
+                  "seq": 1,
+                  "tick": 1
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0xeb07d4ce2647fef2597ea29ffc9a6e894cc3a88ca3dc1a19a6f7441dc72ab09f",
+              "previousSeq": 0,
+              "root": "0xef5c9c78d19f8d7ba7b8186ff36d353f40b2b7e3c7dc561edd8d84b6be6baa65",
+              "seq": 1,
+              "tick": 1
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 1,
+              "tick": 1,
+              "root": "0xef5c9c78d19f8d7ba7b8186ff36d353f40b2b7e3c7dc561edd8d84b6be6baa65"
+            }
+          },
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "jump_end",
+                  "seq": 2,
+                  "tick": 7
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0xef5c9c78d19f8d7ba7b8186ff36d353f40b2b7e3c7dc561edd8d84b6be6baa65",
+              "previousSeq": 1,
+              "root": "0x6a0e1b08c28fb1d597557dc68ed29fd0a07bce11ad067db01805099e5482fd7b",
+              "seq": 2,
+              "tick": 7
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 2,
+              "tick": 7,
+              "root": "0x6a0e1b08c28fb1d597557dc68ed29fd0a07bce11ad067db01805099e5482fd7b"
+            }
+          },
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "duck_start",
+                  "seq": 3,
+                  "tick": 38
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0x6a0e1b08c28fb1d597557dc68ed29fd0a07bce11ad067db01805099e5482fd7b",
+              "previousSeq": 2,
+              "root": "0xb72756c1a4ff2c5d0a4cc3623f728a5f3591ff284218b087d5a3c51a25df2a10",
+              "seq": 3,
+              "tick": 38
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 3,
+              "tick": 38,
+              "root": "0xb72756c1a4ff2c5d0a4cc3623f728a5f3591ff284218b087d5a3c51a25df2a10"
+            }
+          },
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "duck_end",
+                  "seq": 4,
+                  "tick": 45
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0xb72756c1a4ff2c5d0a4cc3623f728a5f3591ff284218b087d5a3c51a25df2a10",
+              "previousSeq": 3,
+              "root": "0x19423205a7dde5b6d04464f404635e4ddf169f0148b5a09ec9c02e77a20d4c23",
+              "seq": 4,
+              "tick": 45
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 4,
+              "tick": 45,
+              "root": "0x19423205a7dde5b6d04464f404635e4ddf169f0148b5a09ec9c02e77a20d4c23"
+            }
+          },
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "duck_start",
+                  "seq": 5,
+                  "tick": 48
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0x19423205a7dde5b6d04464f404635e4ddf169f0148b5a09ec9c02e77a20d4c23",
+              "previousSeq": 4,
+              "root": "0xbc9a170e107d34eb5495e4340503e9f83568957644f2f69d7d255a879ccc5e01",
+              "seq": 5,
+              "tick": 48
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 5,
+              "tick": 48,
+              "root": "0xbc9a170e107d34eb5495e4340503e9f83568957644f2f69d7d255a879ccc5e01"
+            }
+          },
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "duck_end",
+                  "seq": 6,
+                  "tick": 51
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0xbc9a170e107d34eb5495e4340503e9f83568957644f2f69d7d255a879ccc5e01",
+              "previousSeq": 5,
+              "root": "0xe587850fdb2edc68c4763a773b8782cd1a253972ff4179c16939866901f7f26e",
+              "seq": 6,
+              "tick": 51
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 6,
+              "tick": 51,
+              "root": "0xe587850fdb2edc68c4763a773b8782cd1a253972ff4179c16939866901f7f26e"
+            }
+          },
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "jump_start",
+                  "seq": 7,
+                  "tick": 54
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0xe587850fdb2edc68c4763a773b8782cd1a253972ff4179c16939866901f7f26e",
+              "previousSeq": 6,
+              "root": "0x2d9536197693342bd0f33af9984fcc8c6874073dd418589b6cb11baed8e8c7dd",
+              "seq": 7,
+              "tick": 54
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 7,
+              "tick": 54,
+              "root": "0x2d9536197693342bd0f33af9984fcc8c6874073dd418589b6cb11baed8e8c7dd"
+            }
+          },
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "jump_end",
+                  "seq": 8,
+                  "tick": 57
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0x2d9536197693342bd0f33af9984fcc8c6874073dd418589b6cb11baed8e8c7dd",
+              "previousSeq": 7,
+              "root": "0x1ab6366448c08c33cd6503ae976918aa225b78e2eb2cfb352dae3dc700a06cf7",
+              "seq": 8,
+              "tick": 57
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 8,
+              "tick": 57,
+              "root": "0x1ab6366448c08c33cd6503ae976918aa225b78e2eb2cfb352dae3dc700a06cf7"
+            }
+          },
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "duck_start",
+                  "seq": 9,
+                  "tick": 90
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0x1ab6366448c08c33cd6503ae976918aa225b78e2eb2cfb352dae3dc700a06cf7",
+              "previousSeq": 8,
+              "root": "0x8e65b7a1ff468bf51def4e6ce2540c56c2dcb72ee20889eaf4172b8f12727286",
+              "seq": 9,
+              "tick": 90
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 9,
+              "tick": 90,
+              "root": "0x8e65b7a1ff468bf51def4e6ce2540c56c2dcb72ee20889eaf4172b8f12727286"
+            }
+          },
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "duck_end",
+                  "seq": 10,
+                  "tick": 93
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0x8e65b7a1ff468bf51def4e6ce2540c56c2dcb72ee20889eaf4172b8f12727286",
+              "previousSeq": 9,
+              "root": "0xbcf2abe727906da074c2cd09188e3b07ac01a23e23af8291e9e39e5eba08ed17",
+              "seq": 10,
+              "tick": 93
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 10,
+              "tick": 93,
+              "root": "0xbcf2abe727906da074c2cd09188e3b07ac01a23e23af8291e9e39e5eba08ed17"
+            }
+          },
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "duck_start",
+                  "seq": 11,
+                  "tick": 96
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0xbcf2abe727906da074c2cd09188e3b07ac01a23e23af8291e9e39e5eba08ed17",
+              "previousSeq": 10,
+              "root": "0x7468b6667ab8fe66691ca3a922f24aefcf9057199e655ff94ea517973b3defcb",
+              "seq": 11,
+              "tick": 96
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 11,
+              "tick": 96,
+              "root": "0x7468b6667ab8fe66691ca3a922f24aefcf9057199e655ff94ea517973b3defcb"
+            }
+          },
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "duck_end",
+                  "seq": 12,
+                  "tick": 99
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0x7468b6667ab8fe66691ca3a922f24aefcf9057199e655ff94ea517973b3defcb",
+              "previousSeq": 11,
+              "root": "0xb2fd48c856c3ab7be46a314b2899c30e2cdf82804a631c9a5419ae3efe30733d",
+              "seq": 12,
+              "tick": 99
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 12,
+              "tick": 99,
+              "root": "0xb2fd48c856c3ab7be46a314b2899c30e2cdf82804a631c9a5419ae3efe30733d"
+            }
+          },
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "jump_start",
+                  "seq": 13,
+                  "tick": 102
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0xb2fd48c856c3ab7be46a314b2899c30e2cdf82804a631c9a5419ae3efe30733d",
+              "previousSeq": 12,
+              "root": "0x68262c208ce9567c484ee3e974e8c53b96b3a58e3cad37b1032c574d22fb73eb",
+              "seq": 13,
+              "tick": 102
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 13,
+              "tick": 102,
+              "root": "0x68262c208ce9567c484ee3e974e8c53b96b3a58e3cad37b1032c574d22fb73eb"
+            }
+          },
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "jump_end",
+                  "seq": 14,
+                  "tick": 105
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0x68262c208ce9567c484ee3e974e8c53b96b3a58e3cad37b1032c574d22fb73eb",
+              "previousSeq": 13,
+              "root": "0x5403f5331641b76f43a79b5b36767552ceaf387cc1b51b8622370702cc275cb5",
+              "seq": 14,
+              "tick": 105
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 14,
+              "tick": 105,
+              "root": "0x5403f5331641b76f43a79b5b36767552ceaf387cc1b51b8622370702cc275cb5"
+            }
+          },
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "duck_start",
+                  "seq": 15,
+                  "tick": 137
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0x5403f5331641b76f43a79b5b36767552ceaf387cc1b51b8622370702cc275cb5",
+              "previousSeq": 14,
+              "root": "0xcfa9b0e62100e726d34d8e8835baba4bd47a99e15ed80166a31b194aa718f45d",
+              "seq": 15,
+              "tick": 137
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 15,
+              "tick": 137,
+              "root": "0xcfa9b0e62100e726d34d8e8835baba4bd47a99e15ed80166a31b194aa718f45d"
+            }
+          },
+          {
+            "request": {
+              "events": [
+                {
+                  "action": "duck_end",
+                  "seq": 16,
+                  "tick": 140
+                }
+              ],
+              "header": {
+                "chainId": 1,
+                "ledger": "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+                "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+                "seedCommitment": "0x07d27acef89102394e25b762e91766b6aaeff317a31df502e4517c0b9ba35f3b",
+                "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001"
+              },
+              "previousRoot": "0xcfa9b0e62100e726d34d8e8835baba4bd47a99e15ed80166a31b194aa718f45d",
+              "previousSeq": 15,
+              "root": "0xe4dfe3f39be13d7c01cb21fcf4624f95a341cbc360ea6dad33a8a04f12c0bcd7",
+              "seq": 16,
+              "tick": 140
+            },
+            "ack": {
+              "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "seq": 16,
+              "tick": 140,
+              "root": "0xe4dfe3f39be13d7c01cb21fcf4624f95a341cbc360ea6dad33a8a04f12c0bcd7"
+            }
+          }
+        ],
+        "terminalRoot": "0xdd82f92dc23aa882c9c66a8a524f6c2fd17f2b832ce93195091659121ed384d6",
+        "practice": {
+          "tick": 3,
+          "plays": 0
+        },
+        "frozen": 3,
+        "observations": [
+          {
+            "action": "jump",
+            "held": {
+              "tick": 4,
+              "heightPx": 27,
+              "ducking": false
+            },
+            "input": [
+              {
+                "seq": 1,
+                "clientTick": 0,
+                "action": "jump_start"
+              },
+              {
+                "seq": 2,
+                "clientTick": 7,
+                "action": "jump_end"
+              }
+            ],
+            "ack": [
+              {
+                "seq": 1,
+                "tick": 1
+              },
+              {
+                "seq": 2,
+                "tick": 7
+              }
+            ]
+          },
+          {
+            "action": "duck",
+            "held": {
+              "tick": 42,
+              "heightPx": 0,
+              "ducking": true
+            },
+            "input": [
+              {
+                "seq": 3,
+                "clientTick": 38,
+                "action": "duck_start"
+              },
+              {
+                "seq": 4,
+                "clientTick": 45,
+                "action": "duck_end"
+              }
+            ],
+            "ack": [
+              {
+                "seq": 3,
+                "tick": 38
+              },
+              {
+                "seq": 4,
+                "tick": 45
+              }
+            ]
+          },
+          {
+            "orientation": {
+              "before": {
+                "time": 1.568674,
+                "paused": false
+              },
+              "after": {
+                "time": 1.702902,
+                "paused": false,
+                "events": []
+              },
+              "musicInterrupted": false
+            }
+          },
+          {
+            "afterOrientation": [
+              "jump_start",
+              "jump_end",
+              "duck_start",
+              "duck_end"
+            ]
+          }
+        ],
+        "native": [
+          {
+            "type": "pointerdown",
+            "trusted": true,
+            "pointerType": "mouse",
+            "target": "sound"
+          },
+          {
+            "type": "blur",
+            "trusted": true,
+            "target": "primary"
+          },
+          {
+            "type": "pointerup",
+            "trusted": true,
+            "pointerType": "mouse",
+            "target": "sound"
+          },
+          {
+            "type": "pointerdown",
+            "trusted": true,
+            "pointerType": "mouse",
+            "target": "hud-distance"
+          },
+          {
+            "type": "blur",
+            "trusted": true,
+            "target": "sound"
+          },
+          {
+            "type": "pointerup",
+            "trusted": true,
+            "pointerType": "mouse",
+            "target": "hud-distance"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "code": "Space",
+            "target": ""
+          },
+          {
+            "type": "keyup",
+            "trusted": true,
+            "code": "Space",
+            "target": ""
+          },
+          {
+            "type": "keydown",
+            "trusted": false,
+            "code": "Space",
+            "target": ""
+          },
+          {
+            "type": "pointerdown",
+            "trusted": false,
+            "pointerType": "",
+            "target": "btn-duck"
+          },
+          {
+            "type": "pointerdown",
+            "trusted": true,
+            "pointerType": "touch",
+            "target": "btn-jump"
+          },
+          {
+            "type": "pointerup",
+            "trusted": true,
+            "pointerType": "touch",
+            "target": "btn-jump"
+          },
+          {
+            "type": "pointerdown",
+            "trusted": true,
+            "pointerType": "touch",
+            "target": "btn-duck"
+          },
+          {
+            "type": "pointercancel",
+            "trusted": true,
+            "pointerType": "touch",
+            "target": "btn-duck"
+          },
+          {
+            "type": "pointerdown",
+            "trusted": true,
+            "pointerType": "touch",
+            "target": "btn-duck"
+          },
+          {
+            "type": "pointerup",
+            "trusted": true,
+            "pointerType": "touch",
+            "target": "btn-duck"
+          },
+          {
+            "type": "pointerdown",
+            "trusted": true,
+            "pointerType": "mouse",
+            "target": "hud-distance"
+          },
+          {
+            "type": "pointerup",
+            "trusted": true,
+            "pointerType": "mouse",
+            "target": "hud-distance"
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "code": "Space",
+            "target": ""
+          },
+          {
+            "type": "keyup",
+            "trusted": true,
+            "code": "Space",
+            "target": ""
+          },
+          {
+            "type": "keydown",
+            "trusted": true,
+            "code": "ArrowDown",
+            "target": ""
+          },
+          {
+            "type": "blur",
+            "trusted": true
+          },
+          {
+            "type": "pointerdown",
+            "trusted": true,
+            "pointerType": "touch",
+            "target": "btn-duck"
+          },
+          {
+            "type": "orientation-change",
+            "trusted": true
+          },
+          {
+            "type": "pointerup",
+            "trusted": true,
+            "pointerType": "touch",
+            "target": "btn-duck"
+          },
+          {
+            "type": "pointerdown",
+            "trusted": true,
+            "pointerType": "touch",
+            "target": "btn-jump"
+          },
+          {
+            "type": "pointerup",
+            "trusted": true,
+            "pointerType": "touch",
+            "target": "btn-jump"
+          },
+          {
+            "type": "pointerdown",
+            "trusted": true,
+            "pointerType": "touch",
+            "target": "btn-duck"
+          },
+          {
+            "type": "pointerup",
+            "trusted": true,
+            "pointerType": "touch",
+            "target": "btn-duck"
+          }
+        ],
+        "frames": [
+          {
+            "seq": 1,
+            "clientTick": 0,
+            "action": "jump_start"
+          },
+          {
+            "seq": 2,
+            "clientTick": 7,
+            "action": "jump_end"
+          },
+          {
+            "seq": 3,
+            "clientTick": 38,
+            "action": "duck_start"
+          },
+          {
+            "seq": 4,
+            "clientTick": 45,
+            "action": "duck_end"
+          },
+          {
+            "seq": 5,
+            "clientTick": 48,
+            "action": "duck_start"
+          },
+          {
+            "seq": 6,
+            "clientTick": 51,
+            "action": "duck_end"
+          },
+          {
+            "seq": 7,
+            "clientTick": 54,
+            "action": "jump_start"
+          },
+          {
+            "seq": 8,
+            "clientTick": 57,
+            "action": "jump_end"
+          },
+          {
+            "seq": 9,
+            "clientTick": 90,
+            "action": "duck_start"
+          },
+          {
+            "seq": 10,
+            "clientTick": 93,
+            "action": "duck_end"
+          },
+          {
+            "seq": 11,
+            "clientTick": 96,
+            "action": "duck_start"
+          },
+          {
+            "seq": 12,
+            "clientTick": 99,
+            "action": "duck_end"
+          },
+          {
+            "seq": 13,
+            "clientTick": 102,
+            "action": "jump_start"
+          },
+          {
+            "seq": 14,
+            "clientTick": 105,
+            "action": "jump_end"
+          },
+          {
+            "seq": 15,
+            "clientTick": 137,
+            "action": "duck_start"
+          },
+          {
+            "seq": 16,
+            "clientTick": 140,
+            "action": "duck_end"
+          }
+        ],
+        "acks": [
+          {
+            "seq": 1,
+            "tick": 1
+          },
+          {
+            "seq": 2,
+            "tick": 7
+          },
+          {
+            "seq": 3,
+            "tick": 38
+          },
+          {
+            "seq": 4,
+            "tick": 45
+          },
+          {
+            "seq": 5,
+            "tick": 48
+          },
+          {
+            "seq": 6,
+            "tick": 51
+          },
+          {
+            "seq": 7,
+            "tick": 54
+          },
+          {
+            "seq": 8,
+            "tick": 57
+          },
+          {
+            "seq": 9,
+            "tick": 90
+          },
+          {
+            "seq": 10,
+            "tick": 93
+          },
+          {
+            "seq": 11,
+            "tick": 96
+          },
+          {
+            "seq": 12,
+            "tick": 99
+          },
+          {
+            "seq": 13,
+            "tick": 102
+          },
+          {
+            "seq": 14,
+            "tick": 105
+          },
+          {
+            "seq": 15,
+            "tick": 137
+          },
+          {
+            "seq": 16,
+            "tick": 140
+          }
+        ],
+        "reconnects": 1,
+        "replay": {
+          "seed": "0xfa724664d291aadff019b2de8f7ac9d0787fe5fd88312c316a54fd0f3f95277c",
+          "inputs": [
+            {
+              "seq": 1,
+              "tick": 1,
+              "action": "jump_start"
+            },
+            {
+              "seq": 2,
+              "tick": 7,
+              "action": "jump_end"
+            },
+            {
+              "seq": 3,
+              "tick": 38,
+              "action": "duck_start"
+            },
+            {
+              "seq": 4,
+              "tick": 45,
+              "action": "duck_end"
+            },
+            {
+              "seq": 5,
+              "tick": 48,
+              "action": "duck_start"
+            },
+            {
+              "seq": 6,
+              "tick": 51,
+              "action": "duck_end"
+            },
+            {
+              "seq": 7,
+              "tick": 54,
+              "action": "jump_start"
+            },
+            {
+              "seq": 8,
+              "tick": 57,
+              "action": "jump_end"
+            },
+            {
+              "seq": 9,
+              "tick": 90,
+              "action": "duck_start"
+            },
+            {
+              "seq": 10,
+              "tick": 93,
+              "action": "duck_end"
+            },
+            {
+              "seq": 11,
+              "tick": 96,
+              "action": "duck_start"
+            },
+            {
+              "seq": 12,
+              "tick": 99,
+              "action": "duck_end"
+            },
+            {
+              "seq": 13,
+              "tick": 102,
+              "action": "jump_start"
+            },
+            {
+              "seq": 14,
+              "tick": 105,
+              "action": "jump_end"
+            },
+            {
+              "seq": 15,
+              "tick": 137,
+              "action": "duck_start"
+            },
+            {
+              "seq": 16,
+              "tick": 140,
+              "action": "duck_end"
+            }
+          ],
+          "ticks": 348
+        },
+        "result": {
+          "state": "finished",
+          "reason": "death",
+          "distanceMm": 42100,
+          "distanceM": 42,
+          "royalUsed": true,
+          "replayDigest": "0x8a696c43b5646ba9d60f9cc0f8a601b37c1697c22173a198630bcf5cca2bdac6"
+        },
+        "mountedResult": {
+          "state": "finished",
+          "distanceM": 42,
+          "royalUsed": true,
+          "text": "Runtime result: finished. Not yet independently verified, accepted on chain or paid out. Server distance 42 m."
+        },
+        "hud": "42 m",
+        "final": {
+          "tick": 348,
+          "distanceMm": 42100,
+          "alive": false,
+          "revives": 1,
+          "stateHash": "0x37680ba75548690de4d81e9d2f6d2cbaa5e5f2b5cacae0aa9c0fbfabb251df4a",
+          "matchesReplay": true
+        },
+        "errors": [
+          "snapshot: NOT_FOUND"
+        ]
+      }
+    }
+  ],
+  "browser": {
+    "name": "chromium",
+    "version": "159.0.8154.6"
+  }
+}

@@ -69,8 +69,15 @@ const INTERACTIVE = [
 
 // Wire DOM events. `onAction(name)` receives 'start' / 'pause' / 'mute' meta actions.
 // Returns a function that removes every listener.
-export function bindControls({ target = globalThis, controls, jumpEl, duckEl, onAction, isTyping, onGesture } = {}) {
+export function bindControls({ target = globalThis, controls, jumpEl, duckEl, onAction, isTyping, onGesture, onOrientation } = {}) {
   const offs = [];
+  const pads = new Map();
+  const clearPads = () => {
+    for (const [el, pointers] of pads) {
+      pointers.clear();
+      el.setAttribute('aria-pressed', 'false');
+    }
+  };
   const on = (el, type, fn, opts) => {
     if (!el) return;
     el.addEventListener(type, fn, opts);
@@ -105,28 +112,47 @@ export function bindControls({ target = globalThis, controls, jumpEl, duckEl, on
   on(target, 'keyup', (e) => {
     controls.release('key:' + e.code, e);
   });
-  on(target, 'blur', (e) => controls.releaseAll(e));
+  on(target, 'blur', (e) => {
+    controls.releaseAll(e);
+    if (e.isTrusted) clearPads();
+  });
+  const orient = (e) => {
+    if (!e.isTrusted) return;
+    onOrientation?.(e);
+    clearPads();
+  };
+  on(target, 'orientationchange', orient);
+  on(target.screen?.orientation, 'change', orient);
 
   const pad = (el, bit) => {
+    if (!el) return;
+    const pointers = new Set();
+    pads.set(el, pointers);
     on(el, 'pointerdown', (e) => {
       if (e.button !== undefined && e.button !== 0) return;
       e.preventDefault();
       const consumed = onAction?.('input', bit) === true;
       if (!consumed && controls.press('ptr:' + bit + ':' + e.pointerId, bit, e) === false) return;
+      pointers.add(e.pointerId);
       try { el.setPointerCapture(e.pointerId); } catch { /* not supported */ }
       el.setAttribute('aria-pressed', 'true');
     });
     const up = (e) => {
+      if (!pointers.has(e.pointerId)) return;
       if (controls.release('ptr:' + bit + ':' + e.pointerId, e) === false) return;
-      el.setAttribute('aria-pressed', 'false');
+      pointers.delete(e.pointerId);
+      el.setAttribute('aria-pressed', String(pointers.size > 0));
     };
+    // A failed capture (or release outside the pad) must still end the hold.
     on(el, 'pointerup', up);
     on(el, 'pointercancel', up);
+    on(target, 'pointerup', up);
+    on(target, 'pointercancel', up);
     on(el, 'lostpointercapture', up);
     on(el, 'contextmenu', (e) => e.preventDefault());
   };
   pad(jumpEl, BTN_JUMP);
   pad(duckEl, BTN_DUCK);
 
-  return () => offs.forEach((f) => f());
+  return () => { offs.forEach((f) => f()); controls.releaseAll(); clearPads(); };
 }

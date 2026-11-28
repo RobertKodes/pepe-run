@@ -1,0 +1,193 @@
+{
+  "status": "done",
+  "check": {
+    "exitCode": 0,
+    "tail": "18 passed, 0 failed\nPractice: tests 22, pass 22, fail 0, skipped 0\nPASS native fixture keyboard replayed 348 ticks, 42100 mm, one Royal revive\nBR-04 portrait not observed (emulated, muted audio output)\nPASS native fixture portrait replayed 348 ticks, 42100 mm, one Royal revive\nBR-04 landscape not observed (emulated, muted audio output)\nPASS native fixture landscape replayed 348 ticks, 42100 mm, one Royal revive\n3 native fixture modes passed, 0 failed. Physical devices, other browsers, fork and live: not tested in this repair."
+  },
+  "notes": "Fixed orientation lifecycle release, outside-pad pointer release, multi-touch pressed indicators and blur cleanup in controls/main. Terminal HUD now uses authoritative result distance rather than the last live snapshot. Added session regressions and a native mounted boot -> shipped paid client -> real PaidRuntime/SQLite/witness fixture with public runtime media. Chromium keyboard/portrait/landscape exercise hold/repeat, release/cancel, blur, reconnect and fresh inputs after rotation; all replay to natural death with one Royal revive. Production paid admission remains closed; physics/2, contracts, economics and media are unchanged. Native evidence is fixture-only, source-bound, and independently replayed by the check. Retained old broad-browser checker as legacy-check.mjs; its evidence belongs to an older revision. Chain suite is now opt-in via session/check.mjs --with-chain because wallet-bindings/release-artifacts own its existing bytecode-pin mismatch. That separate suite remains 8 pass / 18 fail, not silently claimed passing. Board re-read: wallet-bindings working, release-artifacts waiting. No production services or paid spending. Physical device/audio and cross-browser/live validation remain outstanding.",
+  "startingCommit": "fd03cfe5c6384fe91a5d68b31065aee0a9192f55",
+  "changedPaths": [
+    "artifacts/goal/batches/e4-release-repairs/items/mounted-controls/result.json",
+    "web/js/controls.mjs",
+    "web/js/main.mjs",
+    "web/tests/native/README.md",
+    "web/tests/native/check.mjs",
+    "web/tests/native/legacy-check.mjs",
+    "web/tests/native/lifecycle-evidence.json",
+    "web/tests/native/lifecycle-run.mjs",
+    "web/tests/native/lifecycle-sources.mjs",
+    "web/tests/native/lifecycle.mjs",
+    "web/tests/session/check.mjs"
+  ],
+  "propertyTested": "Native trusted input edges survive mounted practice-to-paid ownership and reconnect; hold/repeat, release/cancel, blur and rotation preserve authoritative replay distance/state and exactly one Royal revive. Practice remains frozen/local-only during paid ownership.",
+  "commands": [
+    {
+      "command": "node web/tests/session/check.mjs && node web/tests/native/check.mjs",
+      "exitCode": 0,
+      "counts": {
+        "session": {
+          "pass": 18,
+          "fail": 0,
+          "skip": 0
+        },
+        "practice": {
+          "pass": 22,
+          "fail": 0,
+          "skip": 0
+        },
+        "nativeEvidence": {
+          "pass": 3,
+          "fail": 0,
+          "skip": 0
+        }
+      }
+    },
+    {
+      "command": "TMPDIR=\"$PWD/test/scratch\" LD_LIBRARY_PATH=\"$PWD/test/scratch/sysroot/usr/lib/x86_64-linux-gnu\" PLAYWRIGHT_BROWSERS_PATH=\"$PWD/test/scratch/browsers\" node web/tests/native/lifecycle-run.mjs test/scratch/deps/node_modules/playwright/index.mjs",
+      "exitCode": 0,
+      "counts": {
+        "pass": 3,
+        "fail": 0,
+        "skip": 0
+      }
+    },
+    {
+      "command": "node tools/build-site.mjs (invoked by native runner)",
+      "exitCode": 0,
+      "measurement": "71 public files, 1714087 bytes"
+    },
+    {
+      "command": "node web/js/chain/check.mjs",
+      "result": "8 passed, 18 failed: pre-existing pinned.mjs drift / CODE_MISMATCH: RunArcade size",
+      "failureLocations": [
+        "web/js/chain/build-pinned.mjs:20",
+        "web/js/chain/contract.mjs:94"
+      ]
+    },
+    {
+      "command": "git diff --check",
+      "exitCode": 0
+    },
+    {
+      "command": "npm install --prefix test/scratch/deps --no-audit --no-fund playwright; Playwright browsers and Debian browser libraries installed/extracted in test/scratch",
+      "result": "Chromium execution successful after local library setup; no dependency/configuration changes submitted"
+    }
+  ],
+  "counts": {
+    "requiredCheck": {
+      "pass": 43,
+      "fail": 0,
+      "skip": 0
+    },
+    "nativeExecution": {
+      "pass": 3,
+      "fail": 0,
+      "skip": 0
+    },
+    "separateChainBaseline": {
+      "pass": 8,
+      "fail": 18,
+      "skip": 0
+    }
+  },
+  "measurements": {
+    "browser": {
+      "name": "chromium",
+      "version": "159.0.8154.6"
+    },
+    "modes": [
+      {
+        "mode": "keyboard",
+        "edges": 10,
+        "reconnects": 1,
+        "tick": 348,
+        "distanceMm": 42100,
+        "alive": false,
+        "revives": 1,
+        "stateHash": "0x61c9ab479d40b76cf7d8d92d14280b5d92aa6bb0786dc9dc47fba25f44d62779",
+        "matchesReplay": true,
+        "orientationAudio": null
+      },
+      {
+        "mode": "portrait",
+        "edges": 16,
+        "reconnects": 1,
+        "tick": 348,
+        "distanceMm": 42100,
+        "alive": false,
+        "revives": 1,
+        "stateHash": "0x37680ba75548690de4d81e9d2f6d2cbaa5e5f2b5cacae0aa9c0fbfabb251df4a",
+        "matchesReplay": true,
+        "orientationAudio": {
+          "before": {
+            "time": 1.65096,
+            "paused": false
+          },
+          "after": {
+            "time": 1.788296,
+            "paused": false,
+            "events": []
+          },
+          "musicInterrupted": false
+        }
+      },
+      {
+        "mode": "landscape",
+        "edges": 16,
+        "reconnects": 1,
+        "tick": 348,
+        "distanceMm": 42100,
+        "alive": false,
+        "revives": 1,
+        "stateHash": "0x37680ba75548690de4d81e9d2f6d2cbaa5e5f2b5cacae0aa9c0fbfabb251df4a",
+        "matchesReplay": true,
+        "orientationAudio": {
+          "before": {
+            "time": 1.568674,
+            "paused": false
+          },
+          "after": {
+            "time": 1.702902,
+            "paused": false,
+            "events": []
+          },
+          "musicInterrupted": false
+        }
+      }
+    ],
+    "BR04": "Not observed in Chromium emulated portrait-to-landscape and landscape rotation probes; no pause/waiting/stalled/error events, clock advanced. Muted output; physical audibility untested."
+  },
+  "remainingBlockers": [
+    "Separate chain suite: stale RunArcade bytecode pin; owned by wallet-bindings/release-artifacts.",
+    "Physical devices, Firefox/WebKit and audible landscape interruption need independent validation.",
+    "No fork or live admission/payment/deployment evidence; production paid admission must remain closed."
+  ],
+  "evidence": {
+    "fixture": [
+      "web/tests/native/lifecycle-evidence.json",
+      "web/tests/native/lifecycle.mjs",
+      "web/tests/native/check.mjs",
+      "web/tests/session/check.mjs",
+      "web/tests/native/README.md"
+    ],
+    "fork": [],
+    "live": []
+  },
+  "outputShapeRepair": {
+    "startingCommit": "b100dc673cf2439241da56568cccd7ccc09ae779",
+    "changedPaths": [
+      "web/tests/native/mounted-controls-report.json",
+      "artifacts/goal/batches/e4-release-repairs/items/mounted-controls/result.json"
+    ],
+    "commands": [
+      {
+        "command": "node web/tests/session/check.mjs && node web/tests/native/check.mjs",
+        "exitCode": 0,
+        "pass": 43,
+        "fail": 0,
+        "skip": 0
+      }
+    ],
+    "evidence": "Required check rerun: session tests and offline source-bound native evidence replay. Browser execution measurements above are retained from the prior implementation run; no fresh browser, fork or live run during this format repair."
+  }
+}

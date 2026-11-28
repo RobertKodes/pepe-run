@@ -127,7 +127,10 @@ export async function boot(env = {}) {
     if (key === lastHudKey) return;
     lastHudKey = key;
     const has = d.distanceMm !== null;
-    el.distance.textContent = has ? formatMeters(d.distanceMm) : '—';
+    // A terminal result may arrive after the last live snapshot. Display its
+    // authoritative distance instead of leaving the HUD one poll behind.
+    const finalMeters = d.phase === 'terminal' ? d.result?.distanceM : null;
+    el.distance.textContent = finalMeters != null ? formatMeters(finalMeters * 1000) : has ? formatMeters(d.distanceMm) : '—';
     el.speed.textContent = has ? formatSpeed(d.speedMmPerSec) : '—';
     el.time.textContent = d.tick === null ? '—' : formatTime(d.tick);
     el.best.textContent = '—'; // practice best is not a paid figure
@@ -163,6 +166,14 @@ export async function boot(env = {}) {
     target: win, controls: play.controls, jumpEl: el.jump, duckEl: el.duck,
     isTyping: (e) => e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName),
     onGesture: () => { if (audio.enabled) audio.unlock(); },
+    onOrientation() {
+      // Rotation can discard a pointer without delivering its up/cancel. Use
+      // the owner's lifecycle release path, including pending reconnect ends.
+      // Keep audio untouched: orientation alone is not document suspension.
+      controls.releaseAll();
+      play.visibility(true);
+      if (!doc.hidden) play.visibility(false);
+    },
     onAction(action, bit) {
       if (action === 'mute') return void toggleSound();
       return play.onAction(action, mono(), bit);
