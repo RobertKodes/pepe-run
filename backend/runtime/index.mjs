@@ -359,6 +359,9 @@ export class PaidRuntime {
         const b = bit(ev.action), start = ev.action.endsWith('_start');
         if (!!(held & b) === start) { s.anomalies.impossible++; fail('INPUT_STATE'); }
         if (!start && starts[b] === tick) tick++;
+        // SR-02: the one-tick press/release separation may never ratchet a batch (or a
+        // sequence of messages) past the view-ahead window into pre-scheduled future input.
+        if (tick > s.state.tick + L.aheadWindowTicks + 1) { s.anomalies.early++; fail('INPUT_TOO_EARLY'); }
         if (tick >= L.maxRunTicks) fail('DEADLINE_PASSED');
         if (start) starts[b] = tick;
         held = apply(held, ev.action);
@@ -368,7 +371,7 @@ export class PaidRuntime {
       if (rate.length + assigned.length > L.maxEventsPerSecond) { s.anomalies.rateLimited++; fail('RATE_LIMITED'); }
       if (assigned.length) {
         await this.#witnessInputs(s, assigned);
-        s.starts = starts; s.lastClientTick = events.at(-1).clientTick;
+        s.starts = starts; s.lastClientTick = lastClientTick; // never from a trailing, unchecked duplicate
         s.rate = [...rate, ...assigned.map(() => now)]; s.anomalies.accepted += assigned.length;
       }
       return replies.map(({ seq, tick, duplicate }) => duplicate ? { seq, tick, duplicate } : { seq, tick });
