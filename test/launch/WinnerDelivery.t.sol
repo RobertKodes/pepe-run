@@ -13,13 +13,13 @@ interface WVm {
     function assume(bool) external;
 }
 
-/// @dev ERC-20 fixture that refuses one recipient: revert, return false, or short-deliver (moves half).
+/// @dev ERC-20 fixture that can fail or deliver inexactly to one recipient.
 contract RefusingToken {
     mapping(address => uint256) public balanceOf;
     mapping(address => mapping(address => uint256)) public allowance;
     uint256 public totalSupply;
     address public refused;
-    uint8 public mode; // 0 revert, 1 return false, 2 move half
+    uint8 public mode; // 0 revert, 1 move then return false, 2 move half, 3 full debit with half credit
 
     function decimals() external pure returns (uint8) {
         return 18;
@@ -43,8 +43,12 @@ contract RefusingToken {
     function transfer(address to, uint256 a) external returns (bool) {
         if (to != address(0) && to == refused) {
             if (mode == 0) revert("refused");
-            if (mode == 1) return false;
+            if (mode == 1) {
+                _move(msg.sender, to, a);
+                return false;
+            }
             _move(msg.sender, to, a / 2);
+            if (mode == 3) _move(msg.sender, address(1), a - a / 2);
             return true;
         }
         _move(msg.sender, to, a);
@@ -118,12 +122,14 @@ contract WinnerDeliveryTest is WinnerBase {
         token.refuse(mallory, mode);
         VM.warp(arcade.epochEnd(EPOCH + 1));
         uint256 owed = pot;
+        uint256 winnerBefore = token.balanceOf(mallory);
         WX.expectEmit(true, true, false, true);
         emit PayoutDeferred(EPOCH, mallory, owed);
         arcade.settle();
         require(arcade.nextUnsettledEpoch() == EPOCH + 1 && arcade.weekOf(EPOCH).settled, "closed");
         require(arcade.unpaid(mallory) == owed && arcade.liabilities() == owed, "recorded");
-        require(token.balanceOf(address(arcade)) >= arcade.liabilities(), "backed");
+        require(token.balanceOf(address(arcade)) == owed, "fully backed");
+        require(token.balanceOf(mallory) == winnerBefore && token.balanceOf(address(1)) == 0, "transfer rolled back");
         // donations never absorb the deferred amount
         require(arcade.absorbDonations() == 0, "not a donation");
         arcade.settle();
@@ -157,6 +163,10 @@ contract WinnerDeliveryTest is WinnerBase {
         _deferCase(2);
     }
 
+    function test_DeferOnFullDebitWithShortWinnerCredit() public {
+        _deferCase(3);
+    }
+
     function test_ShortDeliveryRollsBackAndNextWeekPaysWhilePaused() public {
         uint256 oldId = _buy(mallory, 1, 0);
         _submit(oldId, 7, keccak256("short old week"));
@@ -167,7 +177,7 @@ contract WinnerDeliveryTest is WinnerBase {
         _submit(nextId, 9, keccak256("next week"));
         uint256 nextWinnerBefore = token.balanceOf(alice);
 
-        token.refuse(mallory, 2);
+        token.refuse(mallory, 3);
         VM.warp(arcade.epochEnd(EPOCH + 1));
         arcade.settle();
         require(arcade.nextUnsettledEpoch() == EPOCH + 1, "old week advances");
@@ -200,7 +210,7 @@ contract WinnerDeliveryTest is WinnerBase {
 
     function testFuzz_DeferredAmountExact(uint8 games, uint8 mode, address caller) public {
         games = uint8(1 + games % 20);
-        mode = mode % 3;
+        mode = mode % 4;
         WX.assume(caller != address(0));
         uint256 pot = _win(mallory, games);
         token.refuse(mallory, mode);
@@ -258,7 +268,7 @@ contract WinnerHandler is WinnerBase {
     }
 
     function refuse(uint256 who, uint8 mode) external {
-        token.refuse(who % 4 == 3 ? address(0) : actors[who % 4], mode % 3);
+        token.refuse(who % 4 == 3 ? address(0) : actors[who % 4], mode % 4);
     }
 
     function donate(uint256 amount) external {

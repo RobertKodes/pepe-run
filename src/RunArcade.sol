@@ -312,7 +312,7 @@ contract RunArcade {
         emit AdmissionConsumed(
             entryId, a.wallet, epoch, a.action, a.sku, a.nonce, a.seedCommitment, a.rulesHash, a.termsHash, a.policyHash
         );
-        _collect(a.wallet, epoch, price);
+        _collect(msg.sender, epoch, price);
     }
 
     function _collect(address payer, uint256 epoch, uint256 price) private {
@@ -320,35 +320,11 @@ contract RunArcade {
         uint256 sunk = price / 4;
         uint256 developer = price / 4;
 
-        uint256 balanceBefore = IMD.balanceOf(address(this));
-        uint256 sinkBefore = IMD.balanceOf(SINK);
-        uint256 developerBefore = IMD.balanceOf(DEV);
-        uint256 payerBefore = IMD.balanceOf(payer);
-        uint256 supplyBefore = IMD.totalSupply();
-
-        // purchase holds the reentrancy lock; retain these before/after snapshots to reject taxed tokens.
-        // slither-disable-next-line reentrancy-balance
-        _call(abi.encodeCall(IArcadeToken.transferFrom, (payer, address(this), price)));
-        if (
-            IMD.balanceOf(address(this)) != balanceBefore + price || payerBefore < price
-                || IMD.balanceOf(payer) != payerBefore - price
-        ) revert TokenTransferFailed();
-        if (IMD.totalSupply() != supplyBefore) revert TokenSupplyChanged();
-
-        // The same lock covers both split transfers; the real balance delta is part of the accounting invariant.
-        // slither-disable-next-line reentrancy-balance
-        _call(abi.encodeCall(IArcadeToken.transfer, (SINK, sunk)));
-        if (IMD.balanceOf(address(this)) != balanceBefore + price - sunk) revert TokenTransferFailed();
-        if (IMD.totalSupply() != supplyBefore) revert TokenSupplyChanged();
-
-        _call(abi.encodeCall(IArcadeToken.transfer, (DEV, developer)));
-        // The developer's own purchases debit its wallet before it receives its share.
-        if (
-            IMD.balanceOf(address(this)) != balanceBefore + jackpot
-                || IMD.balanceOf(SINK) != sinkBefore - (payer == SINK ? price : 0) + sunk
-                || IMD.balanceOf(DEV) != developerBefore - (payer == DEV ? price : 0) + developer
-        ) revert TokenTransferFailed();
-        if (IMD.totalSupply() != supplyBefore) revert TokenSupplyChanged();
+        _transferExact(
+            payer, address(this), price, abi.encodeCall(IArcadeToken.transferFrom, (payer, address(this), price))
+        );
+        _transferOutExact(SINK, sunk);
+        _transferOutExact(DEV, developer);
 
         _weeks[epoch].pot += jackpot;
         liabilities += jackpot;
@@ -424,17 +400,7 @@ contract RunArcade {
     ///      Only this contract can invoke it; callers cannot bypass purchase, claim, or settlement rules.
     function _deliverExact(address winner, uint256 amount) external {
         if (msg.sender != address(this)) revert OnlySelf();
-        uint256 arcadeBefore = IMD.balanceOf(address(this));
-        uint256 winnerBefore = IMD.balanceOf(winner);
-        // Only settlement can self-call here, while settle holds nonReentrant; exact deltas detect short credit.
-        // slither-disable-next-line reentrancy-balance
-        _call(abi.encodeCall(IArcadeToken.transfer, (winner, amount)));
-        uint256 arcadeAfter = IMD.balanceOf(address(this));
-        uint256 winnerAfter = IMD.balanceOf(winner);
-        if (
-            arcadeAfter > arcadeBefore || arcadeBefore - arcadeAfter != amount || winnerAfter < winnerBefore
-                || winnerAfter - winnerBefore != amount
-        ) revert TokenTransferFailed();
+        _transferOutExact(winner, amount);
     }
 
     /// @notice Permissionless retry of a deferred payout; pays exactly the recorded amount to `winner` only.
@@ -443,14 +409,7 @@ contract RunArcade {
         if (amount == 0) revert NothingUnpaid();
         unpaid[winner] = 0;
         liabilities -= amount;
-        uint256 bal0 = IMD.balanceOf(address(this));
-        uint256 win0 = IMD.balanceOf(winner);
-        // claim holds nonReentrant; these snapshots ensure a claim cannot clear more than delivered.
-        // slither-disable-next-line reentrancy-balance
-        _call(abi.encodeCall(IArcadeToken.transfer, (winner, amount)));
-        if (IMD.balanceOf(address(this)) + amount != bal0 || IMD.balanceOf(winner) != win0 + amount) {
-            revert TokenTransferFailed();
-        }
+        _transferOutExact(winner, amount);
         emit PayoutClaimed(winner, amount);
     }
 
@@ -463,6 +422,43 @@ contract RunArcade {
         _weeks[epoch].pot += amount;
         liabilities += amount;
         emit DonationAbsorbed(epoch, amount);
+    }
+
+    function _transferOutExact(address recipient, uint256 amount) private {
+        _transferExact(address(this), recipient, amount, abi.encodeCall(IArcadeToken.transfer, (recipient, amount)));
+    }
+
+    struct TransferSnapshot {
+        uint256 senderBalance;
+        uint256 recipientBalance;
+        uint256 supply;
+    }
+
+    function _snapshot(address sender, address recipient) private view returns (TransferSnapshot memory) {
+        return TransferSnapshot(IMD.balanceOf(sender), IMD.balanceOf(recipient), IMD.totalSupply());
+    }
+
+    // Every caller holds the arcade's reentrancy lock, including the settlement self-call.
+    function _transferExact(address sender, address recipient, uint256 amount, bytes memory data) private {
+        TransferSnapshot memory beforeTransfer = _snapshot(sender, recipient);
+        _call(data);
+        _checkTransfer(beforeTransfer, _snapshot(sender, recipient), amount);
+    }
+
+    function _checkTransfer(
+        TransferSnapshot memory beforeTransfer,
+        TransferSnapshot memory afterTransfer,
+        uint256 amount
+    ) private pure {
+        if (afterTransfer.supply != beforeTransfer.supply) {
+            revert TokenSupplyChanged();
+        }
+        if (
+            afterTransfer.senderBalance > beforeTransfer.senderBalance
+                || beforeTransfer.senderBalance - afterTransfer.senderBalance != amount
+                || afterTransfer.recipientBalance < beforeTransfer.recipientBalance
+                || afterTransfer.recipientBalance - beforeTransfer.recipientBalance != amount
+        ) revert TokenTransferFailed();
     }
 
     function _call(bytes memory data) private {

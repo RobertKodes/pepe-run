@@ -7,13 +7,13 @@ import {RunArcade} from "../../src/RunArcade.sol";
 import {RunVerifier} from "../../src/RunVerifier.sol";
 import {deployArcade} from "./ArcadeDeploy.sol";
 
-/// @dev ERC-20 fixture with opt-in false-return and short-credit behavior for outgoing transfers.
+/// @dev ERC-20 fixture with opt-in transfer and supply faults.
 contract AccountingToken {
     mapping(address => uint256) public balanceOf;
     mapping(address => mapping(address => uint256)) public allowance;
     uint256 public totalSupply;
     address public faultRecipient;
-    uint8 public faultMode; // 0 exact, 1 false without transfer, 2 credit half while debiting half
+    uint8 public faultMode; // 0 exact, 1 false, 2 short credit, 3 unrelated mint
 
     function decimals() external pure returns (uint8) {
         return 18;
@@ -36,8 +36,7 @@ contract AccountingToken {
 
     function transfer(address to, uint256 amount) external returns (bool) {
         if (to == faultRecipient && faultMode == 1) return false;
-        uint256 delivered = to == faultRecipient && faultMode == 2 ? amount / 2 : amount;
-        _move(msg.sender, to, delivered);
+        _move(msg.sender, to, amount);
         return true;
     }
 
@@ -49,7 +48,16 @@ contract AccountingToken {
 
     function _move(address from, address to, uint256 amount) private {
         balanceOf[from] -= amount;
-        balanceOf[to] += amount;
+        if (to == faultRecipient && faultMode == 2) {
+            balanceOf[to] += amount / 2;
+            balanceOf[address(1)] += amount - amount / 2;
+        } else {
+            balanceOf[to] += amount;
+        }
+        if (to == faultRecipient && faultMode == 3) {
+            balanceOf[address(1)] += 1;
+            totalSupply += 1;
+        }
     }
 }
 
@@ -74,11 +82,11 @@ contract TransferAccountingTest is AuditBase {
         token.approve(address(arcade), amount);
     }
 
-    function _expectFailedBuy(address wallet, uint8 action, uint256 sku) internal {
+    function _expectFailedBuy(address wallet, uint8 action, uint256 sku, bytes4 error) internal {
         RunVerifier.Admission memory admission = _adm(wallet, action, sku, bytes32(0));
         bytes memory signature = _sigAdm(arcade, admission, ADM_KEY);
         _approve(wallet, arcade.priceOf(action));
-        VM.expectRevert(RunArcade.TokenTransferFailed.selector);
+        VM.expectRevert(error);
         VM.prank(wallet);
         arcade.purchase(admission, signature);
     }
@@ -126,7 +134,7 @@ contract TransferAccountingTest is AuditBase {
         uint256 supplyBefore = token.totalSupply();
         token.configureFault(DEV, 1);
 
-        _expectFailedBuy(alice, 1, 0);
+        _expectFailedBuy(alice, 1, 0, RunArcade.TokenTransferFailed.selector);
 
         require(token.balanceOf(alice) == payerBefore, "payer restored");
         require(token.balanceOf(SINK) == sinkBefore && token.balanceOf(DEV) == developerBefore, "recipients restored");
@@ -145,11 +153,32 @@ contract TransferAccountingTest is AuditBase {
         uint256 developerBefore = token.balanceOf(DEV);
         token.configureFault(SINK, 2);
 
-        _expectFailedBuy(alice, 1, 0);
+        _expectFailedBuy(alice, 1, 0, RunArcade.TokenTransferFailed.selector);
 
         require(token.balanceOf(alice) == payerBefore, "payer restored");
         require(token.balanceOf(SINK) == sinkBefore && token.balanceOf(DEV) == developerBefore, "recipients restored");
         require(token.balanceOf(address(arcade)) == 0 && arcade.liabilities() == 0, "funding restored");
         require(arcade.lastEntryId() == 0 && !arcade.nonceUsed(alice, 1), "admission restored");
+    }
+
+    function test_ShortInboundCreditRevertsDeveloperPurchase() public {
+        token.configureFault(address(arcade), 2);
+
+        _expectFailedBuy(DEV, 3, 21, RunArcade.TokenTransferFailed.selector);
+
+        require(token.balanceOf(DEV) == 100 * E, "developer debit rolled back");
+        require(token.allowance(DEV, address(arcade)) == 10 * E, "allowance rolled back");
+        require(token.balanceOf(address(arcade)) == 0 && token.balanceOf(address(1)) == 0, "credits rolled back");
+        require(!arcade.royalActive(DEV) && arcade.liabilities() == 0, "royal and liabilities rolled back");
+    }
+
+    function test_ExactSplitWithSupplyChangeRevertsDeveloperPurchase() public {
+        token.configureFault(DEV, 3);
+
+        _expectFailedBuy(DEV, 2, 20, RunArcade.TokenSupplyChanged.selector);
+
+        require(token.totalSupply() == 200 * E && token.balanceOf(address(1)) == 0, "mint rolled back");
+        require(token.balanceOf(DEV) == 100 * E && token.balanceOf(SINK) == 0, "split rolled back");
+        require(!arcade.ownsSkin(DEV, 20) && arcade.liabilities() == 0, "skin and liabilities rolled back");
     }
 }
