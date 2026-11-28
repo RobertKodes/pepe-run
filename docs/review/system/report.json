@@ -1,0 +1,380 @@
+{
+  "commit": "c9a2083452dada411fa476537af6f965c7bcf424",
+  "commands": [
+    {
+      "cmd": "forge build",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "note": "forge 1.9.0 here (pinned verifier 1.8.3); compiles src + 5 test suites; 44 forge-lint notes, none blocking"
+    },
+    {
+      "cmd": "forge test",
+      "exit": 0,
+      "passed": 104,
+      "failed": 0,
+      "note": "7 suites: RunArcadeTest 43, ContractAuditPoC 24, RolesAndPauseTest 15, RunVerifierTest 13, WinnerDeliveryTest 7, two invariant suites 1+1"
+    },
+    {
+      "cmd": "forge fmt --check",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "cmd": "npm test",
+      "exit": 1,
+      "passed": 215,
+      "failed": 1,
+      "note": "FAIL services/indexer/test/abi.test.mjs:13 (assert at :15) \"every RunArcade event matches src/RunArcade.sol\": 13 !== 9"
+    },
+    {
+      "cmd": "npm run check",
+      "exit": 1,
+      "passed": 18,
+      "failed": 13,
+      "note": "aggregate offline lane: 18 steps PASS, 13 failed (12 check.mjs steps + the node test step)"
+    },
+    {
+      "cmd": "npm run test:game",
+      "exit": 0,
+      "passed": 38,
+      "failed": 0
+    },
+    {
+      "cmd": "node script/check-artifacts.mjs",
+      "exit": null,
+      "passed": 0,
+      "failed": 0,
+      "note": "not present on the trunk (owned by target deploy-config, still working)"
+    },
+    {
+      "cmd": "node backend/admission/check.mjs",
+      "exit": 0,
+      "passed": 12,
+      "failed": 0
+    },
+    {
+      "cmd": "node backend/protocol/check.mjs",
+      "exit": 0,
+      "passed": 13,
+      "failed": 0
+    },
+    {
+      "cmd": "node backend/runtime/check.mjs",
+      "exit": 0,
+      "passed": 23,
+      "failed": 0
+    },
+    {
+      "cmd": "node backend/store/check.mjs",
+      "exit": 0,
+      "passed": 15,
+      "failed": 0
+    },
+    {
+      "cmd": "node docs/audit/contracts/check.mjs",
+      "exit": 1,
+      "passed": 93,
+      "failed": 51,
+      "note": "isolated forge build fails: test/launch/ArcadeDeploy.sol not copied; then every finding test counts as not passed"
+    },
+    {
+      "cmd": "node docs/audit/score-security/check.mjs",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "cmd": "node docs/audit/system/check.mjs",
+      "exit": 0,
+      "passed": 23,
+      "failed": 0
+    },
+    {
+      "cmd": "node docs/audit/browser/check.mjs",
+      "exit": 1,
+      "passed": 0,
+      "failed": 1,
+      "note": "ENOENT lstat 'media' (excluded from the aggregate by tools/check.mjs:147)"
+    },
+    {
+      "cmd": "node docs/audit/browser/episode-2/check.mjs",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "note": "archive check; records 13 failed checks of that episode, release approved false"
+    },
+    {
+      "cmd": "node docs/operations/check.mjs",
+      "exit": 1,
+      "passed": 0,
+      "failed": 1,
+      "note": "docs/operations/check.mjs:18 sha256 pin of src/RunVerifier.sol is stale"
+    },
+    {
+      "cmd": "node game/check.mjs",
+      "exit": 0,
+      "passed": 13,
+      "failed": 0
+    },
+    {
+      "cmd": "node script/check.mjs",
+      "exit": 1,
+      "passed": 35,
+      "failed": 3,
+      "note": "vendored solc missing; deployments/compiled standard-json-input stale"
+    },
+    {
+      "cmd": "node services/api/check.mjs",
+      "exit": 0,
+      "passed": 26,
+      "failed": 0
+    },
+    {
+      "cmd": "node services/indexer/check.mjs",
+      "exit": 1,
+      "passed": 19,
+      "failed": 1,
+      "note": "services/indexer/test/abi.test.mjs:15"
+    },
+    {
+      "cmd": "node services/projections/check.mjs",
+      "exit": 0,
+      "passed": 19,
+      "failed": 0
+    },
+    {
+      "cmd": "node services/settlement/check-chain.mjs",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "cmd": "node services/settlement/check.mjs",
+      "exit": 0,
+      "passed": 8,
+      "failed": 0
+    },
+    {
+      "cmd": "node services/verifier/check.mjs",
+      "exit": 0,
+      "passed": 11,
+      "failed": 0
+    },
+    {
+      "cmd": "node test/arcade/check.mjs",
+      "exit": 0,
+      "passed": 43,
+      "failed": 0
+    },
+    {
+      "cmd": "node test/artifact-refresh/check.mjs",
+      "exit": 1,
+      "passed": 7,
+      "failed": 8,
+      "note": "vendored solc missing; committed artifacts/manifest are for the old constructor and bytecode"
+    },
+    {
+      "cmd": "node test/assembled-recovery/check.mjs",
+      "exit": 0,
+      "passed": 4,
+      "failed": 0
+    },
+    {
+      "cmd": "node test/canonical-recovery/check.mjs",
+      "exit": 1,
+      "passed": 39,
+      "failed": 1,
+      "note": "its own 20 tests pass; it re-runs services/indexer/check.mjs which fails abi.test.mjs:15"
+    },
+    {
+      "cmd": "node test/evidence-transport/check.mjs",
+      "exit": 0,
+      "passed": 79,
+      "failed": 0
+    },
+    {
+      "cmd": "node test/integration/check.mjs",
+      "exit": 1,
+      "passed": 0,
+      "failed": 1,
+      "note": "test/integration/check.mjs:15 site build failed: tools/site-graph.mjs:35 ENOENT 'media'"
+    },
+    {
+      "cmd": "node web/js/chain/check.mjs",
+      "exit": 0,
+      "passed": 26,
+      "failed": 0,
+      "note": "passes only against its own fixture of the OLD bytecode (web/js/chain/test/fixture.mjs:55,71)"
+    },
+    {
+      "cmd": "node web/js/swap/check.mjs",
+      "exit": 0,
+      "passed": 21,
+      "failed": 0
+    },
+    {
+      "cmd": "node web/tests/app/check.mjs",
+      "exit": 1,
+      "passed": 11,
+      "failed": 2,
+      "note": "media/logo/favicon-32.png and media/characters/characters.json missing"
+    },
+    {
+      "cmd": "node web/tests/native/check.mjs",
+      "exit": 1,
+      "passed": 0,
+      "failed": 1,
+      "note": "media/backgrounds/backgrounds.json missing (via web/tests/session/check.mjs)"
+    },
+    {
+      "cmd": "node web/tests/panels/check.mjs",
+      "exit": 1,
+      "passed": 16,
+      "failed": 2,
+      "note": "prior suites app and session fail on media/"
+    },
+    {
+      "cmd": "node web/tests/render/check.mjs",
+      "exit": 1,
+      "passed": 0,
+      "failed": 1,
+      "note": "media/characters/characters.json missing"
+    },
+    {
+      "cmd": "node web/tests/session/check.mjs",
+      "exit": 1,
+      "passed": 0,
+      "failed": 1,
+      "note": "media/backgrounds/backgrounds.json missing"
+    },
+    {
+      "cmd": "slither . --exclude-informational --exclude-optimization --exclude-low --exclude-medium",
+      "exit": 255,
+      "passed": 0,
+      "failed": 5,
+      "note": "reentrancy-balance (High) x5 in src/RunArcade.sol; see SYS-D1"
+    },
+    {
+      "cmd": "node test/scratch/play.mjs 700 (headless engine play, not committed)",
+      "exit": 0,
+      "passed": 5,
+      "failed": 0,
+      "note": "jump/duck script past 4 levels; speed rise; codec replay; Royal one life; skins inert"
+    }
+  ],
+  "stale": [
+    {
+      "path": "media/** (left out of the trunk)",
+      "why": "Excluded by import-source. Breaks web/tests/app/check.mjs (favicon-32.png, characters/characters.json), web/tests/session/check.mjs and web/tests/native/check.mjs (backgrounds/backgrounds.json), web/tests/render/check.mjs, web/tests/panels/check.mjs (cascade), test/integration/check.mjs:15 via tools/site-graph.mjs:35 and tools/build-site.mjs:35, docs/audit/browser/check.mjs."
+    },
+    {
+      "path": "script/vendor/** (left out of the trunk)",
+      "why": "Excluded by import-source (compiler binary). Breaks script/check.mjs \"pinned solc\" and \"deploy plan blocked (exit 3)\", test/artifact-refresh/check.mjs (8 checks), tools/check.mjs \"vendored solc unavailable\"; docs/audit/contracts/check.mjs falls back to FOUNDRY_OFFLINE=false."
+    },
+    {
+      "path": "services/indexer/abi.mjs (RUN_ARCADE_EVENTS)",
+      "why": "Old ABI: 9 events, RunArcade now declares 13 (RolesConfigured, PurchasesPausedSet, PayoutDeferred, PayoutClaimed added). services/indexer/test/abi.test.mjs:15 fails 13 !== 9; also fails npm test, services/indexer/check.mjs, test/canonical-recovery/check.mjs. Owned by target indexer-events."
+    },
+    {
+      "path": "deployments/compiled/RunArcade.json, deployments/compiled/standard-json-input.json, deployments/manifest.json:80",
+      "why": "Old 5-argument constructor (verifier, admissionAuthority, scoreAuthority, replayVerifier, token) and old bytecode/source (RunVerifier.sol before forge fmt). Fails script/check.mjs and test/artifact-refresh/check.mjs. Owned by target deploy-config."
+    },
+    {
+      "path": "web/js/chain/pinned.mjs:53, web/js/chain/build-pinned.mjs:18, web/js/chain/contract.mjs:95-107",
+      "why": "Treats ADMISSION_AUTHORITY/SCORE_AUTHORITY/REPLAY_VERIFIER as immutables with byte offsets in the OLD runtime bytecode and checks a masked runtime hash; the roles are now storage set by configureRoles, so verifyDeployment would answer CODE_MISMATCH/IMMUTABLE_MISMATCH for any deployment of the current RunArcade (paid flow blocked). Not in any target scope of this batch."
+    },
+    {
+      "path": "web/js/chain/test/fixture.mjs:55,71,85",
+      "why": "Fixture serves the old immutable getters, so web/js/chain/check.mjs passes while the dapp is out of date."
+    },
+    {
+      "path": "test/integration/lifecycle.mjs:119",
+      "why": "Deploys RunArcade with the old 5-argument constructor [verifier, auth, score, replay, IMD]; never reached today because the site build fails on media first."
+    },
+    {
+      "path": "docs/audit/contracts/check.mjs:37,122,149-157,178,206",
+      "why": "Copy list omits test/launch (ArcadeDeploy.sol, imported by test/arcade/RunArcade.t.sol:7 and test/audit-contracts/ContractAudit.t.sol:18); sha256, ABI (function count 52 vs 45, constructor), bytecode and prepared-artifact pins are of the episode-3 sources; testFork_POC_RealIMD_PurchasesCollusionSettlement and the fork fixture were removed from the trunk in eea4dae (arcade-launch-fit)."
+    },
+    {
+      "path": "docs/operations/check.mjs:18,34",
+      "why": "sha256 pin of src/RunVerifier.sol (39ca7f88...) differs from the trunk (a28860d2...), source reformatted by forge fmt."
+    }
+  ],
+  "defects": [
+    {
+      "id": "SYS-D1",
+      "title": "Slither High reentrancy-balance x5 in src/RunArcade.sol blocks the verifier gate",
+      "evidence": "slither 0.11.6 High-only on the trunk: 5 results, all detector reentrancy-balance. _collect (src/RunArcade.sol:317-351): balanceBefore/payerBefore read at :322/:325, compared after the external calls at :328/:335 in :330-331 and :336. claim (src/RunArcade.sol:422-434): bal0/win0 read at :427-428, compared after the transfer at :429 in :430. Both paths are nonReentrant and IMD is pinned, so it is not exploitable as written, but the verifier rejects any High. Fix in src (re-read balances in a way the detector accepts, or restructure the delta checks); owner: the src targets / contract-review."
+    }
+  ],
+  "engine": {
+    "seed": "0xa5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a53c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c",
+    "play": {
+      "ticks": 3896,
+      "alive": true,
+      "distanceM": 700,
+      "finalSpeed": 15759,
+      "jumpTicks": 152,
+      "duckTicks": 136,
+      "jumpsTaken": 31,
+      "levelsReached": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "overheadsPassed": 10,
+      "groundPassed": 31
+    },
+    "speed": {
+      "first10sMetres": 74.54899999999999,
+      "last10sMetres": 146.40800000000002,
+      "speedAt0": 7000,
+      "speedAt150m": 8875,
+      "speedAt300m": 10750,
+      "speedAt450m": 12625,
+      "speedAt600m": 14500,
+      "monotonic": true
+    },
+    "replay": {
+      "encodedBytes": 393,
+      "sameMasks": true,
+      "liveM": 700,
+      "replayM": 700,
+      "replay2M": 700,
+      "versionedM": 700,
+      "hashEqual": true,
+      "trailing": 0,
+      "otherSeedM": 44
+    },
+    "royal": {
+      "plainDeathTick": 251,
+      "plainM": 30,
+      "plainSaved": -1,
+      "royalLivesAtStart": 1,
+      "plainLivesAtStart": 0,
+      "royalSavedAtTick": 251,
+      "royalDeathTick": 330,
+      "royalM": 39,
+      "royalAliveAfterIdle": false,
+      "royalLivesAtEnd": 0,
+      "savedAtFirstDeath": true,
+      "planRoyalM": 700,
+      "planRoyalUnused": true,
+      "nonBooleanRoyalRejected": 3
+    },
+    "skins": {
+      "skinIds": 21,
+      "distinctHitboxes": 2,
+      "createRunArity": 1,
+      "stepRunArity": 2,
+      "replayArity": 3,
+      "outOfRangeRejected": 3,
+      "stateHasSkinField": false
+    },
+    "verdict": "no engine defect found"
+  }
+}
