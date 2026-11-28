@@ -1,0 +1,22 @@
+/* PEPE RUN site panels (wallet, shop, rankings, achievements, swap). Black / lime / gold. */
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+.list { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 4px; }
+.list li { font-size: 11px; color: var(--text); }
+.list li.locked { color: #b8c8b0; }
+.list li.got { color: var(--gold); }
+.reasons li { color: #ff8095; }
+.reasons li::before { content: "✕ "; }
+.shop { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.shop .skin { display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  background: var(--panel); border: 2px solid var(--green-dim); padding: 4px 6px; }
+.note.gold, .gold { color: var(--gold); }
+.live { min-height: 1.4em; color: var(--green); font-size: 11px; }
+h3 { font-size: 13px; color: var(--gold); margin: 12px 0 4px; }
+.chip:disabled, button[data-paid]:disabled { opacity: 1; color: #b8c8b0; border-color: #556b50; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0s !important; animation-iteration-count: 1 !important; transition: none !important; scroll-behavior: auto !important; }
+}
+.swap-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: .25rem; margin: .5rem 0; max-width: 28rem; }
+.swap-form input { font: inherit; padding: .35rem .5rem; background: #0b140b; color: inherit; border: 1px solid #3c6b33; border-radius: 4px; }
+.swap-form input:focus-visible { outline: 2px solid #f5d142; outline-offset: 1px; }
+#swap-quote-view[data-state="stale"], [data-state="stale"] { color: #f5d142; }

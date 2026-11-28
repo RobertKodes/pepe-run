@@ -1,0 +1,57 @@
+{
+ "description": "PEPE RUN protocol v2 vectors. Signers in Foundry tests use private keys 1 and 2 (test only). Ledger 0x11..11, chain 1.",
+ "inputs": {
+  "admission": {
+   "wallet": "0x2222222222222222222222222222222222222222",
+   "action": 1,
+   "sku": 5,
+   "epoch": 42,
+   "nonce": 9,
+   "expiry": 2000000000,
+   "rulesHash": "0x0000000000000000000000000000000000000000000000000000000000000005",
+   "termsHash": "0x0000000000000000000000000000000000000000000000000000000000000007",
+   "policyHash": "0x0000000000000000000000000000000000000000000000000000000000000008",
+   "seedCommitment": "0x0000000000000000000000000000000000000000000000000000000000000004"
+  },
+  "score": {
+   "wallet": "0x2222222222222222222222222222222222222222",
+   "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000003",
+   "epoch": 42,
+   "distanceMeters": 1234,
+   "royal": true,
+   "seedCommitment": "0x0000000000000000000000000000000000000000000000000000000000000004",
+   "rulesHash": "0x0000000000000000000000000000000000000000000000000000000000000005",
+   "replayHash": "0x0000000000000000000000000000000000000000000000000000000000000006",
+   "expiry": 2000000000
+  },
+  "seed": {
+   "ledger": "0x1111111111111111111111111111111111111111",
+   "wallet": "0x2222222222222222222222222222222222222222",
+   "nonce": 9,
+   "entryId": 3,
+   "entryBlock": 100,
+   "seedBlockNumber": 102,
+   "seedBlockHash": "0xabababababababababababababababababababababababababababababababab",
+   "seedSecret": "0x5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+   "finalized": true
+  }
+ },
+ "v2": {
+  "admissionType": "Admission(address wallet,uint8 action,uint256 sku,uint256 epoch,uint256 nonce,uint256 expiry,bytes32 rulesHash,bytes32 termsHash,bytes32 policyHash,bytes32 seedCommitment)",
+  "scoreType": "Score(address wallet,bytes32 sessionId,uint256 epoch,uint256 distanceMeters,bool royal,bytes32 seedCommitment,bytes32 rulesHash,bytes32 replayHash,uint256 expiry)",
+  "domainSeparator": "0xac058b1c39d060b4471b3dde9f267d532462c6cddb5a1f4767440eb119f65a3b",
+  "admissionDigest": "0x915ddd7dff55aa5e7af645647f87b134981537a4080b1e0c138c9334d68cf842",
+  "scoreDigest": "0x0a15720ce9dbb39bd9889f99e6759fc8a2cc0f5937a092f9d6e6d19b545f8b75"
+ },
+ "legacyV1": {
+  "admissionType": "Admission(address wallet,uint8 action,uint256 sku,uint256 epoch,uint256 nonce,uint256 expiry)",
+  "domainSeparator": "0x5554712f258a5cdf4b53d60556d6d01206ac547a67915166199694c6e699cd7b",
+  "admissionDigest": "0x463543220206e4cb38c9654822fd20fd5f02a756a5b61f3f7847d264f795a01a",
+  "scoreDigest": "0xd06f5c333c1ff917a33683acdca4ba7aba724a2c4c45188fd12578a730f794e1"
+ },
+ "seed": {
+  "seedCommitment": "0x034316df8448b42d0c37a9e1f545e4cd42a091b12fda4dfb529e562e2c8d07a3",
+  "mix": "0xcc996672f15496baf76fd4473a1793b4c29d5b9d6f1df32e348cd0fecbabb184",
+  "seed": 3417026948
+ }
+}

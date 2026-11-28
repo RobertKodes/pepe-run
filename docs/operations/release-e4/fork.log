@@ -1,0 +1,200 @@
+
+Running RunArcadeForkTest
+No files changed, compilation skipped
+
+Ran 1 test for test/arcade/RunArcade.t.sol:RunArcadeForkTest
+[PASS] testForkPurchasesScoreAndSettlement() (gas: 5687750)
+Logs:
+  fork block: 26511406
+  fork parent block hash: 0xd32edf7a9a89a8498f601c6ed51651d871e120bfbfebcc54e1aed091a63f325a
+  before holder funding
+  ledger: 0
+  sink: 875583082017371132001
+  developer: 10345941295179603385112
+  winner: 0
+  totalSupply: 4215874631149000000000000
+  after holder funding
+  ledger: 0
+  sink: 875583082017371132001
+  developer: 10345941295179603385112
+  winner: 16000000000000000000
+  totalSupply: 4215874631149000000000000
+  permanent skin
+  before approval
+  ledger: 0
+  sink: 875583082017371132001
+  developer: 10345941295179603385112
+  winner: 16000000000000000000
+  totalSupply: 4215874631149000000000000
+  after approval / before purchase
+  ledger: 0
+  sink: 875583082017371132001
+  developer: 10345941295179603385112
+  winner: 16000000000000000000
+  totalSupply: 4215874631149000000000000
+  after purchase
+  ledger: 2500000000000000000
+  sink: 876833082017371132001
+  developer: 10347191295179603385112
+  winner: 11000000000000000000
+  totalSupply: 4215874631149000000000000
+  Royal
+  before approval
+  ledger: 2500000000000000000
+  sink: 876833082017371132001
+  developer: 10347191295179603385112
+  winner: 11000000000000000000
+  totalSupply: 4215874631149000000000000
+  after approval / before purchase
+  ledger: 2500000000000000000
+  sink: 876833082017371132001
+  developer: 10347191295179603385112
+  winner: 11000000000000000000
+  totalSupply: 4215874631149000000000000
+  after purchase
+  ledger: 7500000000000000000
+  sink: 879333082017371132001
+  developer: 10349691295179603385112
+  winner: 1000000000000000000
+  totalSupply: 4215874631149000000000000
+  game entry
+  before approval
+  ledger: 7500000000000000000
+  sink: 879333082017371132001
+  developer: 10349691295179603385112
+  winner: 1000000000000000000
+  totalSupply: 4215874631149000000000000
+  after approval / before purchase
+  ledger: 7500000000000000000
+  sink: 879333082017371132001
+  developer: 10349691295179603385112
+  winner: 1000000000000000000
+  totalSupply: 4215874631149000000000000
+  after purchase
+  ledger: 8000000000000000000
+  sink: 879583082017371132001
+  developer: 10349941295179603385112
+  winner: 0
+  totalSupply: 4215874631149000000000000
+  before doubly signed score
+  ledger: 8000000000000000000
+  sink: 879583082017371132001
+  developer: 10349941295179603385112
+  winner: 0
+  totalSupply: 4215874631149000000000000
+  after doubly signed score
+  ledger: 8000000000000000000
+  sink: 879583082017371132001
+  developer: 10349941295179603385112
+  winner: 0
+  totalSupply: 4215874631149000000000000
+  before settlement
+  ledger: 8000000000000000000
+  sink: 879583082017371132001
+  developer: 10349941295179603385112
+  winner: 0
+  totalSupply: 4215874631149000000000000
+  after settlement
+  ledger: 0
+  sink: 879583082017371132001
+  developer: 10349941295179603385112
+  winner: 8000000000000000000
+  totalSupply: 4215874631149000000000000
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 2.33s (2.33s CPU time)
+
+Ran 1 test suite in 2.33s (2.33s CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
+PASS step RunArcadeForkTest (exit 0)
+
+Running RunArcadeIntegrationForkTest
+No files changed, compilation skipped
+
+Ran 1 test for test/integration/ForkIntegration.t.sol:RunArcadeIntegrationForkTest
+[PASS] testPinnedIMDPurchaseToSettlement() (gas: 1658511)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 2.37s (2.37s CPU time)
+
+Ran 1 test suite in 2.37s (2.37s CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
+PASS step RunArcadeIntegrationForkTest (exit 0)
+
+Running ContractAuditForkTest
+No files changed, compilation skipped
+
+Ran 1 test for test/audit-contracts/ContractAudit.t.sol:ContractAuditForkTest
+[PASS] testFork_POC_RealIMD_PurchasesCollusionSettlement() (gas: 6351399)
+Logs:
+  fork.block: 26511406
+  fork.blockhash(n-1): 0xd32edf7a9a89a8498f601c6ed51651d871e120bfbfebcc54e1aed091a63f325a
+  fork.timestamp: 1795841003
+  cr02.addr(0xA11CE).codeLength: 23
+  cr02.addr(0xB0B).codeLength: 23
+  cr02.labelKeys.codeLength: 0
+  arcade: 0x2e234DAe75C793f67A35089C9d99245E1C58470b
+  cr01.permissiveVerifierRejected: 1
+  start.ledger: 0
+  start.sink: 875583082017371132001
+  start.developer: 10345941295179603385112
+  start.mallory: 1000000000000000000
+  start.totalSupply: 4215874631149000000000000
+  afterPurchases.ledger: 8500000000000000000
+  afterPurchases.sink: 879833082017371132001
+  afterPurchases.developer: 10350191295179603385112
+  afterPurchases.mallory: 0
+  afterPurchases.totalSupply: 4215874631149000000000000
+  afterSettle.ledger: 0
+  afterSettle.sink: 879833082017371132001
+  afterSettle.developer: 10350191295179603385112
+  afterSettle.mallory: 8500000000000000000
+  afterSettle.totalSupply: 4215874631149000000000000
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 3.24s (3.24s CPU time)
+
+Ran 1 test suite in 3.24s (3.24s CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
+PASS step ContractAuditForkTest (exit 0)
+
+Running swap fork
+ok   pool id = keccak(abi.encode(PoolKey)) = cast vector = pinned
+ok   V4Quoter.quoteExactOutputSingle calldata = cast vector
+ok   Universal Router execute calldata = cast vector and verifies
+ok   abi codec round-trips and rejects non-canonical data
+ok   guard: wrong recipient -> PLAN_MISMATCH
+ok   guard: unknown hook -> UNKNOWN_HOOK
+ok   guard: flagged/extra command -> PLAN_MISMATCH
+ok   guard: deadline/amount/max mismatch -> PLAN_MISMATCH
+ok   max input rounds up and slippage is bounded
+ok   recipient validation
+ok   decimal units without floats
+ok   recorded runtime code matches pinned code hashes
+ok   no static price or quote value in client source
+ok   readiness: no policy / disabled / no approval / not eligible / eligibility error / wrong chain
+ok   route: wrong chain id / unexpected code -> refused
+ok   quote: requires max ETH, enforces cap, binds live block
+ok   execute: stale (time, blocks, superseded), account change, missing confirm
+ok   execute: failed simulation never reaches the wallet; declined confirm sends nothing
+ok   execute: submits exactly the verified plan and checks the receipt
+ok   receipt: output mismatch / wrong pool / wrong recipient / extra transfer / revert
+ok   scope: delivered files compact, no network imports
+fork fork block 26516282 0x8541c040715e83bd3c2e85ed6f3799d9478d8481000f317d2016fb4aef391122
+fork live quote @26516282: 10000000000000000000 IMD-wei for 10102313246475047 wei (max 10203336378939798)
+fork swap tx 0x374dc9c9d134392789632ec457d79da33f2a0b8ed51851bdb37eb8493eb50bab block 26516283: paid 10102313246475047 wei, refunded 101023132464751 wei, gas 0x1fa9e
+fork router ETH delta 0, recipient ETH delta 0
+ok   fork: no policy -> unavailable 
+ok   fork: route verified on fork liquidity 11395440956161989991792 lpFee 10000 protocolFee 4097000
+ok   fork: quote is live 
+ok   fork: complete router call simulates gas 131741
+ok   fork: tampered max input fails simulation true
+ok   fork: max ETH cap enforced 
+ok   fork: superseded quote rejected 
+ok   fork: declined confirmation rejected 
+ok   fork: recipient received exact IMD 10000000000000000000
+ok   fork: payer IMD unchanged 
+ok   fork: payer ETH delta = paid + gas (unused ETH refunded) 10237489021216719 vs 10237489021216719
+ok   fork: paid <= max 
+ok   fork: router holds no leftover ETH 
+ok   fork: IMD totalSupply unchanged 
+ok   fork: account change rejects quote 
+ok   fork: chain change -> unavailable 
+offline: 21 passed, 0 failed
+mainnet fork swap: PASS
+PASS step swap fork (exit 0)
+
+fork lane complete: 0 failed or missing required step(s).

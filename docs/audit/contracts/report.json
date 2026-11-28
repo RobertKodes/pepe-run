@@ -1,0 +1,490 @@
+{
+  "schema": "peperun.contract-review/2",
+  "episode": 3,
+  "component": "repair-e3/contracts-retest",
+  "findings": [
+    {
+      "id": "F-00",
+      "severity": "high",
+      "status": "fixed",
+      "episode2Status": "high/fixed",
+      "title": "Role separation of admission, score and replay signers",
+      "detail": "Constructor requires three non-zero, pairwise-distinct, code-free signers that are not SINK or DEV. A score needs SCORE_AUTHORITY and REPLAY_VERIFIER signatures in fixed order. The same key twice, the admission key, or swapped order are rejected. Episode 3: the episode-2 regression never executed its score half: inline signature construction made the scoreDigest staticcall the call consumed by expectRevert, and the recorded run used 16,169 gas (too little for its own purchase). Repaired by computing signatures first; the test now also proves the correct key pair is accepted, so the negative checks are not vacuous.",
+      "recommendation": "Keep. Operational independence (different operators, hosts, custody) is not provable on-chain and stays a missing input.",
+      "tests": [
+        "test_REG_F00_F09_RoleSeparation"
+      ]
+    },
+    {
+      "id": "F-01",
+      "severity": "high",
+      "status": "open",
+      "episode2Status": "high/open",
+      "title": "Arbitrary-winner collusion by the two score signers",
+      "detail": "Reproduced again on the current source (offline and on the real-IMD fork at block 26511406): SCORE_AUTHORITY plus REPLAY_VERIFIER jointly crown a fabricated 129,600 m score for an entry that never played, and settle() pays it the full pot. The CR-01 verifier pin and the role split do not change this: the pinned genuine RunVerifier still accepts any score both keys sign. The score-security-path experiment (docs/audit/score-security) is an off-chain native prototype with no contract change, so it does not close F-01.",
+      "recommendation": "Before paid play, either (a) make scores challengeable during a public window before settlement, using an on-chain replay or fraud proof against the committed seed and inputs, with no admin veto; or (b) require k-of-n signers from operators who are independent, disclosed and economically bonded, and publish every replay for third-party re-verification. As a minimum, publish the replay evidence keyed by replayHash and monitor it.",
+      "tests": [
+        "test_POC_F01_CollusionArbitraryWinner",
+        "test_POC_F01_CeilingTieGoesToEarlierColluder",
+        "testFork_POC_RealIMD_PurchasesCollusionSettlement"
+      ]
+    },
+    {
+      "id": "F-02",
+      "severity": "high",
+      "status": "open",
+      "episode2Status": "high/open",
+      "title": "Signature withholding: either score signer alone can veto any score",
+      "detail": "Reproduced again: withholding or delaying either signature removes the best run, lets a lower run win, or forces rollover indefinitely. The ledger has no signer-independent submission path. The score-security-path experiment shows a native validity check could work with zero signatures, but it is not on-chain, and its own report records that missing evidence or inclusion still blocks scoring.",
+      "recommendation": "Give players a signer-independent path, such as a self-submitted committed replay with a challenge window. Alternatively use k-of-n signing so that no single signer can veto, plus a public deadline SLA and monitoring of unsigned terminals.",
+      "tests": [
+        "test_POC_F02_WithholdingBestScoreLowerWins",
+        "test_POC_F02_WithholdAllForcesRollover",
+        "test_POC_F02_LateDeliveredSignaturesRejected"
+      ]
+    },
+    {
+      "id": "F-03",
+      "severity": "medium",
+      "status": "partially-fixed",
+      "episode2Status": "medium/partially-fixed",
+      "title": "Seed and rules binding",
+      "detail": "Fixed parts hold (rules hash, commitment, wallet, epoch, Royal flag and the 129,600 m ceiling are bound; commitments are now unique per CR-04). Remaining exploits reproduced: the ledger never receives or verifies a seed opening (a score with a zero replay hash for a never-revealed seed is accepted), and the admission operator can re-salt one known secret into any number of distinct commitments. Course secrecy and opening correctness rest on the off-chain operators. The score-security experiment checks openings off-chain only; its report says the contract binding remains open.",
+      "recommendation": "Bind the seed opening on-chain (reveal after entry, verified against the commitment and a future block hash) or have a permissionless fraud proof over the opening; do not rely on operator-chosen secrets.",
+      "tests": [
+        "test_REG_F03_SeedRulesAndBounds",
+        "test_POC_F03_SeedOpeningNeverCheckedOnChain",
+        "test_POC_F03_ResaltedKnownSeedAccepted"
+      ]
+    },
+    {
+      "id": "F-04",
+      "severity": "high",
+      "status": "fixed",
+      "episode2Status": "high/fixed",
+      "title": "EIP-712 domain and signature malleability",
+      "detail": "The domain binds name RunVerifier, version 3, chainid and verifyingContract=msg.sender (the ledger). Signatures made for another ledger or another chain id are rejected. High-s signatures, v outside {27,28}, zero r/s and lengths other than 65 bytes are rejected. Episode 3: regression re-run on the current source and still holds.",
+      "recommendation": "Keep. Off-chain signers must compute digests against the deployed RunArcade address.",
+      "tests": [
+        "test_REG_F04_DomainSeparation",
+        "test_REG_F04_Malleability"
+      ]
+    },
+    {
+      "id": "F-05",
+      "severity": "high",
+      "status": "fixed",
+      "episode2Status": "high/fixed",
+      "title": "Prices 1/5/10 IMD and 50/25/25 split",
+      "detail": "priceOf is constant at UNIT, 5*UNIT and 10*UNIT, with UNIT = 10**decimals. A deploy-time check requires UNIT%4==0. Each purchase keeps exactly 50% in the pot, sends 25% to SINK and 25% to DEV 0x83027AD9d0D5374335086c539dADD1db983441B0. Nothing can change prices, fees or DEV. Episode 3: fork: 17 IMD of purchases moved the sink by exactly +4.25 IMD and the developer by +4.25 IMD; totalSupply stayed 4215874631.149 IMD before and after purchases and settlement (circulating tokens removed, totalSupply unchanged).",
+      "recommendation": "Keep.",
+      "tests": [
+        "test_REG_F05_F07_F11_EconomicsAndSink",
+        "testFork_POC_RealIMD_PurchasesCollusionSettlement"
+      ],
+      "regressionOnFork": [
+        "testFork_POC_RealIMD_PurchasesCollusionSettlement"
+      ]
+    },
+    {
+      "id": "F-06",
+      "severity": "high",
+      "status": "fixed",
+      "episode2Status": "high/fixed",
+      "title": "Sink transfer instead of unsupported IMD burn",
+      "detail": "The contract calls transfer(0x...dEaD), never burn(). On real IMD, the sink balance rose by exactly 25% and totalSupply was unchanged (4,215,874,631.149 IMD). Circulating tokens are removed while totalSupply stays the same, and docs/arcade.md says so. The Distributed event field is still named 'burned' (see CR-09). Episode 3: regression re-run on the current source and still holds.",
+      "recommendation": "Keep the disclosure in every user-facing surface.",
+      "tests": [
+        "test_REG_F05_F07_F11_EconomicsAndSink",
+        "testFork_POC_RealIMD_PurchasesCollusionSettlement"
+      ],
+      "regressionOnFork": [
+        "testFork_POC_RealIMD_PurchasesCollusionSettlement"
+      ]
+    },
+    {
+      "id": "F-07",
+      "severity": "medium",
+      "status": "fixed",
+      "episode2Status": "medium/fixed",
+      "title": "Fee, mint or rebase tokens and totalSupply invariance",
+      "detail": "Collection, sink, developer and settlement transfers each check exact balance deltas and an unchanged totalSupply. On chain 1 the IMD address is pinned. Episode 3: regression re-run on the current source and still holds.",
+      "recommendation": "Keep.",
+      "tests": [
+        "test_REG_F05_F07_F11_EconomicsAndSink"
+      ]
+    },
+    {
+      "id": "F-08",
+      "severity": "high",
+      "status": "fixed",
+      "episode2Status": "high/fixed",
+      "title": "Single-use admissions and scores",
+      "detail": "nonceUsed[wallet][nonce] is consumed for every action type. Each entry accepts one score. msg.sender must equal admission.wallet, so a relayer cannot redirect a purchase. Expiry is inclusive. Episode 3: regression re-run on the current source and still holds.",
+      "recommendation": "Keep.",
+      "tests": [
+        "test_REG_F08_SingleUse"
+      ]
+    },
+    {
+      "id": "F-09",
+      "severity": "high",
+      "status": "fixed",
+      "episode2Status": "high/fixed",
+      "title": "Score signer distinct from admission signer",
+      "detail": "SCORE_AUTHORITY is immutable and distinct from ADMISSION_AUTHORITY and REPLAY_VERIFIER, and an admission-key signature is rejected for scores. This does not resolve F-01 or F-02. Episode 3: regression re-run on the current source and still holds.",
+      "recommendation": "Keep.",
+      "tests": [
+        "test_REG_F00_F09_RoleSeparation"
+      ]
+    },
+    {
+      "id": "F-10",
+      "severity": "medium",
+      "status": "fixed",
+      "episode2Status": "medium/fixed",
+      "title": "Royal persistence, snapshot and weekly expiry",
+      "detail": "Royal costs 10 IMD and lasts for the purchase epoch only. It cannot be bought twice in one week. Royal purchases close at the 19:30 UTC cutoff. It expires at Sunday 20:00 UTC. The flag is snapshotted into each entry bought while it is active, and the score must match the snapshot. It does not carry into the next week, and nobody can grant it for free. Episode 3: regression re-run on the current source and still holds.",
+      "recommendation": "Keep; see CR-08 on semantics.",
+      "tests": [
+        "test_REG_F10_RoyalPersistenceAndExpiry"
+      ]
+    },
+    {
+      "id": "F-11",
+      "severity": "medium",
+      "status": "fixed",
+      "episode2Status": "medium/fixed",
+      "title": "Payer, ledger, sink and developer balance deltas",
+      "detail": "Every transfer is followed by exact balance-delta checks, including the cases where the payer is DEV or SINK. A false return or short payment reverts the whole purchase, including nonce and inventory. Episode 3: regression re-run on the current source and still holds.",
+      "recommendation": "Keep.",
+      "tests": [
+        "test_REG_F05_F07_F11_EconomicsAndSink"
+      ]
+    },
+    {
+      "id": "F-12",
+      "severity": "high",
+      "status": "fixed",
+      "episode2Status": "high/fixed",
+      "title": "Liability accounting",
+      "detail": "liabilities equals the sum of unsettled pots. It is unchanged on rollover, reduced only when the winner is paid, and the ledger balance always covers it. Fuzzed purchase/score/settle sequences end with balance == liabilities and no stranded funds. Episode 3: also a new stateful invariant suite (AuditHandler: entries, skins, Royal, scores, donations, absorb, time, settlement) holds token balance >= liabilities and full value conservation.",
+      "recommendation": "Keep.",
+      "tests": [
+        "test_REG_F12_F15_LiabilitiesAndReentrancy",
+        "testFuzz_REG_Conservation",
+        "invariant_BackedAndConserved"
+      ]
+    },
+    {
+      "id": "F-13",
+      "severity": "medium",
+      "status": "fixed",
+      "episode2Status": "medium/fixed",
+      "title": "UTC week boundaries, cutoffs, ties and rollover",
+      "detail": "Weeks run from Sunday 20:00 UTC to Sunday 20:00 UTC (EPOCH_ANCHOR=331200). Entries and Royal close at 19:30 UTC; skins stay on sale until week close. Scores are accepted while t < epochEnd, and settle() requires t >= epochEnd. A tie goes to the lower entry ID regardless of submission order. A week with no verified score rolls its whole pot to the next week, including across several empty weeks. Episode 3: regression re-run on the current source and still holds.",
+      "recommendation": "Keep. Make sure the UI says Sunday 20:00 UTC, not midnight.",
+      "tests": [
+        "test_REG_F13_CutoffsTiesRollover"
+      ]
+    },
+    {
+      "id": "F-14",
+      "severity": "high",
+      "status": "fixed",
+      "episode2Status": "high/fixed",
+      "title": "Permissionless settlement; no admin, withdrawal or backdoor",
+      "detail": "settle() can be called by anyone. It is O(1) and pays the recorded winner, never the caller, exactly once. The ABI has four state-changing functions: purchase, submitScore, settle and absorbDonations. There is no owner, upgrade, pause, withdraw, sweep, price, winner or grant function. The runtime bytecode contains no DELEGATECALL, CALLCODE, CREATE/CREATE2 or SELFDESTRUCT; check.mjs verifies this. Episode 3: invariant suite: the settling caller is never paid and no value reaches anyone but players, the ledger, the sink and the developer.",
+      "recommendation": "Keep.",
+      "tests": [
+        "test_REG_F14_PermissionlessSettlement",
+        "test_REG_F14_NoAdminSurface",
+        "invariant_BackedAndConserved"
+      ]
+    },
+    {
+      "id": "F-15",
+      "severity": "medium",
+      "status": "fixed",
+      "episode2Status": "medium/fixed",
+      "title": "Donations and reentrancy",
+      "detail": "IMD sent directly to the ledger is not a liability until someone calls absorbDonations(), which is permissionless and credits it to the current week. A token callback that re-enters settle or absorbDonations during transferFrom reverts with Reentrancy. Episode 3: regression re-run on the current source and still holds.",
+      "recommendation": "Keep.",
+      "tests": [
+        "test_REG_F12_F15_LiabilitiesAndReentrancy"
+      ]
+    },
+    {
+      "id": "CR-01",
+      "severity": "medium",
+      "status": "fixed",
+      "episode2Status": "medium/open-mitigated-offchain",
+      "title": "Verifier contract not pinned by RunArcade",
+      "detail": "Fixed by contract-boundary (RunArcade constructor requires verifier.codehash == keccak256(type(RunVerifier).runtimeCode), error VerifierIdentity). Reviewed independently of that target's tests: a permissive verifier, a lookalike that inherits RunVerifier and adds one function, permissive code etched at a fresh address and a code-less address are all rejected; a second genuine copy is accepted; unsigned admissions are refused. Also rejected on the real-IMD fork. The episode-2 PoC is preserved in history.",
+      "recommendation": "None for the contract. Deployment tooling must still verify the deployed codehash (see CR-10).",
+      "tests": [
+        "test_REG_CR01_MaliciousVerifierRejected"
+      ]
+    },
+    {
+      "id": "CR-02",
+      "severity": "low",
+      "status": "fixed",
+      "episode2Status": "low/open",
+      "title": "Landed RunArcadeForkTest cannot pass on mainnet state",
+      "detail": "The landed RunArcadeForkTest now derives keys from labels (peperun.fork.cr02.*) and asserts code.length == 0. Re-run on the real-IMD fork at block 26511406: PASS. Chain reads confirm addr(0xA11CE), addr(0xB0B) and addr(0xA1) still carry 23-byte EIP-7702 delegation code (0xef0100...), so the old fixture really was broken.",
+      "recommendation": "Keep fork keys label-derived and asserted code-free.",
+      "tests": [
+        "check:landed-fork-keys"
+      ]
+    },
+    {
+      "id": "CR-03",
+      "severity": "low",
+      "status": "open-mitigated-offchain",
+      "episode2Status": "low/open-mitigated-offchain",
+      "title": "Contract alone does not guarantee a full run fits before week close",
+      "detail": "A legal run can last 7,200 s (432,000 ticks at 60/s), but entries close only 1,800 s before week end. An entry bought at 19:29:59 cannot be scored after a maximum-length run. backend/admission limits admission expiry to finalCheckpoint - finality - MIN_PLAY_WINDOW_S, which mitigates this, but the contract relies on the admission authority for it. Episode 3: regression re-run on the current source and still holds.",
+      "recommendation": "Either move ENTRY_CUTOFF_OFFSET to at least the run cap plus finality and verification time, or keep the admission rule and test it end to end.",
+      "tests": [
+        "test_POC_CR03_LateEntryFullRunCannotBeScored"
+      ]
+    },
+    {
+      "id": "CR-04",
+      "severity": "low",
+      "status": "fixed",
+      "episode2Status": "low/open",
+      "title": "Seed commitment uniqueness not enforced",
+      "detail": "Fixed by contract-boundary (seedCommitmentUsed). Reviewed: a repeated entry commitment is rejected for the same wallet, another wallet and a later week, atomically (nonce, balance, entry ID and liabilities unchanged). Uniqueness is not secrecy: the re-salted-secret residual is tracked under F-03.",
+      "recommendation": "None for uniqueness; see F-03 for secrecy.",
+      "tests": [
+        "test_REG_CR04_RepeatedCommitmentRejected"
+      ]
+    },
+    {
+      "id": "CR-05",
+      "severity": "low",
+      "status": "open",
+      "episode2Status": "low/open",
+      "title": "A reverting payout freezes all later settlement",
+      "detail": "Settlement is strictly sequential. If the transfer to a winner reverts, that week and every later week cannot settle, and there is no skip path. The pinned IMD source on Sourcify (OpenZeppelin ERC20 + LayerZero OFT, owner 0x047F...54B7) has no blacklist or pause, so this is not reachable with mainnet IMD today. It is reachable with a Sepolia test token or if IMD changes. Episode 3: regression re-run on the current source and still holds.",
+      "recommendation": "Accept for pinned IMD and document it, or add a no-admin escrow-on-failure path that moves the winner's amount into a per-winner claim.",
+      "tests": [
+        "test_POC_CR05_RevertingPayoutFreezesAllLaterWeeks"
+      ]
+    },
+    {
+      "id": "CR-06",
+      "severity": "info",
+      "status": "accepted-risk-disclosure",
+      "episode2Status": "info/accepted-risk-disclosure",
+      "title": "Developer wallet may play and win",
+      "detail": "DEV can buy entries and win the jackpot. Its purchases also pay 25% back to itself. Episode 3: regression re-run on the current source and still holds.",
+      "recommendation": "Disclose this in the terms, or block DEV entries in a future version.",
+      "tests": [
+        "test_POC_CR06_DeveloperMayWin"
+      ]
+    },
+    {
+      "id": "CR-07",
+      "severity": "info",
+      "status": "accepted-risk-disclosure",
+      "episode2Status": "info/accepted-risk-disclosure",
+      "title": "IMD token owner is an external trust assumption",
+      "detail": "IMD is an ownable LayerZero OFT. Its owner can configure bridge peers, and the bridge mints and burns, so totalSupply can change outside RunArcade. The ledger only guarantees that its own transfers leave totalSupply unchanged. Episode 3: chain reads at block 26511406: IMD owner() is 0x047F606fD5b2BaA5f5C6c4aB8958E45CB6B054B7; code 22,990 bytes, codehash 0x79a1ae14...",
+      "recommendation": "Disclose the IMD owner and bridge trust in user docs.",
+      "tests": [
+        "testFork_POC_RealIMD_PurchasesCollusionSettlement"
+      ]
+    },
+    {
+      "id": "CR-08",
+      "severity": "info",
+      "status": "accepted-risk-disclosure",
+      "episode2Status": "info/accepted-risk-disclosure",
+      "title": "Royal semantics: every entry in the week gets one revive",
+      "detail": "Royal marks every entry bought in that week, and each such run gets one extra life (game/ENGINE.md livesLeft=1). The contract does not express one revive in total per week. Episode 3: regression re-run on the current source and still holds.",
+      "recommendation": "The requester should confirm that 'one weekly Royal revive' means one revive per run during the Royal week.",
+      "tests": [
+        "test_REG_F10_RoyalPersistenceAndExpiry"
+      ]
+    },
+    {
+      "id": "CR-09",
+      "severity": "info",
+      "status": "accepted-risk-disclosure",
+      "episode2Status": "info/accepted-risk-disclosure",
+      "title": "Distributed event field named 'burned'",
+      "detail": "The field holds the amount sent to the sink; the name is kept for indexer compatibility. No tokens are burned in the token's totalSupply sense. Episode 3: regression re-run on the current source and still holds.",
+      "recommendation": "Use sink wording in the UI and indexers.",
+      "tests": [
+        "test_REG_F05_F07_F11_EconomicsAndSink"
+      ]
+    },
+    {
+      "id": "CR-10",
+      "severity": "medium",
+      "status": "fixed",
+      "episode2Status": "new in episode 3",
+      "title": "Prepared deployment artifacts are stale: they pin the pre-CR-01/CR-04 RunArcade",
+      "detail": "deployments/manifest.json, deployments/compiled/RunArcade.json and web/js/chain/pinned.mjs still pin src/RunArcade.sol sha256 10b30e7b... and runtime keccak 0xd8cef72d... The current source (b345572c...) compiles to runtime 0x53becb91... and creation 0xddc57bfa.... node script/build.mjs --check exits 1 (all four outputs STALE). Deploying from the prepared artifacts would ship a ledger without the verifier pin or commitment uniqueness, and the wallet pin would reject a correct deployment. The assemble target landed without rebuilding them.",
+      "recommendation": "The deployments/assemble owner must run node script/build.mjs, regenerate web/js/chain/pinned.mjs, and re-run this check (which then requires a re-review). This review does not edit deployments/**.",
+      "tests": [
+        "check:prepared-bytecode"
+      ],
+      "fixedIn": "a15bd2afe8cad8595a27e15d58a17b5156900ee3 (prepared-artifacts target, closeout-e4)",
+      "verification": "episode-4 release-review: docs/audit/contracts/check.mjs recomputes manifest, compiled artifacts and web/js/chain/pinned.mjs against forge-compiled current source: CURRENT."
+    }
+  ],
+  "audited": {
+    "baseCommit": "4afe05a390d33395f58137fe9bba8ced7786dec2",
+    "sources": {
+      "src/RunVerifier.sol": "39ca7f88291f27d2c8394248be158248c2b2b27cba5eea1b9d09fc7a92adcd7d",
+      "src/RunArcade.sol": "b345572c61ed69b836b34f6eb0a19fa4f2fe84490c6136f81bb0fb45bd3288b3",
+      "src/arcade/IArcadeToken.sol": "db9816ec090ebd26d154b4478e6d2489ca00882f88f286277b56f10b054f2c35"
+    },
+    "compiler": "solc 0.8.26, optimizer 200, evm cancun, bytecode_hash none, no CBOR (foundry.toml unchanged); forge 1.8.3",
+    "contracts": {
+      "RunVerifier": {
+        "functionCount": 17,
+        "mutatingFunctions": [],
+        "constructor": [],
+        "runtimeKeccak256": "0x43b00f9610d6dc2759a6ea1c1c9ca53d1b362b54767ca88fe27bcdb6ae3dedb8",
+        "creationKeccak256": "0x34c2af0e720c32ea1d2a801f0747fa435f123b610a67d6dcc10330553226e57f"
+      },
+      "RunArcade": {
+        "functionCount": 45,
+        "mutatingFunctions": [
+          "absorbDonations()",
+          "purchase((address,uint8,uint256,uint256,uint256,uint256,bytes32,bytes32,bytes32,bytes32),bytes)",
+          "settle()",
+          "submitScore((address,bytes32,uint256,uint256,bool,bytes32,bytes32,bytes32,uint256),bytes,bytes)"
+        ],
+        "constructor": [
+          "address verifier",
+          "address admissionAuthority",
+          "address scoreAuthority",
+          "address replayVerifier",
+          "address token"
+        ],
+        "runtimeKeccak256": "0x53becb91ebe0ee3e5f7a66cf1bfd3572f1889c04d7fcca6f577b090eabc425c6",
+        "creationKeccak256": "0xddc57bfa301b4da8b9d18a111581ce6853ea653e2b28b6ba06830941c618e473"
+      }
+    }
+  },
+  "preparedArtifacts": {
+    "status": "current",
+    "evidence": "docs/audit/contracts/evidence/episode-3/bytecode-verification.txt",
+    "finding": "CR-10",
+    "verifiedBy": "episode-4 release-review"
+  },
+  "verdict": {
+    "release": "FAIL",
+    "paidPlayEnabled": false,
+    "summary": "Not releasable for paid play. CR-01, CR-02 and CR-04 are fixed and verified. Economics (1/5/10 IMD, 50/25/25, sink transfer with totalSupply unchanged), roles, nonces, Royal expiry, cutoffs, ties, rollover, liabilities, reentrancy and the absence of admin, withdrawal or grant surfaces hold under offline regressions, a stateful invariant suite and a real-IMD fork. Still blocking: F-01 (two score keys can crown any entry, reproduced on the fork), F-02 (either key can veto by withholding) and F-03 (seed opening never checked on-chain); CR-10 fixed by prepared-artifacts a15bd2a. Also missing: operators, Sepolia receipts, an external audit and legal approvals."
+  },
+  "reviewer": {
+    "who": "repair-e3 contracts-retest worker (an AI coding agent) of goal 582d0148",
+    "independent": false,
+    "statement": "This review is NOT an independent audit. This worker did not author src/RunArcade.sol, src/RunVerifier.sol, test/arcade or the score-security experiment. It did author and maintain test/audit-contracts (episode 2 by a previous worker of the same network, extended here) and the episode-3 harness repair, so it reviews its own test harness.",
+    "conflicts": [
+      "The contract authors (contract-boundary, earlier rules/ledger targets) and this reviewer are workers of the same contributor network, probably the same model family, paid by the same requester.",
+      "The audit harness test/audit-contracts was written by workers of this same review role; its defects (see F-00) were found only by re-running it.",
+      "The score-security-path experiment was written by a sibling worker of this batch; it is reviewed critically here but not by an outside party."
+    ],
+    "externalAuditRequired": true
+  },
+  "scoreSecurityReview": {
+    "reviewed": "docs/audit/score-security/report.json (observedCommit 46706eeb, pins src/RunArcade.sol b345572c...)",
+    "closesF01": false,
+    "closesF02": false,
+    "closesF03": false,
+    "reasoning": "The experiment runs the v2 replay and witness natively off-chain. It shows that a validity check could reject altered distance, seed opening, seed block and inputs, and could accept a candidate with no signatures. It changes no contract: RunArcade.submitScore still requires both signatures and checks no replay or opening. Its own report lists fixedFindings: [] and says the consensus proof and contract binding remain open, and that missing evidence or inclusion still blocks scoring, which is a withholding vector. A design document or a role separation is not a fix."
+  },
+  "fork": {
+    "status": "run-recorded",
+    "rpc": "https://eth.drpc.org (public archive endpoint, not an approved production RPC)",
+    "chainId": 1,
+    "block": 26511406,
+    "blockHash": "0x93631a0b503fc9593bc0dc9c9b3482a4f2feada79e9e305bc914e661aed7f7b9",
+    "parentHash": "0xd32edf7a9a89a8498f601c6ed51651d871e120bfbfebcc54e1aed091a63f325a",
+    "blockTimestamp": 1795841003,
+    "imd": "0xD34a99Bc0f67aE1bbd63C660e6d0b0dd03E263B7",
+    "imdCodehash": "0x79a1ae149d27d4aae006d4dd75cb834222c9623799bbf34359428aaf66fec3bf",
+    "imdCodeBytes": 22990,
+    "totalSupply": "4215874631149000000000000",
+    "sinkBefore": "875583082017371132001",
+    "sinkAfter": "879833082017371132001",
+    "observed": "Holder 0x4e0fA57B... funded the test actors (prank). 17 IMD of purchases (skin 5, Royal 10, two entries 1+1): ledger +8.5, sink +4.25, developer +4.25, totalSupply unchanged through settlement. A permissive verifier was rejected. A fabricated 129,600 m score signed by both score keys won and was paid 8.5 IMD (F-01). The landed RunArcadeForkTest passed.",
+    "caveat": "A forked simulation of a locally deployed ledger. It is not a live mainnet or Sepolia deployment and does not show mainnet safety."
+  },
+  "runs": [
+    {
+      "command": "node docs/audit/contracts/check.mjs",
+      "result": "exit 0 means evidence valid; the release verdict is printed separately (FAIL)"
+    },
+    {
+      "command": "forge test --offline --match-path test/audit-contracts/ContractAudit.t.sol --match-contract '^ContractAuditPoC$'",
+      "result": "24 passed, 0 failed, 0 skipped (fuzz 256 runs)"
+    },
+    {
+      "command": "forge test --offline --match-path test/audit-contracts/ContractAudit.t.sol --match-contract '^ContractAuditInvariant$'",
+      "result": "2 invariants held (48 runs x depth 40)"
+    },
+    {
+      "command": "forge test --offline --match-path test/arcade/RunArcade.t.sol --no-match-contract Fork",
+      "result": "all passed (cross-check of the authors' suite)"
+    },
+    {
+      "command": "IMD_FORK_RPC=https://eth.drpc.org forge test --match-path test/audit-contracts/ContractAudit.t.sol --match-contract '^ContractAuditForkTest$' -vv",
+      "result": "1 passed at block 26511406 (docs/audit/contracts/evidence/episode-3/fork-audit-run.txt)"
+    },
+    {
+      "command": "IMD_FORK_RPC=https://eth.drpc.org forge test --match-path test/arcade/RunArcade.t.sol --match-contract '^RunArcadeForkTest$' -vv",
+      "result": "1 passed (docs/audit/contracts/evidence/episode-3/fork-landed-test-run.txt); was InvalidRoles in episode 2"
+    },
+    {
+      "command": "node script/build.mjs --check",
+      "result": "exit 1, all four prepared outputs STALE (docs/audit/contracts/evidence/episode-3/bytecode-verification.txt)"
+    }
+  ],
+  "history": {
+    "note": "Episode-2 review kept verbatim as historical evidence; not current.",
+    "files": {
+      "docs/audit/contracts/history/episode-2/report.json": "024292e20ca38782296e28929aa2043e759dea8790e04c7c3281482552427f23",
+      "docs/audit/contracts/history/episode-2/report.md": "17da49bd109316a8cda0d4ceb62b86bb92e54f8d17e7e766ecc0c222c39d33ba",
+      "docs/audit/contracts/history/episode-2/check.mjs.txt": "ded96afc3402cd4f8845f182f3468b6c4f2772362795aeeebda740ed2b263a9e",
+      "docs/audit/contracts/history/episode-2/ContractAudit.t.sol.txt": "868eadb29d5c4ba483ea6426fadbf03cd5084e6c91750db5b5cd60febe6e0fe2",
+      "docs/audit/contracts/evidence/fork-audit-run.txt": "9bc6d2fbe34fa2e7a4bdfe0ef791fab155771d777d0b58837cbca3c5be888398",
+      "docs/audit/contracts/evidence/fork-landed-test-run.txt": "6c64da5f5eee4355415bd481047b970e4b061613ef58ac7a29e044811af29301",
+      "docs/audit/contracts/evidence/chain-reads.txt": "6686c676cdd489387cbd525e9fce89f52b47c6366cec72f0a1460c75e78780ec"
+    }
+  },
+  "evidence": {
+    "files": {
+      "docs/audit/contracts/evidence/episode-3/fork-audit-run.txt": "6f512fef86905dc225fda2ce5b58164cebe150cc154e2088302f503bd0dcef30",
+      "docs/audit/contracts/evidence/episode-3/fork-landed-test-run.txt": "87a5efde4cbfe48efd31f15fab5615d4ed8a756f0f580f5a923fe89c1e58cf35",
+      "docs/audit/contracts/evidence/episode-3/chain-reads.txt": "45c8de923f598ffa73d929cdce3c80a9bb024b081eb0137baa3c038ebbf6d47a",
+      "docs/audit/contracts/evidence/episode-3/bytecode-verification.txt": "2980b5fd7d802c925f8eb63e0ce421798613eed4bfbd28b7ccc720dec9efc6fb"
+    }
+  },
+  "missingInputs": [
+    "Independent production operators and EOAs for ADMISSION_AUTHORITY, SCORE_AUTHORITY and REPLAY_VERIFIER, with custody evidence (none exist; none substituted)",
+    "A requester decision and contract change for F-01/F-02/F-03 (permissionless replay/fraud-proof window or k-of-n bonded signers, plus on-chain seed opening)",
+    "Rebuilt deployment artifacts and wallet pins for the current RunArcade (CR-10; owned by deployments/assemble)",
+    "A requester-designated Sepolia ERC-20, a Sepolia deployment of both contracts and its receipts",
+    "An approved archive RPC for repeatable fork evidence (this review used the public https://eth.drpc.org)",
+    "An independent third-party security audit",
+    "Legal eligibility, terms, jurisdiction and IP approvals for paid play"
+  ],
+  "untested": [
+    "Live mainnet or Sepolia deployment, constructor arguments and deployed code hashes with immutables filled in",
+    "Correctness of the off-chain replay verifier, witness and score authority (the contract trusts their signatures)",
+    "MEV, censorship and proposer withholding near the 19:30 and 20:00 UTC boundaries",
+    "Gas of catching up settlement after long dormancy",
+    "Formal verification. Fuzz/invariant depth is limited: 256 fuzz runs, 48x40 invariant calls",
+    "IMD owner actions (OFT configuration, mint/burn by bridge) during a live week; only a static fork state was used",
+    "Sepolia tokens other than the honest test double and the landed fault modes"
+  ]
+}

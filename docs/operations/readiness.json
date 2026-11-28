@@ -1,0 +1,209 @@
+{
+  "schema": "pepe-run.release-readiness.v1",
+  "policy": "Every absent or expired evidence value is null and unapproved; this file cannot enable paid play by itself.",
+  "paidRelease": {
+    "status": "blocked",
+    "enabled": false,
+    "blockers": [
+      "F-01",
+      "F-02",
+      "F-03",
+      "CR-10",
+      "BR-05",
+      "CR-ASSEMBLY",
+      "system-residuals",
+      "external-audit",
+      "infrastructure",
+      "independent-operators",
+      "fork",
+      "sepolia",
+      "legal-eligibility",
+      "ip-rights"
+    ]
+  },
+  "chain": {
+    "network": "Ethereum Mainnet",
+    "chainId": 1,
+    "sepoliaRequired": true,
+    "deployment": null,
+    "deploymentEvidence": null,
+    "sepoliaChainId": 11155111,
+    "sepoliaToken": null,
+    "sepoliaTokenDesignation": null
+  },
+  "roles": {
+    "hostDomainController": {
+      "operator": null,
+      "address": null,
+      "evidence": null,
+      "approved": false
+    },
+    "apiHostOperator": {
+      "operator": null,
+      "address": null,
+      "evidence": null,
+      "approved": false
+    },
+    "rpcProviderA": {
+      "operator": null,
+      "address": null,
+      "evidence": null,
+      "approved": false
+    },
+    "rpcProviderB": {
+      "operator": null,
+      "address": null,
+      "evidence": null,
+      "approved": false
+    },
+    "admissionSigner": {
+      "operator": null,
+      "address": null,
+      "evidence": null,
+      "approved": false
+    },
+    "scoreSigner": {
+      "operator": null,
+      "address": null,
+      "evidence": null,
+      "approved": false
+    },
+    "replayVerifier": {
+      "operator": null,
+      "address": null,
+      "evidence": null,
+      "approved": false
+    },
+    "witnessOperator": {
+      "operator": null,
+      "address": null,
+      "evidence": null,
+      "approved": false
+    },
+    "settlementSigner": {
+      "operator": null,
+      "address": null,
+      "evidence": null,
+      "approved": false
+    },
+    "custodyProvider": {
+      "operator": null,
+      "address": null,
+      "evidence": null,
+      "approved": false
+    },
+    "eligibilityProvider": {
+      "operator": null,
+      "address": null,
+      "evidence": null,
+      "approved": false
+    },
+    "marketOperator": {
+      "operator": null,
+      "address": null,
+      "evidence": null,
+      "approved": false
+    },
+    "deployer": {
+      "operator": null,
+      "address": null,
+      "evidence": null,
+      "approved": false
+    },
+    "databaseOperator": {
+      "operator": null,
+      "address": null,
+      "evidence": null,
+      "approved": false
+    }
+  },
+  "approvals": {
+    "securityAudit": {
+      "status": "unapproved",
+      "reference": null,
+      "sha256": null,
+      "expiresAt": null
+    },
+    "infrastructure": {
+      "status": "unapproved",
+      "reference": null,
+      "sha256": null,
+      "expiresAt": null
+    },
+    "legalEligibility": {
+      "status": "unapproved",
+      "reference": null,
+      "sha256": null,
+      "expiresAt": null
+    },
+    "ipRights": {
+      "status": "unapproved",
+      "reference": null,
+      "sha256": null,
+      "expiresAt": null
+    },
+    "termsPrivacy": {
+      "status": "unapproved",
+      "termsSha256": null,
+      "privacySha256": null,
+      "reference": null
+    },
+    "sepoliaRehearsal": {
+      "status": "unverified",
+      "reference": null,
+      "sha256": null
+    }
+  },
+  "eligibilityPolicy": {
+    "age": null,
+    "locations": null,
+    "sanctions": null,
+    "provider": null,
+    "version": null
+  },
+  "hosting": {
+    "domain": "peperun.imd.site",
+    "dnsEvidence": null,
+    "tlsEvidence": null,
+    "publishedManifest": null,
+    "provider": null,
+    "rollbackManifest": null
+  },
+  "retention": {
+    "evidenceDays": 2555,
+    "backupDays": 90,
+    "legalHold": true,
+    "location": null
+  },
+  "freeSite": {
+    "status": "blocked",
+    "published": false,
+    "candidate": {
+      "sourceCommit": "4afe05a390d33395f58137fe9bba8ced7786dec2",
+      "manifestSha256": "8b04fa297cf3c610c331710b1cd9332f85b1f5d0fd3da425512a95b17c27bb36",
+      "manifest": "docs/audit/browser/SHA256SUMS"
+    },
+    "blockers": [
+      "BR-04",
+      "BR-10",
+      "BR-11",
+      "public-ip-rights",
+      "hosting-dns-tls",
+      "human-listening"
+    ]
+  },
+  "lanes": {
+    "offline": "failed-deployment-check",
+    "fork": "solidity-passed-swap-unverified",
+    "browser": "failed-recorded-cases",
+    "sepolia": "not-run"
+  },
+  "infrastructure": {
+    "database": null,
+    "encryptedStorage": null,
+    "restoreEvidence": null,
+    "custody": null,
+    "rpcQuorum": null,
+    "keeperFunding": null
+  }
+}

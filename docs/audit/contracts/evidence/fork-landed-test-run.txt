@@ -1,0 +1,19 @@
+Compiling 1 files with Solc 0.8.26
+Solc 0.8.26 finished in 2.09s
+Compiler run successful!
+
+Ran 1 test for test/arcade/RunArcade.t.sol:RunArcadeForkTest
+[FAIL: InvalidRoles()] testForkPurchasesScoreAndSettlement() (block: 26511406) (gas: 1162687)
+Logs:
+  fork block: 26511406
+
+Suite result: FAILED. 0 passed; 1 failed; 0 skipped; finished in 1.19s (1.19s CPU time)
+
+Ran 1 test suite in 1.19s (1.19s CPU time): 0 tests passed, 1 failed, 0 skipped (1 total tests)
+
+Failing tests:
+Encountered 1 failing test in test/arcade/RunArcade.t.sol:RunArcadeForkTest
+[FAIL: InvalidRoles()] testForkPurchasesScoreAndSettlement() (block: 26511406) (gas: 1162687)
+
+Encountered a total of 1 failing tests, 0 tests succeeded
+

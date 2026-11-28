@@ -1,0 +1,516 @@
+{
+ "schema": "peperun-system-audit/2",
+ "target": "repair-e3/system-retest",
+ "baseCommit": "4afe05a390d33395f58137fe9bba8ced7786dec2",
+ "priorReview": {
+  "baseCommit": "5acf65cc641bbc1f5951f361d6c7a6027a8990c9",
+  "json": "docs/audit/system/report-prior-5acf65c.json",
+  "md": "docs/audit/system/report-prior-5acf65c.md",
+  "legacySourceProofs": "test/audit-system/legacy-proofs.mjs"
+ },
+ "verdict": "NOT_ELIGIBLE_FOR_PAID_PLAY",
+ "paidRelease": false,
+ "verdictNote": "Independent of check.mjs exit status. Executable attacks show the two score signers acting together can still crown any entry on the real contract bytecode, real-time bots pass, and legal, rights, signer-operator, infrastructure, Sepolia and mainnet-fork evidence is absent. Paid play must stay closed.",
+ "reviewer": {
+  "authorship": "Automated reviewer (repair-e3/system-retest worker). Every repository commit, including the code under review, the prior system review and score-security-path, is authored by the shared 'IdentityMD' account. This reviewer cannot prove separation from the authors of the reviewed targets. CONFLICT RECORDED: this is not an independent human or third-party audit."
+ },
+ "reproduce": [
+  "node docs/audit/system/check.mjs",
+  "node --test test/audit-system/attacks/*.test.mjs",
+  "node test/audit-system/render.mjs --pin   (re-pin hashes and re-render report.md after a re-audit)"
+ ],
+ "attacks": [
+  {
+   "id": "A01",
+   "attack": "Seed secrecy: scan every browser response for the seed opening; live verifier reveal",
+   "test": "api-gate.test.mjs",
+   "name": "seed secrecy: no API response before or during the run contains the seed opening; live reveal to verifier refused",
+   "outcome": "Opening never appears in quote/start/input/snapshot/finish/result bodies; verifier reveal refused with SESSION_NOT_LIVE until terminal; after terminal the verifier receives it.",
+   "status": "DEFENDED"
+  },
+  {
+   "id": "A02",
+   "attack": "Witness anchoring: forked stream at an acknowledged seq; terminal that disagrees with the witnessed stream",
+   "test": "score-path.test.mjs",
+   "name": "witness anchoring: a forked stream (same seq, different events) and a mismatched terminal are conflicts",
+   "outcome": "WITNESS_CONFLICT / WITNESS_SEALED; seal with altered finalTick refused.",
+   "status": "DEFENDED"
+  },
+  {
+   "id": "A03",
+   "attack": "Witness timing: accelerated (ahead of real time) inputs and early seal",
+   "test": "score-path.test.mjs",
+   "name": "accelerated replay: a precomputed transcript delivered faster than real time is refused by the witness clock",
+   "outcome": "WITNESS_TIMING on append 350+ ms ahead and on a seal before real time.",
+   "status": "DEFENDED"
+  },
+  {
+   "id": "A04",
+   "attack": "Withheld-then-replayed (backdated) inputs",
+   "test": "score-path.test.mjs",
+   "name": "backdated/withheld delivery: inputs arriving past late tolerance are refused (withholding then replaying later fails)",
+   "outcome": "WITNESS_TIMING beyond lateToleranceMs 2500.",
+   "status": "DEFENDED"
+  },
+  {
+   "id": "A05",
+   "attack": "Fabricated replay: inflated distance, substituted input, forged seed opening, reorged seed block, unfinalized seed, whole alternative transcript",
+   "test": "score-path.test.mjs",
+   "name": "fabricated replay: inflated distance, substituted input, forged seed opening and reorged seed are all rejected",
+   "outcome": "DISTANCE_MISMATCH, INPUT_SUBSTITUTED, COMMITMENT_MISMATCH, SEED_REORGED, SEED_NOT_FINAL; alternative transcript rejected against the witness.",
+   "status": "DEFENDED"
+  },
+  {
+   "id": "A06",
+   "attack": "Bot replay: frame-perfect autopilot streamed in real time",
+   "test": "score-path.test.mjs",
+   "name": "RESIDUAL: a real-time bot transcript (frame-perfect autopilot) is accepted exactly like a human run",
+   "outcome": "verifyTerminal accepts; distance equals engine result.",
+   "status": "RESIDUAL (SR-02)"
+  },
+  {
+   "id": "A07",
+   "attack": "Timing commitment: same transcript at different arrival times",
+   "test": "score-path.test.mjs",
+   "name": "RESIDUAL: witness timing is not committed; differently-timed arrivals give identical terminal/replay commitments",
+   "outcome": "terminalRoot identical; arrival times exist only in the private witness DB.",
+   "status": "RESIDUAL (SR-07)"
+  },
+  {
+   "id": "A08",
+   "attack": "Digest equivocation inside one signer journal; role confusion on the same file",
+   "test": "score-path.test.mjs",
+   "name": "digest equivocation: a signer journal refuses a second digest/terminal for the same session",
+   "outcome": "SCORE_CONFLICT on second digest or terminal root; POLICY_MISMATCH when reopened under the other role.",
+   "status": "DEFENDED"
+  },
+  {
+   "id": "A09",
+   "attack": "Digest equivocation across journals (operator restarts with a fresh file)",
+   "test": "score-path.test.mjs",
+   "name": "RESIDUAL: equivocation protection is per-operator file; a signer with a fresh journal can sign a second digest",
+   "outcome": "Second digest claimed; on-chain once-per-entry (AlreadyScored) limits impact to whichever lands first.",
+   "status": "RESIDUAL (SR-08)"
+  },
+  {
+   "id": "A10",
+   "attack": "Maximum/oversize HTTP evidence: declared oversize, endless stream, oversize item, manifest root mismatch",
+   "test": "envelope.test.mjs",
+   "name": "endless chunked stream is cut at the ceiling, not buffered",
+   "outcome": "RESPONSE_TOO_LARGE while reading; EVIDENCE_TOO_LARGE; EVIDENCE_MANIFEST_INVALID. Full 144000-input envelope through both roles reproduced by lane node test/evidence-transport/check.mjs.",
+   "status": "DEFENDED"
+  },
+  {
+   "id": "A11",
+   "attack": "Oversize HTTP body and WS frame",
+   "test": "api-gate.test.mjs",
+   "name": "envelope: oversize HTTP body and WS frame are refused before parsing",
+   "outcome": "HTTP 413/400; WS PAYLOAD_TOO_LARGE.",
+   "status": "DEFENDED"
+  },
+  {
+   "id": "A12",
+   "attack": "API authentication: missing cookie, forged CSRF, wallet header swap, bearer header, cross-wallet control, public and wrong-role peer evidence access, forged peer HMAC",
+   "test": "api-gate.test.mjs",
+   "name": "authentication: no cookie, wrong CSRF, wrong wallet header, bearer header and cross-wallet tokens are refused",
+   "outcome": "401 UNAUTHENTICATED / non-200 for each; peer reveal refused for reader role and forged secret.",
+   "status": "DEFENDED"
+  },
+  {
+   "id": "A13",
+   "attack": "WS ACK before durability; conflicting retry of an acknowledged seq",
+   "test": "api-gate.test.mjs",
+   "name": "WS ACK: no ACK until witness append and durable commit; witness failure yields no ACK and no commit",
+   "outcome": "Witness failure gives no ACK and last_seq unchanged; identical retry idempotent; conflicting retry refused.",
+   "status": "DEFENDED"
+  },
+  {
+   "id": "A14",
+   "attack": "Reconnect hijack and crash fencing: second transport, stale generation over HTTP and directly at the durable store, second reconnect",
+   "test": "api-gate.test.mjs",
+   "name": "reconnect + crash fencing: second transport refused, old generation fenced, one reconnect only",
+   "outcome": "TRANSPORT_IN_USE, STALE_GENERATION (HTTP 409 and SessionStore.stageInputs), second reconnect refused.",
+   "status": "DEFENDED"
+  },
+  {
+   "id": "A15",
+   "attack": "Closed-gate bypass on the unprovisioned production composition (createApplication({})), admin-style headers and invented admin/winner/withdraw routes",
+   "test": "api-gate.test.mjs",
+   "name": "closed gate: unprovisioned production composition serves free play only, every paid route refused",
+   "outcome": "paid.enabled=false; quote and runs refused; /v1/admin/*, /v1/settlement/force, /v1/scores/set do not exist (401/404/405).",
+   "status": "DEFENDED"
+  },
+  {
+   "id": "A16",
+   "attack": "Closed-gate bypass with one approval revoked at a time, eligibility false, stale report, body/header flags",
+   "test": "api-gate.test.mjs",
+   "name": "closed gate: revoking any single approval or eligibility closes quote and runs; flags in body/header do not reopen",
+   "outcome": "503 PAID_DISABLED for each of five approvals; stale expiresAtMs closes; approved:true is a 400 schema error.",
+   "status": "DEFENDED"
+  },
+  {
+   "id": "A17",
+   "attack": "Common-mode omitted logs: both providers hide ScoreRecorded",
+   "test": "chain.test.mjs",
+   "name": "common-mode omission: both providers hide the ScoreRecorded log; indexer fails closed",
+   "outcome": "Sync rejects; canonicalStatus().ready=false until honest data returns.",
+   "status": "DEFENDED"
+  },
+  {
+   "id": "A18",
+   "attack": "Colluding providers remove the score log from logs AND receipts consistently",
+   "test": "chain.test.mjs",
+   "name": "colluding providers: score log removed consistently from logs AND receipts; outcome recorded",
+   "outcome": "CONTRACT_VIEW_MISMATCH (weekOf view). Not tested: providers that also forge eth_call views.",
+   "status": "DEFENDED / RESIDUAL (SR-09)"
+  },
+  {
+   "id": "A19",
+   "attack": "Purchase reorg: projection ghosts and seed reopening",
+   "test": "chain.test.mjs",
+   "name": "purchase reorg: orphaned entry leaves no projection ghost and its seed is never reopened",
+   "outcome": "Entry removed from index; no leaderboard row; entry not resolvable for play.",
+   "status": "DEFENDED"
+  },
+  {
+   "id": "A20",
+   "attack": "Settlement reorg: ghost winner in projections and store",
+   "test": "chain.test.mjs",
+   "name": "settlement reorg: orphaned JackpotSettled is withdrawn from projections; re-mined settlement reconciles",
+   "outcome": "settled_epochs cleared, projection settlement null, re-mined settlement reconciles.",
+   "status": "DEFENDED"
+  },
+  {
+   "id": "A21",
+   "attack": "Archival safety: provider without historical state",
+   "test": "chain.test.mjs",
+   "name": "archival safety: a provider that cannot serve historical state stops sync; cursor and readiness do not advance",
+   "outcome": "Sync rejects, cursor unchanged, resumes when the provider recovers.",
+   "status": "DEFENDED"
+  },
+  {
+   "id": "A22",
+   "attack": "Settlement outbox restart while broadcast is not approved",
+   "test": "chain.test.mjs",
+   "name": "settlement outbox restart with closed gate: relay job is durable across restart and never broadcast",
+   "outcome": "Job persists across restart; zero signed attempts while broadcast is unapproved. The crash window between durable signing and send (same bytes re-sent after reopen) is covered by the component lane node services/settlement/check.mjs, rerun here.",
+   "status": "DEFENDED"
+  },
+  {
+   "id": "A23",
+   "attack": "EVM: admission bypass, admission replay, single-key/rogue scoring, mis-bound score, over-max score, colluding signers, admin/withdraw/winner selectors, early settle, late score, settle caller payout",
+   "test": "evm.test.mjs",
+   "name": "EVM: ABI surface, split, closed admission gate, collusion residual, cutoff, admin/winner manipulation",
+   "outcome": "All rejected except the two configured signers co-signing 129600 m for an unplayed entry with an invented replayHash, which is ACCEPTED and wins 100% of the pot. 50/25/25 exact, totalSupply unchanged, caller of settle gets nothing.",
+   "status": "DEFENDED / RESIDUAL (SR-01)"
+  }
+ ],
+ "findings": [
+  {
+   "id": "SR-01",
+   "origin": "prior",
+   "severity": "high",
+   "status": "open",
+   "title": "Colluding score signers fully control the winner",
+   "detail": "RunArcade.submitScore checks only two ECDSA signatures; nothing on-chain checks the replay, seed opening or witness. Reproduced on the compiled bytecode.",
+   "evidence": "A23 (evm.test.mjs)",
+   "affected": [
+    "src/RunArcade.sol",
+    "src/RunVerifier.sol"
+   ],
+   "residualTrust": "SCORE_AUTHORITY and REPLAY_VERIFIER operators jointly",
+   "next": "Independent custody for each key; publish witness logs and replays for public challenge; on-chain validity path from score-security F-01 is not implemented."
+  },
+  {
+   "id": "SR-02",
+   "origin": "prior",
+   "severity": "high",
+   "status": "open",
+   "title": "Automated play indistinguishable from humans",
+   "detail": "A real-time autopilot transcript passes the witness and replay.",
+   "evidence": "A06",
+   "affected": [
+    "services/verifier/witness.mjs",
+    "services/verifier/replay.mjs"
+   ],
+   "residualTrust": "none possible technically; disclosure and policy",
+   "next": "Disclose; any identity/rate policy is a legal/product decision."
+  },
+  {
+   "id": "SR-03",
+   "origin": "prior",
+   "severity": "medium",
+   "status": "open",
+   "title": "Signer censorship / cutoff starvation",
+   "detail": "Either signer can withhold; scores after epochEnd revert; withheld inputs cannot be replayed later.",
+   "evidence": "A04, A23 (late score reverts)",
+   "affected": [
+    "src/RunArcade.sol",
+    "services/settlement/index.mjs"
+   ],
+   "residualTrust": "each signer alone (veto)",
+   "next": "Publish signed receipts at run end; relay margin before Sunday 20:00 UTC; monitoring."
+  },
+  {
+   "id": "SR-04",
+   "origin": "prior",
+   "severity": "medium",
+   "status": "open",
+   "title": "Operator seed foresight",
+   "detail": "Browser never receives the opening (A01), but the custody/admission operator can decrypt it and predict the course.",
+   "evidence": "A01",
+   "affected": [
+    "backend/admission/index.mjs",
+    "backend/admission/custody.mjs"
+   ],
+   "residualTrust": "seed custody key holder",
+   "next": "Separate seed custody from score signers; disclose."
+  },
+  {
+   "id": "SR-05",
+   "origin": "prior",
+   "severity": "medium",
+   "status": "partially-fixed",
+   "title": "No cross-service end-to-end test",
+   "detail": "Fixed for the local EVM lane: test/integration lifecycle runs admission->runtime->witness->replay->indexer->settlement on EthereumJS. Open: no mainnet fork (IMD_FORK_RPC absent) and no Sepolia run.",
+   "evidence": "lane node test/integration/check.mjs exit 0; A23",
+   "affected": [
+    "test/integration/lifecycle.mjs",
+    "services/main/application.mjs"
+   ],
+   "residualTrust": "fixture IMD token stands in for real IMD",
+   "next": "Run forks with an archive RPC; Sepolia rehearsal."
+  },
+  {
+   "id": "SR-06",
+   "origin": "prior",
+   "severity": "info",
+   "status": "fixed",
+   "title": "Sink transfer disclosure",
+   "detail": "25% to 0x000000000000000000000000000000000000dEaD removes circulating tokens; totalSupply is unchanged (measured).",
+   "evidence": "A23",
+   "affected": [
+    "src/RunArcade.sol"
+   ],
+   "residualTrust": "none",
+   "next": "none"
+  },
+  {
+   "id": "SR-07",
+   "origin": "new",
+   "severity": "medium",
+   "status": "open",
+   "title": "Arrival timing is not committed in any signed or on-chain value",
+   "detail": "Two witnesses with different arrival times produce identical terminal and replay commitments, so the anti-acceleration evidence is private to the witness operator.",
+   "evidence": "A07",
+   "affected": [
+    "services/verifier/witness.mjs",
+    "backend/protocol/witness.mjs"
+   ],
+   "residualTrust": "witness operator",
+   "next": "Commit arrival times (or a timing root) into the terminal root or publish the witness log."
+  },
+  {
+   "id": "SR-08",
+   "origin": "new",
+   "severity": "low",
+   "status": "open",
+   "title": "Sign-once journal is per operator file",
+   "detail": "A signer that loses or replaces its journal can sign a second digest for the same session; on-chain AlreadyScored keeps only the first landed score.",
+   "evidence": "A09",
+   "affected": [
+    "backend/store/score-reservations.mjs"
+   ],
+   "residualTrust": "each signer operator's storage",
+   "next": "Durable, backed-up journal under operator custody; monitor for conflicting publications."
+  },
+  {
+   "id": "SR-09",
+   "origin": "new",
+   "severity": "medium",
+   "status": "open",
+   "title": "RPC provider quorum is agreement, not proof",
+   "detail": "Consistent log+receipt omission is caught by contract views (A18), but two providers that also forge eth_call results consistently are not detected (matches CR-PROVIDER-TRUST).",
+   "evidence": "A17, A18",
+   "affected": [
+    "services/indexer/index.mjs",
+    "services/indexer/rpc.mjs"
+   ],
+   "residualTrust": "two independent RPC operators",
+   "next": "Independent providers, ideally a light client or own node."
+  },
+  {
+   "id": "SR-10",
+   "origin": "new",
+   "severity": "medium",
+   "status": "open",
+   "title": "The only on-chain paid gate is the admission signer",
+   "detail": "The contract has no paid switch; once deployed, any holder of the ADMISSION_AUTHORITY key can open paid play regardless of off-chain readiness. Rogue admissions are rejected (A23).",
+   "evidence": "A15, A16, A23",
+   "affected": [
+    "src/RunArcade.sol",
+    "services/main/application.mjs"
+   ],
+   "residualTrust": "admission authority key custody",
+   "next": "Do not deploy or provision the admission key until every gate is approved."
+  },
+  {
+   "id": "SR-11",
+   "origin": "new",
+   "severity": "info",
+   "status": "open",
+   "title": "Stale hashes in other evidence",
+   "detail": "docs/audit/contracts and deployments/manifest.json record RunArcade.sol 10b30e7b..., current is b345572c... (contracts-retest owns the re-audit).",
+   "evidence": "pinnedSources",
+   "affected": [
+    "src/RunArcade.sol"
+   ],
+   "residualTrust": "n/a",
+   "next": "release-handoff must use the re-pinned hashes."
+  }
+ ],
+ "scoreSecurityChallenge": "score-security-path (docs/audit/score-security) keeps F-01/F-02/F-03 and SR-01..SR-04 open and changes no contract. This review checked that independently. It did not rely on its booleans. On the compiled bytecode (A23), a score signed by both configured keys for an entry with no run, no witness and an invented replayHash is accepted and wins the full pot. The off-chain readiness booleans (checks.security/legal/rights/... = true) only gate the API, admission and settlement processes (A15, A16). The contract never reads them, so setting them true does not fix collusion. Verdict: collusion is NOT fixed.",
+ "lanes": [
+  {
+   "command": "node --test test/audit-system/attacks/*.test.mjs",
+   "exit": 0,
+   "covers": "27 attacks A01-A23 (this target)",
+   "notCovered": "live RPC, live signer processes"
+  },
+  {
+   "command": "node test/arcade/check.mjs",
+   "exit": 0,
+   "covers": "forge offline RunArcadeTest 43 passed",
+   "notCovered": "FORK: NOT RUN (IMD_FORK_RPC absent)"
+  },
+  {
+   "command": "node test/integration/check.mjs",
+   "exit": 0,
+   "covers": "assembled local EthereumJS lifecycle with role child processes, readiness, migrations",
+   "notCovered": "MAINNET FORK NOT RUN; fixture IMD token, not the real token"
+  },
+  {
+   "command": "node test/canonical-recovery/check.mjs",
+   "exit": 0,
+   "covers": "reorg/recovery with real SQLite sinks, settlement outbox, external signer",
+   "notCovered": "real chain"
+  },
+  {
+   "command": "node test/evidence-transport/check.mjs",
+   "exit": 0,
+   "covers": "maximum 144000-input envelope over real loopback HTTP through replay-verifier and score-authority; api and runtime checks",
+   "notCovered": "cross-host network, TLS deployment"
+  },
+  {
+   "command": "node docs/audit/score-security/check.mjs",
+   "exit": 0,
+   "covers": "score-security vectors and experiment",
+   "notCovered": "on-chain validity proof (unimplemented)"
+  },
+  {
+   "command": "node services/settlement/check.mjs",
+   "exit": 0,
+   "covers": "settlement outbox: durable signed attempt before send, close/reopen re-sends the same bytes, replacement at same nonce, unknown nonce refusal",
+   "notCovered": "real mempool and relayer key custody"
+  }
+ ],
+ "capacityLimits": [
+  "HTTP request body 65536 B (PAYLOAD_TOO_LARGE); WS frame 2048 B",
+  "Witness: 20 events/s, burst 32, ahead tolerance 350 ms, late tolerance 2500 ms, append request 8192 B",
+  "Run length MAX_RUN_TICKS 432000 (2 h at 60 Hz); max envelope about 144000 inputs",
+  "Evidence pages: 256 KiB target, 512 KiB page response, 1 MiB manifest, 1024 pages, 256 MiB document; legacy single response 4 MiB",
+  "Peer HMAC clock skew 30 s; peer rate limit 40/s (evidence-transport README)",
+  "MAX_SCORE_METERS 129600 on-chain",
+  "No load test against real hosting was run; concurrency limits are measured only in-process"
+ ],
+ "gateMatrix": [
+  {
+   "gate": "contract security",
+   "state": "PARTIAL",
+   "evidence": "A23 + forge offline 43 passed; SR-01 open; no third-party human audit"
+  },
+  {
+   "gate": "signer operators/custody",
+   "state": "MISSING",
+   "evidence": "deployments/chain-1.json roles and operators null"
+  },
+  {
+   "gate": "infrastructure (RPC, DB, hosting)",
+   "state": "NOT TESTED",
+   "evidence": "no hosting, RPC or KMS supplied"
+  },
+  {
+   "gate": "Sepolia deployment & mainnet fork e2e",
+   "state": "NOT TESTED",
+   "evidence": "deployments/evidence/sepolia-rehearsal.json status not-run; IMD_FORK_RPC absent"
+  },
+  {
+   "gate": "physical desktop/mobile devices",
+   "state": "NOT TESTED",
+   "evidence": "no devices on this machine (browser-retest owns)"
+  },
+  {
+   "gate": "legal (prize/gambling eligibility per jurisdiction)",
+   "state": "MISSING",
+   "evidence": "no legal approval supplied"
+  },
+  {
+   "gate": "IP/rights (PEPE name/art)",
+   "state": "MISSING",
+   "evidence": "no rights grant supplied"
+  },
+  {
+   "gate": "paidRelease",
+   "state": "false",
+   "evidence": "docs/operations/readiness.json paidRelease.enabled=false; this review keeps it false"
+  }
+ ],
+ "missingInputs": [
+  "Independent operators and addresses for SCORE_AUTHORITY, REPLAY_VERIFIER and ADMISSION_AUTHORITY, with separate key custody",
+  "Archive mainnet RPC (IMD_FORK_RPC) and Sepolia RPC, Sepolia token and funded deployer",
+  "Hosting, database and KMS credentials for peperun.imd.site",
+  "Legal opinion on paid skill-prize play per jurisdiction",
+  "IP/rights clearance for PEPE branding and media",
+  "Requester decision on public timing evidence (score-security missing input)"
+ ],
+ "untested": [
+  "Mainnet fork and Sepolia transactions (no RPC); the real IMD token behaviour beyond the fixture token",
+  "Providers that forge eth_call views consistently (SR-09)",
+  "Process kill -9 during a live paid run across separate hosts (only in-process fencing and the runtime crash-child lane)",
+  "Real network partitions, TLS, CDN and load",
+  "Physical desktop/mobile gameplay",
+  "Human review of these attacks by someone outside the IdentityMD account"
+ ],
+ "pinnedSources": {
+  "src/RunArcade.sol": "b345572c61ed69b836b34f6eb0a19fa4f2fe84490c6136f81bb0fb45bd3288b3",
+  "src/RunVerifier.sol": "39ca7f88291f27d2c8394248be158248c2b2b27cba5eea1b9d09fc7a92adcd7d",
+  "deployments/compiled/RunArcade.json": "75e5e0d6ae09b2d68987773f0580337c72d42d5bebf69a8ed38e597a14f9faf0",
+  "deployments/compiled/RunVerifier.json": "9eab580c52f5e38e8edcd4b2d0c846bfcf7a2e01815e4d07d0f163044ad2c44b",
+  "services/api/index.mjs": "4c652cb29d8a89e261baf7e5c54e288d47ef78b5ac8c9cf1072a36b1b4293069",
+  "services/api/readiness.mjs": "e5f56a9159303309d7f357d61fac8e91bc123262a6b2fc18792226da31e9c95d",
+  "services/api/sessions.mjs": "38d7fab9d556d562f66df1d0a9abddea1cd0df40ba6827098ef006c8b3862a8e",
+  "services/api/server.mjs": "477c140ec9972dded982bf47f879956ff368c989dcc739cdbbf716e924f32886",
+  "services/verifier/witness.mjs": "29cf6d2907a1f218b4df1b2d45e2791c3683c9fc82c959d0803112b29cd6febf",
+  "services/verifier/replay.mjs": "e6851f78cd375128940775a9dd9ff296134ae90cf5db4e34cd7b68671ebfc54e",
+  "services/verifier/service.mjs": "5e8836bc00d76b30614c494f357b38da6b7745bca0c60f52d61c80be35e2e973",
+  "services/verifier/transport.mjs": "4722615a834755ce358b9b20eb4fc40e4e19a8d69e6489cc7ab47b2677df14a0",
+  "services/verifier/evidence-pages.mjs": "53b8c5669f2bf6f62e7e834bf8e11e08a0f1bfd91834b7b8197a179f6619e8b5",
+  "backend/protocol/witness.mjs": "ab3aa845138b9a4d76667d50a39e2a35c57dda652690e951a771d9de90ff99f3",
+  "backend/protocol/hashing.mjs": "0a91daf5abc8f357ff711febeff54208c55d849375e60859515517f96079f083",
+  "backend/admission/index.mjs": "f7e34ca65cce92fa9f7b36ab5e66fef7a9be91e1a2034b623e104d422002f671",
+  "backend/admission/custody.mjs": "39e850c71bab0e6d7f8d1cdbe3089b88e8f404ee2932a0d93a650df99ccd5b9f",
+  "backend/runtime/index.mjs": "7b271d4d2323adda579284efe38cabd75d81df85d7ed7211bb21c0723cc6376b",
+  "backend/store/index.mjs": "580ecb5ab1a8cc6270c7b7bc779a6641fd22b730b15eb5551a3d7fd312cdb0a1",
+  "backend/store/score-reservations.mjs": "c9e8c94ce78badf0de48ab32527b4788dadff79728ba9318e78b9abce1032f1a",
+  "services/indexer/index.mjs": "4a1c070623d8a2c713b632e62c3e6fc712a1b35fefc11384686ed2918319b904",
+  "services/indexer/rpc.mjs": "6eb1e971b65e66c4642abf081255c0892dc0b13352b26fbc564a2b4bdeb2a751",
+  "services/projections/index.mjs": "08292eec7a019c8b12b78fa9e72e6b7116389c2a98a8eeb33588d267cf189e79",
+  "services/settlement/index.mjs": "c2cae2e59479b8caf375b87fc2f6f7510c09cfc7ebd638375ddccacb9fbfe9d8",
+  "services/settlement/application.mjs": "7b0a2e36ea428e88d3661a9e1797a61de590fe04311ca58b224e9f32057102e3",
+  "services/main/application.mjs": "050249e68ea123172cae4f609794ba4936ad0557b2683338d5229feed782343e",
+  "web/js/chain/api.mjs": "e5d6f2a7fa28301d1d17b746a0d7bff81cdf8c890fc9d7e7b20ad5cb76ff395f",
+  "game/engine.mjs": "ff86b317423b0a05dc7df6f7520ada3c3df4e1c001afc386d45e4692e171074f",
+  "test/integration/lifecycle.mjs": "cb3ceb0682b6637610ca1c08a80e6bdc13dcd513f5683f6bd37c7554b64f13ae",
+  "test/integration/local-chain.mjs": "ddf311c78ea5e20dc0c3c8518c53b4eed0cf15e15262c4b761c4452458ce11b0"
+ }
+}

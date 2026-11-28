@@ -1,0 +1,22 @@
+{
+  "schema": "peperun.rehearsal-evidence/1",
+  "chainId": 11155111,
+  "fromFork": false,
+  "status": "not-run",
+  "contracts": { "RunVerifier": null, "RunArcade": null },
+  "transactions": {
+    "deployRunVerifier": null,
+    "deployRunArcade": null,
+    "approveEntry": null,
+    "purchaseEntry": null,
+    "approveSkin": null,
+    "purchaseSkin": null,
+    "approveRoyal": null,
+    "purchaseRoyal": null,
+    "submitScore": null,
+    "settleWinnerWeek": null,
+    "approveRolloverEntry": null,
+    "purchaseRolloverEntry": null,
+    "settleEmptyWeekRollover": null
+  }
+}

@@ -1,0 +1,615 @@
+{
+  "schema": "peperun.deployment-artifact/1",
+  "contractName": "RunVerifier",
+  "sourceFile": "src/RunVerifier.sol",
+  "compiler": {
+    "solc": "0.8.26+commit.8a97fa7a",
+    "solcBinarySha256": "0xd5f23436f443edb85d8e76906d12f0a86ce0490e7663a9e608efeb7a93f149ef",
+    "settings": {
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "evmVersion": "cancun",
+      "metadata": {
+        "bytecodeHash": "none",
+        "appendCBOR": false
+      },
+      "viaIR": false
+    }
+  },
+  "standardJsonInputSha256": "0x4b0620db1969debace2deb5997e07a66f396d7df294589e11a4d862dcb227259",
+  "sourceHashes": {
+    "src/RunVerifier.sol": {
+      "sha256": "0x39ca7f88291f27d2c8394248be158248c2b2b27cba5eea1b9d09fc7a92adcd7d",
+      "keccak256": "0xd188380bae9c47325cedce6d6dedd115e72ebe3c098b3c9842b4a84c75c46e9d"
+    },
+    "src/RunArcade.sol": {
+      "sha256": "0xb345572c61ed69b836b34f6eb0a19fa4f2fe84490c6136f81bb0fb45bd3288b3",
+      "keccak256": "0x8dcfdb5b04c32cd7279a5e597feebf3bf9eec5c989b3b1d96ccde8627c7ab437"
+    },
+    "src/arcade/IArcadeToken.sol": {
+      "sha256": "0xdb9816ec090ebd26d154b4478e6d2489ca00882f88f286277b56f10b054f2c35",
+      "keccak256": "0x05b01812471de9df9c794128d130976216af68113a4399bdaa14320cf1b61192"
+    }
+  },
+  "constructor": {
+    "inputs": [],
+    "documentation": [],
+    "payable": false
+  },
+  "abi": [
+    {
+      "inputs": [],
+      "name": "Expired",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "InvalidRoles",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "InvalidSignature",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "ADMISSION_TYPEHASH",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "COURSE_PRF_TAG",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "RULES_HASH",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "RULES_VERSION",
+      "outputs": [
+        {
+          "internalType": "string",
+          "name": "",
+          "type": "string"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "SCORE_TYPEHASH",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "SEED_COMMIT_TAG",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "SEED_DERIVATION_VERSION",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "SEED_DERIVE_TAG",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "components": [
+            {
+              "internalType": "address",
+              "name": "wallet",
+              "type": "address"
+            },
+            {
+              "internalType": "uint8",
+              "name": "action",
+              "type": "uint8"
+            },
+            {
+              "internalType": "uint256",
+              "name": "sku",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "epoch",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "nonce",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "expiry",
+              "type": "uint256"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "rulesHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "termsHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "policyHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "seedCommitment",
+              "type": "bytes32"
+            }
+          ],
+          "internalType": "struct RunVerifier.Admission",
+          "name": "admission",
+          "type": "tuple"
+        }
+      ],
+      "name": "admissionDigest",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "seed",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint256",
+          "name": "counter",
+          "type": "uint256"
+        }
+      ],
+      "name": "courseBlock",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "pure",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "entryId",
+          "type": "uint256"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "seedSecret",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "seedBlockHash",
+          "type": "bytes32"
+        }
+      ],
+      "name": "deriveSeed",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "entryId",
+          "type": "uint256"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "seedSecret",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "seedBlockHash",
+          "type": "bytes32"
+        }
+      ],
+      "name": "deriveSeedLegacyV1",
+      "outputs": [
+        {
+          "internalType": "uint32",
+          "name": "",
+          "type": "uint32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "domainSeparator",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "components": [
+            {
+              "internalType": "address",
+              "name": "wallet",
+              "type": "address"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "sessionId",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "uint256",
+              "name": "epoch",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "distanceMeters",
+              "type": "uint256"
+            },
+            {
+              "internalType": "bool",
+              "name": "royal",
+              "type": "bool"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "seedCommitment",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "rulesHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "replayHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "uint256",
+              "name": "expiry",
+              "type": "uint256"
+            }
+          ],
+          "internalType": "struct RunVerifier.Score",
+          "name": "score",
+          "type": "tuple"
+        }
+      ],
+      "name": "scoreDigest",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "wallet",
+          "type": "address"
+        },
+        {
+          "internalType": "uint256",
+          "name": "nonce",
+          "type": "uint256"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "seedSecret",
+          "type": "bytes32"
+        }
+      ],
+      "name": "seedCommitment",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "components": [
+            {
+              "internalType": "address",
+              "name": "wallet",
+              "type": "address"
+            },
+            {
+              "internalType": "uint8",
+              "name": "action",
+              "type": "uint8"
+            },
+            {
+              "internalType": "uint256",
+              "name": "sku",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "epoch",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "nonce",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "expiry",
+              "type": "uint256"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "rulesHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "termsHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "policyHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "seedCommitment",
+              "type": "bytes32"
+            }
+          ],
+          "internalType": "struct RunVerifier.Admission",
+          "name": "admission",
+          "type": "tuple"
+        },
+        {
+          "internalType": "address",
+          "name": "authority",
+          "type": "address"
+        },
+        {
+          "internalType": "bytes",
+          "name": "signature",
+          "type": "bytes"
+        }
+      ],
+      "name": "verifyAdmission",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "components": [
+            {
+              "internalType": "address",
+              "name": "wallet",
+              "type": "address"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "sessionId",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "uint256",
+              "name": "epoch",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint256",
+              "name": "distanceMeters",
+              "type": "uint256"
+            },
+            {
+              "internalType": "bool",
+              "name": "royal",
+              "type": "bool"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "seedCommitment",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "rulesHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "replayHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "uint256",
+              "name": "expiry",
+              "type": "uint256"
+            }
+          ],
+          "internalType": "struct RunVerifier.Score",
+          "name": "score",
+          "type": "tuple"
+        },
+        {
+          "internalType": "address",
+          "name": "authority",
+          "type": "address"
+        },
+        {
+          "internalType": "address",
+          "name": "replayVerifier",
+          "type": "address"
+        },
+        {
+          "internalType": "bytes",
+          "name": "authoritySignature",
+          "type": "bytes"
+        },
+        {
+          "internalType": "bytes",
+          "name": "replaySignature",
+          "type": "bytes"
+        }
+      ],
+      "name": "verifyScore",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    }
+  ],
+  "methodIdentifiers": {
+    "ADMISSION_TYPEHASH()": "29198182",
+    "COURSE_PRF_TAG()": "057897d6",
+    "RULES_HASH()": "cae925f8",
+    "RULES_VERSION()": "7e199b87",
+    "SCORE_TYPEHASH()": "944303a8",
+    "SEED_COMMIT_TAG()": "55f22dea",
+    "SEED_DERIVATION_VERSION()": "4fbc4de3",
+    "SEED_DERIVE_TAG()": "f529380e",
+    "admissionDigest((address,uint8,uint256,uint256,uint256,uint256,bytes32,bytes32,bytes32,bytes32))": "9339163a",
+    "courseBlock(bytes32,uint256)": "08401423",
+    "deriveSeed(uint256,bytes32,bytes32)": "cf412c8a",
+    "deriveSeedLegacyV1(uint256,bytes32,bytes32)": "aa1448fa",
+    "domainSeparator()": "f698da25",
+    "scoreDigest((address,bytes32,uint256,uint256,bool,bytes32,bytes32,bytes32,uint256))": "40dc5d1a",
+    "seedCommitment(address,uint256,bytes32)": "8366fa6f",
+    "verifyAdmission((address,uint8,uint256,uint256,uint256,uint256,bytes32,bytes32,bytes32,bytes32),address,bytes)": "5440b9d6",
+    "verifyScore((address,bytes32,uint256,uint256,bool,bytes32,bytes32,bytes32,uint256),address,address,bytes,bytes)": "630243e9"
+  },
+  "creationBytecode": "0x6080604052348015600e575f80fd5b50610cc98061001c5f395ff3fe608060405234801561000f575f80fd5b5060043610610106575f3560e01c80637e199b871161009e578063aa1448fa1161006e578063aa1448fa14610280578063cae925f81461030f578063cf412c8a14610336578063f529380e14610349578063f698da2514610370575f80fd5b80637e199b87146101f65780638366fa6f146102335780639339163a14610246578063944303a814610259575f80fd5b80634fbc4de3116100d95780634fbc4de3146101915780635440b9d61461019957806355f22dea146101bc578063630243e9146101e3575f80fd5b8063057897d61461010a5780630840142314610144578063291981821461015757806340dc5d1a1461017e575b5f80fd5b6101317f48762debdf53ade4235558d6640680ba6bf7fd5a257320c36f8a2090c96de62481565b6040519081526020015b60405180910390f35b6101316101523660046108ad565b610378565b6101317fc42ab67c9cb925a29dc725069c6f3cc8800fdc5a4ac11e51ddb901b070cb071481565b61013161018c3660046108e4565b6103d3565b610131600281565b6101ac6101a7366004610977565b610425565b604051901515815260200161013b565b6101317f335d513e255a52ed43406719f761c3b16ff481c220e6057a9a682d789784bd8681565b6101ac6101f13660046109d8565b610491565b610226604051806040016040528060118152602001703832b832b93ab716b8343cb9b4b1b9979960791b81525081565b60405161013b9190610a7e565b610131610241366004610ab3565b610542565b610131610254366004610ae3565b6105bc565b6101317fd2b5f96b480617a08f3f2f1eeecfec3f4ec6a802e0ec7a27cceaa786391ead9781565b6102fa61028e366004610afe565b604080517f4bf77862b38ce9e3b6cd43ff32320cd09eac7ebfeb6d09dc885fa8a2bf0129d86020808301919091524682840152336060830152608082019590955260a081019390935260c0808401929092528051808403909201825260e0909201909152805191012090565b60405163ffffffff909116815260200161013b565b6101317fc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a33881565b610131610344366004610afe565b6105f3565b6101317f7e347f2a619d41807f29bbd51c1480072ad8ef80e9fbcc2ba07ec3e695110c5481565b61013161064a565b604080517f48762debdf53ade4235558d6640680ba6bf7fd5a257320c36f8a2090c96de6246020820152908101839052606081018290525f906080016040516020818303038152906040528051906020012090505b92915050565b5f6103cd7fd2b5f96b480617a08f3f2f1eeecfec3f4ec6a802e0ec7a27cceaa786391ead978360405160200161040a929190610b27565b604051602081830303815290604052805190602001206106ee565b5f6001600160a01b03841661044d57604051633a767e1d60e21b815260040160405180910390fd5b8460a0013542111561047257604051630407b05b60e31b815260040160405180910390fd5b61048661047e866105bc565b858585610734565b506001949350505050565b5f6001600160a01b03871615806104af57506001600160a01b038616155b806104cb5750856001600160a01b0316876001600160a01b0316145b156104e957604051633a767e1d60e21b815260040160405180910390fd5b87610100013542111561050f57604051630407b05b60e31b815260040160405180910390fd5b5f610519896103d3565b905061052781898888610734565b61053381888686610734565b50600198975050505050505050565b604080517f335d513e255a52ed43406719f761c3b16ff481c220e6057a9a682d789784bd86602082015246918101919091523360608201526001600160a01b038416608082015260a0810183905260c081018290525f9060e0015b6040516020818303038152906040528051906020012090509392505050565b5f6103cd7fc42ab67c9cb925a29dc725069c6f3cc8800fdc5a4ac11e51ddb901b070cb07148360405160200161040a929190610bce565b604080517f7e347f2a619d41807f29bbd51c1480072ad8ef80e9fbcc2ba07ec3e695110c54602082015246918101919091523360608201526080810184905260a0810183905260c081018290525f9060e00161059d565b604080517f8b73c3c69bb8fe3d512ecc4cf759cc79239f7b179b0ffacaa9a75d522b39400f60208201527fd7f728ccd62550bcf45f8b6a00ee90940230fc316cddc88a2681a29a4181ed3d918101919091527f2a80e1ef1d7842f27f2e6be0972bb708b9a135c38860dbe73c27c3486c34f4de60608201524660808201523360a08201525f9060c00160405160208183030381529060405280519060200120905090565b5f6106f761064a565b60405161190160f01b6020820152602281019190915260428101839052606201604051602081830303815290604052805190602001209050919050565b6041811461075557604051638baa579f60e01b815260040160405180910390fd5b5f6107636020828486610c71565b61076c91610c98565b90505f61077d604060208587610c71565b61078691610c98565b90505f8484604081811061079c5761079c610cb5565b919091013560f81c9150508215806107b2575081155b806107dc57507f7fffffffffffffffffffffffffffffff5d576e7357a4501ddfe92f46681b20a082115b806107fa57508060ff16601b141580156107fa57508060ff16601c14155b1561081857604051638baa579f60e01b815260040160405180910390fd5b604080515f81526020810180835289905260ff83169181019190915260608101849052608081018390526001600160a01b0387169060019060a0016020604051602081039080840390855afa158015610873573d5f803e3d5ffd5b505050602060405103516001600160a01b0316146108a457604051638baa579f60e01b815260040160405180910390fd5b50505050505050565b5f80604083850312156108be575f80fd5b50508035926020909101359150565b5f61012082840312156108de575f80fd5b50919050565b5f61012082840312156108f5575f80fd5b6108ff83836108cd565b9392505050565b5f61014082840312156108de575f80fd5b80356001600160a01b038116811461092d575f80fd5b919050565b5f8083601f840112610942575f80fd5b50813567ffffffffffffffff811115610959575f80fd5b602083019150836020828501011115610970575f80fd5b9250929050565b5f805f80610180858703121561098b575f80fd5b6109958686610906565b93506109a46101408601610917565b925061016085013567ffffffffffffffff8111156109c0575f80fd5b6109cc87828801610932565b95989497509550505050565b5f805f805f805f6101a0888a0312156109ef575f80fd5b6109f989896108cd565b9650610a086101208901610917565b9550610a176101408901610917565b945061016088013567ffffffffffffffff811115610a33575f80fd5b610a3f8a828b01610932565b90955093505061018088013567ffffffffffffffff811115610a5f575f80fd5b610a6b8a828b01610932565b989b979a50959850939692959293505050565b602081525f82518060208401528060208501604085015e5f604082850101526040601f19601f83011684010191505092915050565b5f805f60608486031215610ac5575f80fd5b610ace84610917565b95602085013595506040909401359392505050565b5f6101408284031215610af4575f80fd5b6108ff8383610906565b5f805f60608486031215610b10575f80fd5b505081359360208301359350604090920135919050565b82815261014081016001600160a01b03610b4084610917565b166020838101919091528301356040808401919091528301356060808401919091528301356080808401919091528301358015158114610b7e575f80fd5b80151560a08401525060a083013560c08381019190915283013560e080840191909152830135610100808401919091529092013561012090910152919050565b803560ff8116811461092d575f80fd5b8281526101608101610bf360208301610be685610917565b6001600160a01b03169052565b610bff60208401610bbe565b60ff8116604084015250604083013560608381019190915283013560808084019190915283013560a08084019190915283013560c08084019190915283013560e08084019190915283013561010080840191909152830135610120808401919091529092013561014090910152919050565b5f8085851115610c7f575f80fd5b83861115610c8b575f80fd5b5050820193919092039150565b803560208310156103cd575f19602084900360031b1b1692915050565b634e487b7160e01b5f52603260045260245ffd",
+  "creationBytecodeKeccak256": "0x34c2af0e720c32ea1d2a801f0747fa435f123b610a67d6dcc10330553226e57f",
+  "runtimeBytecode": "0x608060405234801561000f575f80fd5b5060043610610106575f3560e01c80637e199b871161009e578063aa1448fa1161006e578063aa1448fa14610280578063cae925f81461030f578063cf412c8a14610336578063f529380e14610349578063f698da2514610370575f80fd5b80637e199b87146101f65780638366fa6f146102335780639339163a14610246578063944303a814610259575f80fd5b80634fbc4de3116100d95780634fbc4de3146101915780635440b9d61461019957806355f22dea146101bc578063630243e9146101e3575f80fd5b8063057897d61461010a5780630840142314610144578063291981821461015757806340dc5d1a1461017e575b5f80fd5b6101317f48762debdf53ade4235558d6640680ba6bf7fd5a257320c36f8a2090c96de62481565b6040519081526020015b60405180910390f35b6101316101523660046108ad565b610378565b6101317fc42ab67c9cb925a29dc725069c6f3cc8800fdc5a4ac11e51ddb901b070cb071481565b61013161018c3660046108e4565b6103d3565b610131600281565b6101ac6101a7366004610977565b610425565b604051901515815260200161013b565b6101317f335d513e255a52ed43406719f761c3b16ff481c220e6057a9a682d789784bd8681565b6101ac6101f13660046109d8565b610491565b610226604051806040016040528060118152602001703832b832b93ab716b8343cb9b4b1b9979960791b81525081565b60405161013b9190610a7e565b610131610241366004610ab3565b610542565b610131610254366004610ae3565b6105bc565b6101317fd2b5f96b480617a08f3f2f1eeecfec3f4ec6a802e0ec7a27cceaa786391ead9781565b6102fa61028e366004610afe565b604080517f4bf77862b38ce9e3b6cd43ff32320cd09eac7ebfeb6d09dc885fa8a2bf0129d86020808301919091524682840152336060830152608082019590955260a081019390935260c0808401929092528051808403909201825260e0909201909152805191012090565b60405163ffffffff909116815260200161013b565b6101317fc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a33881565b610131610344366004610afe565b6105f3565b6101317f7e347f2a619d41807f29bbd51c1480072ad8ef80e9fbcc2ba07ec3e695110c5481565b61013161064a565b604080517f48762debdf53ade4235558d6640680ba6bf7fd5a257320c36f8a2090c96de6246020820152908101839052606081018290525f906080016040516020818303038152906040528051906020012090505b92915050565b5f6103cd7fd2b5f96b480617a08f3f2f1eeecfec3f4ec6a802e0ec7a27cceaa786391ead978360405160200161040a929190610b27565b604051602081830303815290604052805190602001206106ee565b5f6001600160a01b03841661044d57604051633a767e1d60e21b815260040160405180910390fd5b8460a0013542111561047257604051630407b05b60e31b815260040160405180910390fd5b61048661047e866105bc565b858585610734565b506001949350505050565b5f6001600160a01b03871615806104af57506001600160a01b038616155b806104cb5750856001600160a01b0316876001600160a01b0316145b156104e957604051633a767e1d60e21b815260040160405180910390fd5b87610100013542111561050f57604051630407b05b60e31b815260040160405180910390fd5b5f610519896103d3565b905061052781898888610734565b61053381888686610734565b50600198975050505050505050565b604080517f335d513e255a52ed43406719f761c3b16ff481c220e6057a9a682d789784bd86602082015246918101919091523360608201526001600160a01b038416608082015260a0810183905260c081018290525f9060e0015b6040516020818303038152906040528051906020012090509392505050565b5f6103cd7fc42ab67c9cb925a29dc725069c6f3cc8800fdc5a4ac11e51ddb901b070cb07148360405160200161040a929190610bce565b604080517f7e347f2a619d41807f29bbd51c1480072ad8ef80e9fbcc2ba07ec3e695110c54602082015246918101919091523360608201526080810184905260a0810183905260c081018290525f9060e00161059d565b604080517f8b73c3c69bb8fe3d512ecc4cf759cc79239f7b179b0ffacaa9a75d522b39400f60208201527fd7f728ccd62550bcf45f8b6a00ee90940230fc316cddc88a2681a29a4181ed3d918101919091527f2a80e1ef1d7842f27f2e6be0972bb708b9a135c38860dbe73c27c3486c34f4de60608201524660808201523360a08201525f9060c00160405160208183030381529060405280519060200120905090565b5f6106f761064a565b60405161190160f01b6020820152602281019190915260428101839052606201604051602081830303815290604052805190602001209050919050565b6041811461075557604051638baa579f60e01b815260040160405180910390fd5b5f6107636020828486610c71565b61076c91610c98565b90505f61077d604060208587610c71565b61078691610c98565b90505f8484604081811061079c5761079c610cb5565b919091013560f81c9150508215806107b2575081155b806107dc57507f7fffffffffffffffffffffffffffffff5d576e7357a4501ddfe92f46681b20a082115b806107fa57508060ff16601b141580156107fa57508060ff16601c14155b1561081857604051638baa579f60e01b815260040160405180910390fd5b604080515f81526020810180835289905260ff83169181019190915260608101849052608081018390526001600160a01b0387169060019060a0016020604051602081039080840390855afa158015610873573d5f803e3d5ffd5b505050602060405103516001600160a01b0316146108a457604051638baa579f60e01b815260040160405180910390fd5b50505050505050565b5f80604083850312156108be575f80fd5b50508035926020909101359150565b5f61012082840312156108de575f80fd5b50919050565b5f61012082840312156108f5575f80fd5b6108ff83836108cd565b9392505050565b5f61014082840312156108de575f80fd5b80356001600160a01b038116811461092d575f80fd5b919050565b5f8083601f840112610942575f80fd5b50813567ffffffffffffffff811115610959575f80fd5b602083019150836020828501011115610970575f80fd5b9250929050565b5f805f80610180858703121561098b575f80fd5b6109958686610906565b93506109a46101408601610917565b925061016085013567ffffffffffffffff8111156109c0575f80fd5b6109cc87828801610932565b95989497509550505050565b5f805f805f805f6101a0888a0312156109ef575f80fd5b6109f989896108cd565b9650610a086101208901610917565b9550610a176101408901610917565b945061016088013567ffffffffffffffff811115610a33575f80fd5b610a3f8a828b01610932565b90955093505061018088013567ffffffffffffffff811115610a5f575f80fd5b610a6b8a828b01610932565b989b979a50959850939692959293505050565b602081525f82518060208401528060208501604085015e5f604082850101526040601f19601f83011684010191505092915050565b5f805f60608486031215610ac5575f80fd5b610ace84610917565b95602085013595506040909401359392505050565b5f6101408284031215610af4575f80fd5b6108ff8383610906565b5f805f60608486031215610b10575f80fd5b505081359360208301359350604090920135919050565b82815261014081016001600160a01b03610b4084610917565b166020838101919091528301356040808401919091528301356060808401919091528301356080808401919091528301358015158114610b7e575f80fd5b80151560a08401525060a083013560c08381019190915283013560e080840191909152830135610100808401919091529092013561012090910152919050565b803560ff8116811461092d575f80fd5b8281526101608101610bf360208301610be685610917565b6001600160a01b03169052565b610bff60208401610bbe565b60ff8116604084015250604083013560608381019190915283013560808084019190915283013560a08084019190915283013560c08084019190915283013560e08084019190915283013561010080840191909152830135610120808401919091529092013561014090910152919050565b5f8085851115610c7f575f80fd5b83861115610c8b575f80fd5b5050820193919092039150565b803560208310156103cd575f19602084900360031b1b1692915050565b634e487b7160e01b5f52603260045260245ffd",
+  "runtimeBytecodeKeccak256": "0x43b00f9610d6dc2759a6ea1c1c9ca53d1b362b54767ca88fe27bcdb6ae3dedb8",
+  "immutableReferences": {},
+  "note": "No immutables: on-chain runtime must equal runtimeBytecode exactly."
+}

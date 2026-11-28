@@ -1,0 +1,1418 @@
+{
+  "schema": "peperun.browser-review/1",
+  "reviewedAt": "2026-11-28T18:03:59.493Z",
+  "sourceCommit": "5acf65cc641bbc1f5951f361d6c7a6027a8990c9",
+  "manifestSha256": "3dbc75350fe1a6b16499c063540a5987f0c2b0a9267d102d2802a2662ba12833",
+  "independence": "Separate browser-review contributor. Reviewed the landed checkout without authoring or modifying the application, integration, contracts, media or deployment. This review did not use any production operator access.",
+  "releaseApproved": false,
+  "engines": [
+    {
+      "name": "chromium",
+      "status": "PASS",
+      "version": "155.0.8059.12",
+      "driverVersion": "1.64.0-alpha-1790635538000"
+    },
+    {
+      "name": "firefox",
+      "status": "NOT TESTED",
+      "reason": "Browser launched but could not open the local page.",
+      "driverVersion": "1.51.1"
+    },
+    {
+      "name": "webkit",
+      "status": "PASS",
+      "version": "26.6",
+      "driverVersion": "1.64.0-alpha-1790635538000"
+    }
+  ],
+  "checks": [
+    {
+      "id": "practice-terminal-animation",
+      "context": "chromium-desktop",
+      "status": "FAIL",
+      "observed": "Terminal effect in 450 ms: {\"draws\":26,\"atlasOffsets\":[0],\"terminalTick\":251}"
+    },
+    {
+      "id": "practice-game-over-music",
+      "context": "chromium-desktop",
+      "status": "FAIL",
+      "observed": "Tracks with native playing event after collision: /media/music/run.ogg"
+    },
+    {
+      "id": "practice",
+      "context": "chromium-desktop",
+      "status": "PASS",
+      "observed": {
+        "input": "keyboard",
+        "duck": "keyboard hold",
+        "run": {
+          "meters": 30.057,
+          "tick": 251,
+          "alive": false,
+          "newBest": true
+        },
+        "bestAfterReload": "30 m",
+        "paidControlsDisabled": 22
+      }
+    },
+    {
+      "id": "keyboard-accessibility",
+      "context": "chromium-desktop",
+      "status": "FAIL",
+      "observed": "Enter on focused Sound control left aria-pressed=false and stage=running\n\n'false' !== 'true'\n"
+    },
+    {
+      "id": "csp",
+      "context": "chromium-desktop",
+      "status": "PASS",
+      "observed": {
+        "violation": {
+          "uri": "inline",
+          "directive": "script-src-elem"
+        },
+        "frameOptions": "DENY",
+        "nosniff": true
+      }
+    },
+    {
+      "id": "practice",
+      "context": "chromium-portrait",
+      "status": "PASS",
+      "observed": {
+        "input": "touch",
+        "duck": "Chromium CDP touchStart/touchEnd hold",
+        "run": {
+          "meters": 30.057,
+          "tick": 251,
+          "alive": false,
+          "newBest": true
+        },
+        "bestAfterReload": "30 m",
+        "paidControlsDisabled": 22
+      }
+    },
+    {
+      "id": "practice",
+      "context": "chromium-landscape",
+      "status": "FAIL",
+      "observed": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   '[exercise] <local>/media/music/run.ogg net::ERR_ABORTED',\n+   '[exercise] <local>/media/music/run.ogg net::ERR_ABORTED'\n+ ]\n- []\n"
+    },
+    {
+      "id": "renderer-fixtures",
+      "context": "chromium",
+      "status": "PASS",
+      "observed": {
+        "skinRows": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "royalOverlayPreservesRow": true,
+        "sharedHitbox": true,
+        "worlds": [
+          [
+            0,
+            "lily-marsh",
+            0
+          ],
+          [
+            399999,
+            "lily-marsh",
+            0
+          ],
+          [
+            400000,
+            "neon-rooftops",
+            128
+          ],
+          [
+            999999,
+            "neon-rooftops",
+            128
+          ],
+          [
+            1000000,
+            "ruined-observatory",
+            256
+          ],
+          [
+            1200000,
+            "ruined-observatory",
+            256
+          ]
+        ],
+        "groundSeams": [
+          true,
+          true
+        ],
+        "poseColumns": {
+          "run": 0,
+          "duck": 4,
+          "rise": 6,
+          "fall": 7
+        },
+        "obstacleRectangles": [
+          [
+            227,
+            154,
+            24,
+            30
+          ],
+          [
+            407,
+            138,
+            22,
+            46
+          ],
+          [
+            587,
+            156,
+            56,
+            28
+          ],
+          [
+            767,
+            34,
+            64,
+            120
+          ]
+        ],
+        "reducedMotion": true,
+        "royalCollision": {
+          "revivedAt": 251,
+          "terminalCollision": 359,
+          "remainingLives": 0,
+          "effectDraws": 1
+        }
+      }
+    },
+    {
+      "id": "royal-revive-audio",
+      "context": "chromium",
+      "status": "PASS",
+      "observed": {
+        "scheduled": [
+          "revive"
+        ],
+        "state": "running",
+        "sampleRate": 44100,
+        "cue": "revive",
+        "savedAtTick": 251
+      }
+    },
+    {
+      "id": "configured-projections",
+      "context": "chromium-fixture",
+      "status": "PASS",
+      "observed": {
+        "fixturePot": "42.00 IMD",
+        "fixtureVerifiedEntry": 7,
+        "adapter": "Epoch cast to string in test transport only",
+        "outage": "Explicit unavailable copy and empty lists"
+      }
+    },
+    {
+      "id": "wallet-reject-switch-gate",
+      "context": "chromium-fixture",
+      "status": "PASS",
+      "observed": {
+        "rejection": "USER_REJECTED",
+        "wrongChain": 11155111,
+        "switchedTo": 1,
+        "gateClosedOn": "LEGAL_NOT_APPROVED"
+      }
+    },
+    {
+      "id": "configured-shop-royal",
+      "context": "chromium-fixture",
+      "status": "PASS",
+      "observed": {
+        "equipped": [
+          "Ninja",
+          "Cyber",
+          "Illuminati",
+          "Dragon",
+          "Pirate",
+          "Astronaut",
+          "Viking",
+          "Wizard",
+          "Punk",
+          "Zombie",
+          "Pharaoh",
+          "Knight",
+          "Robot",
+          "Skater",
+          "Magma",
+          "Frost",
+          "Phantom",
+          "Diamond",
+          "Tycoon",
+          "Samurai"
+        ],
+        "royal": "Current-week entitlement displayed, expired entitlement inactive on reread"
+      }
+    },
+    {
+      "id": "swap-client-policy",
+      "context": "chromium-fixture",
+      "status": "PASS",
+      "observed": {
+        "missing": {
+          "available": false,
+          "reasons": [
+            "SWAP_POLICY_MISSING"
+          ]
+        },
+        "configured": {
+          "available": true,
+          "reasons": []
+        }
+      }
+    },
+    {
+      "id": "configured-swap",
+      "context": "chromium-fixture",
+      "status": "FAIL",
+      "observed": "Connected configured site displays: Swap unavailable: Swap not enabled: no published swap policy."
+    },
+    {
+      "id": "paid-fixture-start",
+      "context": "chromium-fixture",
+      "status": "PASS",
+      "observed": {
+        "entryId": 1,
+        "debitedImd": 1,
+        "walletSends": 2,
+        "webSocketOps": [
+          "auth",
+          "start"
+        ],
+        "unexpectedErrors": []
+      }
+    },
+    {
+      "id": "paid-fixture-gameplay",
+      "context": "chromium-fixture",
+      "status": "FAIL",
+      "observed": "Paid status running, received WS ops auth, start; Space/ArrowDown started local practice (running)"
+    },
+    {
+      "id": "wallet-account-change",
+      "context": "chromium-fixture",
+      "status": "PASS",
+      "observed": {
+        "accountChanged": true,
+        "newAccountPermanentSkins": 0
+      }
+    },
+    {
+      "id": "configured-shop-purchases",
+      "context": "chromium-fixture",
+      "status": "PASS",
+      "observed": {
+        "skinImd": 5,
+        "royalImd": 10,
+        "finalizedInventory": true,
+        "paidDisabledOnDisconnect": true
+      }
+    },
+    {
+      "id": "wallet-disconnect-inventory",
+      "context": "chromium-fixture",
+      "status": "FAIL",
+      "observed": "UI after disconnect: {\"enabledEntry\":false,\"inventory\":\"Inventory from finalized Ethereum block.\",\"equipped\":\"Equipped: Classic\",\"royal\":\"Royal active this week.\"}"
+    },
+    {
+      "id": "configured-transport",
+      "context": "chromium-fixture",
+      "status": "PASS",
+      "observed": {
+        "requestFailures": 0,
+        "httpErrors": 0,
+        "pageErrors": 0,
+        "consoleErrors": 0,
+        "consoleWarnings": []
+      }
+    },
+    {
+      "id": "projection-staleness",
+      "context": "chromium-fixture",
+      "status": "FAIL",
+      "observed": "PROJECTION_BEHIND still shown as \"Pot: 42.00 IMD\" with 1 verified rows and no freshness label"
+    },
+    {
+      "id": "leaderboard-api-contract",
+      "context": "chromium-fixture",
+      "status": "FAIL",
+      "observed": "Unmodified browser POST epoch (number) returned 400 INVALID_ARGUMENT from the mounted projection API\n\n400 !== 200\n"
+    },
+    {
+      "id": "practice-terminal-animation",
+      "context": "webkit-desktop",
+      "status": "FAIL",
+      "observed": "Terminal effect in 450 ms: {\"draws\":9,\"atlasOffsets\":[0],\"terminalTick\":251}"
+    },
+    {
+      "id": "practice-game-over-music",
+      "context": "webkit-desktop",
+      "status": "FAIL",
+      "observed": "Tracks with native playing event after collision: /media/music/run.ogg"
+    },
+    {
+      "id": "practice",
+      "context": "webkit-desktop",
+      "status": "PASS",
+      "observed": {
+        "input": "keyboard",
+        "duck": "keyboard hold",
+        "run": {
+          "meters": 30.057,
+          "tick": 251,
+          "alive": false,
+          "newBest": true
+        },
+        "bestAfterReload": "30 m",
+        "paidControlsDisabled": 22
+      }
+    },
+    {
+      "id": "keyboard-accessibility",
+      "context": "webkit-desktop",
+      "status": "FAIL",
+      "observed": "Enter on focused Sound control left aria-pressed=false and stage=running\n\n'false' !== 'true'\n"
+    },
+    {
+      "id": "csp",
+      "context": "webkit-desktop",
+      "status": "PASS",
+      "observed": {
+        "violation": {
+          "uri": "inline",
+          "directive": "script-src-elem"
+        },
+        "frameOptions": "DENY",
+        "nosniff": true
+      }
+    },
+    {
+      "id": "practice",
+      "context": "webkit-portrait",
+      "status": "PASS",
+      "observed": {
+        "input": "touch",
+        "duck": "browser touchscreen tap (duck cue confirms latched duck)",
+        "run": {
+          "meters": 30.057,
+          "tick": 251,
+          "alive": false,
+          "newBest": true
+        },
+        "bestAfterReload": "30 m",
+        "paidControlsDisabled": 22
+      }
+    },
+    {
+      "id": "practice",
+      "context": "webkit-landscape",
+      "status": "PASS",
+      "observed": {
+        "input": "touch",
+        "duck": "browser touchscreen tap (duck cue confirms latched duck)",
+        "run": {
+          "meters": 30.057,
+          "tick": 251,
+          "alive": false,
+          "newBest": true
+        },
+        "bestAfterReload": "30 m",
+        "paidControlsDisabled": 22
+      }
+    },
+    {
+      "id": "renderer-fixtures",
+      "context": "webkit",
+      "status": "PASS",
+      "observed": {
+        "skinRows": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "royalOverlayPreservesRow": true,
+        "sharedHitbox": true,
+        "worlds": [
+          [
+            0,
+            "lily-marsh",
+            0
+          ],
+          [
+            399999,
+            "lily-marsh",
+            0
+          ],
+          [
+            400000,
+            "neon-rooftops",
+            128
+          ],
+          [
+            999999,
+            "neon-rooftops",
+            128
+          ],
+          [
+            1000000,
+            "ruined-observatory",
+            256
+          ],
+          [
+            1200000,
+            "ruined-observatory",
+            256
+          ]
+        ],
+        "groundSeams": [
+          true,
+          true
+        ],
+        "poseColumns": {
+          "run": 0,
+          "duck": 4,
+          "rise": 6,
+          "fall": 7
+        },
+        "obstacleRectangles": [
+          [
+            227,
+            154,
+            24,
+            30
+          ],
+          [
+            407,
+            138,
+            22,
+            46
+          ],
+          [
+            587,
+            156,
+            56,
+            28
+          ],
+          [
+            767,
+            34,
+            64,
+            120
+          ]
+        ],
+        "reducedMotion": true,
+        "royalCollision": {
+          "revivedAt": 251,
+          "terminalCollision": 359,
+          "remainingLives": 0,
+          "effectDraws": 1
+        }
+      }
+    },
+    {
+      "id": "royal-revive-audio",
+      "context": "webkit",
+      "status": "PASS",
+      "observed": {
+        "scheduled": [
+          "revive"
+        ],
+        "state": "running",
+        "sampleRate": 44100,
+        "cue": "revive",
+        "savedAtTick": 251
+      }
+    }
+  ],
+  "metrics": [
+    {
+      "context": "chromium-desktop",
+      "diagnostics": {
+        "consoleWarnings": [],
+        "consoleErrors": [],
+        "pageErrors": [],
+        "requestFailures": [],
+        "httpErrors": [],
+        "audioRequests": [
+          "200 /media/sfx/cues.json",
+          "200 /media/sfx/cues.wav",
+          "206 /media/music/run.ogg"
+        ]
+      },
+      "geometry": {
+        "css": [
+          1014,
+          393.359375
+        ],
+        "backing": [
+          1014,
+          393
+        ],
+        "clipRects": [
+          [
+            51,
+            92,
+            912,
+            208
+          ]
+        ],
+        "touchTargetsCss": [
+          [
+            506,
+            48
+          ],
+          [
+            506,
+            48
+          ]
+        ],
+        "expectedClip": [
+          51,
+          92,
+          912,
+          208
+        ],
+        "window": [
+          1366,
+          768
+        ],
+        "dpr": 1,
+        "points": 0,
+        "visible": [
+          912,
+          208
+        ],
+        "aheadPx": 800,
+        "contentCssWidth": 912,
+        "horizontalOverflow": 0
+      },
+      "frameTimes": {
+        "frames": 185,
+        "fps": 42.21,
+        "avgMs": 23.69,
+        "p95Ms": 50.1,
+        "p99Ms": 199.9,
+        "longFrames": 23,
+        "ticksPerFrame": 1.35,
+        "droppedMs": 203
+      },
+      "audio": {
+        "cues": [
+          "start",
+          "jump",
+          "landing",
+          "duck",
+          "death",
+          "best"
+        ],
+        "mediaEvents": [
+          {
+            "event": "playing",
+            "path": "/media/music/run.ogg"
+          },
+          {
+            "event": "pause",
+            "path": "/media/music/run.ogg"
+          }
+        ],
+        "deathBestGapMs": 120
+      },
+      "reloadMediaCancellations": 0,
+      "screenshotCspMessages": 0
+    },
+    {
+      "context": "chromium-portrait",
+      "diagnostics": {
+        "consoleWarnings": [],
+        "consoleErrors": [],
+        "pageErrors": [],
+        "requestFailures": [],
+        "httpErrors": [],
+        "audioRequests": [
+          "200 /media/sfx/cues.json",
+          "200 /media/sfx/cues.wav",
+          "206 /media/music/run.ogg"
+        ]
+      },
+      "geometry": {
+        "css": [
+          367,
+          198.359375
+        ],
+        "backing": [
+          734,
+          397
+        ],
+        "clipRects": [
+          [
+            0,
+            115,
+            734,
+            167
+          ]
+        ],
+        "touchTargetsCss": [
+          [
+            182.5,
+            72
+          ],
+          [
+            182.5,
+            72
+          ]
+        ],
+        "expectedClip": [
+          0,
+          115,
+          734,
+          167
+        ],
+        "window": [
+          393,
+          852
+        ],
+        "dpr": 2,
+        "points": 1,
+        "visible": [
+          912,
+          208
+        ],
+        "aheadPx": 800,
+        "contentCssWidth": 367,
+        "horizontalOverflow": 0
+      },
+      "frameTimes": {
+        "frames": 156,
+        "fps": 35.19,
+        "avgMs": 28.42,
+        "p95Ms": 100,
+        "p99Ms": 200,
+        "longFrames": 34,
+        "ticksPerFrame": 1.6,
+        "droppedMs": 255
+      },
+      "nativeTouchInputs": [
+        {
+          "type": "pointerdown",
+          "target": "sound",
+          "pointerType": "touch"
+        },
+        {
+          "type": "touchstart",
+          "target": "sound"
+        },
+        {
+          "type": "pointerdown",
+          "target": "primary",
+          "pointerType": "touch"
+        },
+        {
+          "type": "touchstart",
+          "target": "primary"
+        },
+        {
+          "type": "pointerdown",
+          "target": "btn-jump",
+          "pointerType": "touch"
+        },
+        {
+          "type": "touchstart",
+          "target": "btn-jump"
+        },
+        {
+          "type": "pointerdown",
+          "target": "btn-duck",
+          "pointerType": "touch"
+        },
+        {
+          "type": "touchstart",
+          "target": "btn-duck"
+        }
+      ],
+      "audio": {
+        "cues": [
+          "start",
+          "jump",
+          "landing",
+          "duck",
+          "death",
+          "best"
+        ],
+        "mediaEvents": [
+          {
+            "event": "playing",
+            "path": "/media/music/run.ogg"
+          },
+          {
+            "event": "pause",
+            "path": "/media/music/run.ogg"
+          }
+        ],
+        "deathBestGapMs": 120
+      },
+      "reloadMediaCancellations": 0,
+      "screenshotCspMessages": 0
+    },
+    {
+      "context": "chromium-landscape",
+      "diagnostics": {
+        "consoleWarnings": [],
+        "consoleErrors": [],
+        "pageErrors": [],
+        "requestFailures": [
+          "[exercise] <local>/media/music/run.ogg net::ERR_ABORTED",
+          "[exercise] <local>/media/music/run.ogg net::ERR_ABORTED"
+        ],
+        "httpErrors": [],
+        "audioRequests": [
+          "200 /media/sfx/cues.json",
+          "200 /media/sfx/cues.wav",
+          "206 /media/music/run.ogg",
+          "206 /media/music/run.ogg",
+          "206 /media/music/run.ogg"
+        ]
+      },
+      "geometry": {
+        "css": [
+          826,
+          221.9375
+        ],
+        "backing": [
+          1652,
+          444
+        ],
+        "clipRects": [
+          [
+            370,
+            118,
+            912,
+            208
+          ]
+        ],
+        "touchTargetsCss": [
+          [
+            412,
+            52
+          ],
+          [
+            412,
+            52
+          ]
+        ],
+        "expectedClip": [
+          370,
+          118,
+          912,
+          208
+        ],
+        "window": [
+          852,
+          393
+        ],
+        "dpr": 2,
+        "points": 1,
+        "visible": [
+          912,
+          208
+        ],
+        "aheadPx": 800,
+        "contentCssWidth": 456,
+        "horizontalOverflow": 0
+      },
+      "frameTimes": {
+        "frames": 208,
+        "fps": 47.27,
+        "avgMs": 21.15,
+        "p95Ms": 33.4,
+        "p99Ms": 66.8,
+        "longFrames": 23,
+        "ticksPerFrame": 1.2,
+        "droppedMs": 221
+      },
+      "nativeTouchInputs": [
+        {
+          "type": "pointerdown",
+          "target": "sound",
+          "pointerType": "touch"
+        },
+        {
+          "type": "touchstart",
+          "target": "sound"
+        },
+        {
+          "type": "pointerdown",
+          "target": "primary",
+          "pointerType": "touch"
+        },
+        {
+          "type": "touchstart",
+          "target": "primary"
+        },
+        {
+          "type": "pointerdown",
+          "target": "btn-jump",
+          "pointerType": "touch"
+        },
+        {
+          "type": "touchstart",
+          "target": "btn-jump"
+        },
+        {
+          "type": "pointerdown",
+          "target": "btn-duck",
+          "pointerType": "touch"
+        },
+        {
+          "type": "touchstart",
+          "target": "btn-duck"
+        }
+      ],
+      "audio": {
+        "cues": [
+          "start",
+          "jump",
+          "landing",
+          "duck",
+          "death",
+          "best"
+        ],
+        "mediaEvents": [
+          {
+            "event": "playing",
+            "path": "/media/music/run.ogg"
+          },
+          {
+            "event": "pause",
+            "path": "/media/music/run.ogg"
+          }
+        ],
+        "deathBestGapMs": 120
+      }
+    },
+    {
+      "context": "webkit-desktop",
+      "diagnostics": {
+        "consoleWarnings": [],
+        "consoleErrors": [
+          "[screenshot] Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.",
+          "[screenshot] Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy."
+        ],
+        "pageErrors": [],
+        "requestFailures": [],
+        "httpErrors": [],
+        "audioRequests": [
+          "0 /media/music/run.ogg",
+          "200 /media/sfx/cues.json",
+          "200 /media/sfx/cues.wav",
+          "200 /media/music/run.ogg",
+          "206 /media/music/run.ogg"
+        ]
+      },
+      "geometry": {
+        "css": [
+          1014,
+          393.359375
+        ],
+        "backing": [
+          1014,
+          393
+        ],
+        "clipRects": [
+          [
+            51,
+            92,
+            912,
+            208
+          ]
+        ],
+        "touchTargetsCss": [
+          [
+            506,
+            48
+          ],
+          [
+            506,
+            48
+          ]
+        ],
+        "expectedClip": [
+          51,
+          92,
+          912,
+          208
+        ],
+        "window": [
+          1366,
+          768
+        ],
+        "dpr": 1,
+        "points": 0,
+        "visible": [
+          912,
+          208
+        ],
+        "aheadPx": 800,
+        "contentCssWidth": 912,
+        "horizontalOverflow": 0
+      },
+      "frameTimes": {
+        "frames": 41,
+        "fps": 5.62,
+        "avgMs": 178.05,
+        "p95Ms": 473,
+        "p99Ms": 536,
+        "longFrames": 35,
+        "ticksPerFrame": 5.85,
+        "droppedMs": 3434
+      },
+      "audio": {
+        "cues": [
+          "start",
+          "jump",
+          "landing",
+          "duck",
+          "death",
+          "best"
+        ],
+        "mediaEvents": [
+          {
+            "event": "playing",
+            "path": "/media/music/run.ogg"
+          },
+          {
+            "event": "pause",
+            "path": "/media/music/run.ogg"
+          }
+        ],
+        "deathBestGapMs": 120
+      },
+      "reloadMediaCancellations": 0,
+      "screenshotCspMessages": 2
+    },
+    {
+      "context": "webkit-portrait",
+      "diagnostics": {
+        "consoleWarnings": [],
+        "consoleErrors": [
+          "[screenshot] Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.",
+          "[screenshot] Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy."
+        ],
+        "pageErrors": [],
+        "requestFailures": [],
+        "httpErrors": [],
+        "audioRequests": [
+          "0 /media/music/run.ogg",
+          "200 /media/sfx/cues.wav",
+          "200 /media/sfx/cues.json",
+          "200 /media/music/run.ogg",
+          "206 /media/music/run.ogg",
+          "206 /media/music/run.ogg",
+          "200 /media/music/run.ogg",
+          "200 /media/music/run.ogg"
+        ]
+      },
+      "geometry": {
+        "css": [
+          367,
+          198.359375
+        ],
+        "backing": [
+          734,
+          397
+        ],
+        "clipRects": [
+          [
+            0,
+            115,
+            734,
+            167
+          ]
+        ],
+        "touchTargetsCss": [
+          [
+            182.5,
+            72
+          ],
+          [
+            182.5,
+            72
+          ]
+        ],
+        "expectedClip": [
+          0,
+          115,
+          734,
+          167
+        ],
+        "window": [
+          393,
+          852
+        ],
+        "dpr": 2,
+        "points": 0,
+        "visible": [
+          912,
+          208
+        ],
+        "aheadPx": 800,
+        "contentCssWidth": 367,
+        "horizontalOverflow": 0
+      },
+      "frameTimes": {
+        "frames": 93,
+        "fps": 21.08,
+        "avgMs": 47.43,
+        "p95Ms": 114,
+        "p99Ms": 384,
+        "longFrames": 71,
+        "ticksPerFrame": 2.65,
+        "droppedMs": 309
+      },
+      "nativeTouchInputs": [
+        {
+          "type": "pointerdown",
+          "target": "sound",
+          "pointerType": "touch"
+        },
+        {
+          "type": "touchstart",
+          "target": "sound"
+        },
+        {
+          "type": "pointerdown",
+          "target": "primary",
+          "pointerType": "touch"
+        },
+        {
+          "type": "touchstart",
+          "target": "primary"
+        },
+        {
+          "type": "pointerdown",
+          "target": "btn-jump",
+          "pointerType": "touch"
+        },
+        {
+          "type": "touchstart",
+          "target": "btn-jump"
+        },
+        {
+          "type": "pointerdown",
+          "target": "btn-duck",
+          "pointerType": "touch"
+        },
+        {
+          "type": "touchstart",
+          "target": "btn-duck"
+        }
+      ],
+      "audio": {
+        "cues": [
+          "start",
+          "jump",
+          "landing",
+          "duck",
+          "death",
+          "best"
+        ],
+        "mediaEvents": [
+          {
+            "event": "playing",
+            "path": "/media/music/run.ogg"
+          },
+          {
+            "event": "pause",
+            "path": "/media/music/run.ogg"
+          }
+        ],
+        "deathBestGapMs": 120
+      },
+      "reloadMediaCancellations": 0,
+      "screenshotCspMessages": 2
+    },
+    {
+      "context": "webkit-landscape",
+      "diagnostics": {
+        "consoleWarnings": [],
+        "consoleErrors": [
+          "[screenshot] Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.",
+          "[screenshot] Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy."
+        ],
+        "pageErrors": [],
+        "requestFailures": [],
+        "httpErrors": [],
+        "audioRequests": [
+          "0 /media/music/run.ogg",
+          "200 /media/sfx/cues.json",
+          "200 /media/sfx/cues.wav",
+          "200 /media/music/run.ogg",
+          "206 /media/music/run.ogg",
+          "206 /media/music/run.ogg",
+          "200 /media/music/run.ogg",
+          "200 /media/music/run.ogg"
+        ]
+      },
+      "geometry": {
+        "css": [
+          826,
+          221.9375
+        ],
+        "backing": [
+          1652,
+          444
+        ],
+        "clipRects": [
+          [
+            370,
+            118,
+            912,
+            208
+          ]
+        ],
+        "touchTargetsCss": [
+          [
+            412,
+            52
+          ],
+          [
+            412,
+            52
+          ]
+        ],
+        "expectedClip": [
+          370,
+          118,
+          912,
+          208
+        ],
+        "window": [
+          852,
+          393
+        ],
+        "dpr": 2,
+        "points": 0,
+        "visible": [
+          912,
+          208
+        ],
+        "aheadPx": 800,
+        "contentCssWidth": 456,
+        "horizontalOverflow": 0
+      },
+      "frameTimes": {
+        "frames": 40,
+        "fps": 5.77,
+        "avgMs": 173.23,
+        "p95Ms": 427,
+        "p99Ms": 585,
+        "longFrames": 35,
+        "ticksPerFrame": 6.23,
+        "droppedMs": 2839
+      },
+      "nativeTouchInputs": [
+        {
+          "type": "pointerdown",
+          "target": "sound",
+          "pointerType": "touch"
+        },
+        {
+          "type": "touchstart",
+          "target": "sound"
+        },
+        {
+          "type": "pointerdown",
+          "target": "primary",
+          "pointerType": "touch"
+        },
+        {
+          "type": "touchstart",
+          "target": "primary"
+        },
+        {
+          "type": "pointerdown",
+          "target": "btn-jump",
+          "pointerType": "touch"
+        },
+        {
+          "type": "touchstart",
+          "target": "btn-jump"
+        },
+        {
+          "type": "pointerdown",
+          "target": "btn-duck",
+          "pointerType": "touch"
+        },
+        {
+          "type": "touchstart",
+          "target": "btn-duck"
+        }
+      ],
+      "audio": {
+        "cues": [
+          "start",
+          "jump",
+          "landing",
+          "duck",
+          "death",
+          "best"
+        ],
+        "mediaEvents": [
+          {
+            "event": "playing",
+            "path": "/media/music/run.ogg"
+          },
+          {
+            "event": "pause",
+            "path": "/media/music/run.ogg"
+          }
+        ],
+        "deathBestGapMs": 120
+      },
+      "reloadMediaCancellations": 0,
+      "screenshotCspMessages": 2
+    }
+  ],
+  "evidence": [
+    {
+      "file": "chromium-desktop.png",
+      "bytes": 18477,
+      "sha256": "78af0d4d98f4d35eac5cc17615f14b04ac4cf8e031e988f7a8979988f04367dd"
+    },
+    {
+      "file": "chromium-portrait.png",
+      "bytes": 28896,
+      "sha256": "97f7136067399bdf48e4a37d93df30d0bfb705b6656b12f05d03a5c6e897e2fc"
+    },
+    {
+      "file": "chromium-landscape.png",
+      "bytes": 32783,
+      "sha256": "4b65bcb43e9cb12c5fb8c629d5ed7124a6283aa616ca96be2a844301b79ab024"
+    },
+    {
+      "file": "chromium-renderer.png",
+      "bytes": 68276,
+      "sha256": "7ed14e432a771cb8d2bd6cf0adf3111c7c26806610e366b945caab4cebb547c5"
+    },
+    {
+      "file": "webkit-desktop.png",
+      "bytes": 20751,
+      "sha256": "0680ea90b2cf013a308a7b612a301491440767f71f085d5ea87833ad6e4af54b"
+    },
+    {
+      "file": "webkit-portrait.png",
+      "bytes": 32059,
+      "sha256": "17236ad08acebe8e85f6f9b7482547ab83feed6e4f54030a1d9af24cef9ab93d"
+    },
+    {
+      "file": "webkit-landscape.png",
+      "bytes": 35346,
+      "sha256": "87738c96d5100ceadc411bfd270659240ca52f4ece982e6875c430093e6af469"
+    },
+    {
+      "file": "webkit-renderer.png",
+      "bytes": 78855,
+      "sha256": "5ed965fbffc07b9514e01ac861ba44b69cb821f5be90be8fd201f7746cf62e22"
+    }
+  ],
+  "publication": {
+    "url": "https://peperun.imd.site/",
+    "checkedAt": "2026-11-28T18:03:59.492Z",
+    "status": "FAIL",
+    "resources": [
+      {
+        "path": "/",
+        "httpStatus": 404,
+        "bytes": 331,
+        "sha256": "9f5bdf08734a6beb74e9e73fad6383e3f1988959ae9e430027c89278f1ecc353",
+        "match": false,
+        "title": "No such site"
+      },
+      {
+        "path": "/SHA256SUMS",
+        "httpStatus": 404,
+        "bytes": 331,
+        "sha256": "9f5bdf08734a6beb74e9e73fad6383e3f1988959ae9e430027c89278f1ecc353",
+        "match": false
+      },
+      {
+        "path": "/web/js/main.mjs",
+        "httpStatus": 404,
+        "bytes": 331,
+        "sha256": "9f5bdf08734a6beb74e9e73fad6383e3f1988959ae9e430027c89278f1ecc353",
+        "match": false
+      }
+    ]
+  },
+  "outstanding": [
+    {
+      "id": "physical-ios",
+      "status": "NOT TESTED",
+      "needs": "An iPhone running Safari and a tester. Repeat touch jump/hold duck/cancel, pause on app switch, PB reload, portrait/landscape rotation, safe-area and audio-interruption checks on the published candidate. Record device, OS and Safari version."
+    },
+    {
+      "id": "physical-android",
+      "status": "NOT TESTED",
+      "needs": "An Android phone running Chrome and a tester. Repeat touch jump/hold duck/cancel, pause on app switch, PB reload, portrait/landscape rotation and audio checks on the published candidate. Record device, OS and Chrome version."
+    },
+    {
+      "id": "listening",
+      "status": "NOT TESTED",
+      "needs": "A listener with speakers/headphones on desktop and both phones. Verify opt-in, mute, music and cue audibility, landing, impact followed by best, Royal revive, volume balance and discontinuities at loop points and app interruptions."
+    },
+    {
+      "id": "hosted-build",
+      "status": "FAIL",
+      "needs": "A domain/hosting operator, published candidate URL with the expected CSP, and a release manifest identifying the exact deployed build. Re-run byte comparison and smoke tests after publication."
+    },
+    {
+      "id": "production-wallet-paid",
+      "status": "NOT TESTED",
+      "needs": "Real supported wallets and Sepolia rehearsal evidence, signed deployment descriptors, independent signer and witness operators, finalized RPC quorum, approved funded settlement and swap routing, live API and storage, eligibility, security, infrastructure and media/IP/legal approvals. See docs/operations/readiness.json."
+    }
+  ],
+  "probeExitCode": 1
+}

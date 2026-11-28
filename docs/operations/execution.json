@@ -1,0 +1,832 @@
+{
+  "schema": "peperun.release-handoff.execution/1",
+  "testedBaseCommit": "52db9bef8bbff93e1ce0562384d6c95a0dbf9011",
+  "publication": {
+    "sourceCommit": "4afe05a390d33395f58137fe9bba8ced7786dec2",
+    "manifest": "docs/audit/browser/SHA256SUMS",
+    "manifestSha256": "8b04fa297cf3c610c331710b1cd9332f85b1f5d0fd3da425512a95b17c27bb36",
+    "rebuiltFileCount": 71,
+    "httpsProbe": [
+      {
+        "path": "/",
+        "httpStatus": 404
+      },
+      {
+        "path": "/SHA256SUMS",
+        "httpStatus": 404
+      },
+      {
+        "path": "/web/js/main.mjs",
+        "httpStatus": 404
+      }
+    ],
+    "published": false
+  },
+  "changedPaths": [
+    "README.md",
+    "docs/audit/triage/index.json",
+    "docs/audit/triage/ledger.md",
+    "docs/operations/browser-audited-check.mjs.txt",
+    "docs/operations/check.mjs",
+    "docs/operations/execution.json",
+    "docs/operations/publication.md",
+    "docs/operations/readiness.json",
+    "docs/operations/release-gate.md",
+    "docs/operations/reuse.md",
+    "docs/operations/runbook.md",
+    "tools/check.mjs"
+  ],
+  "changedSourceSha256": {
+    "README.md": "4c27f31b7f0def9e0f358a96f1bb71dbaabda1f4646d47d7b2a7f0eec9db0201",
+    "docs/audit/triage/index.json": "43f14b5a742bbb8884eecb99ad94f897366268ad212e2bf58ae93e0ba52a03cd",
+    "docs/audit/triage/ledger.md": "934e6639a5b3622b5d5accd5e69d86b5018fb49cc588c3646ac2d8638ff950f3",
+    "docs/operations/browser-audited-check.mjs.txt": "442a7e364dcb4bda145767030a239d89e599478c68e4b5c11d6975940b9a6035",
+    "docs/operations/check.mjs": "8f8f0c6b3dfa7622c43d665418bbe95f0c064c8972d5848cb3e57d7878dc264d",
+    "docs/operations/publication.md": "429d80037b70f9f8e3f495b1556c6e42f6eb401b9a7ed4d94e640f142ef275a4",
+    "docs/operations/readiness.json": "057e210cf4761102abc29a8f47ecc906389e4f3bfdb2dab7c3558cd83145d533",
+    "docs/operations/release-gate.md": "9149cdfdea9ecd478d7c045c012abe67149844678d5b0ec24ce340c6dbaf7640",
+    "docs/operations/reuse.md": "6ba81a844f6e1344835c451a565441ee0b9c030aa78606d817c9f35b17ca6925",
+    "docs/operations/runbook.md": "97ad2e42a0ffd3d6b89a28c260ae9245d9446dd52a09da58bfbf110add7e7180",
+    "tools/check.mjs": "2299b46bacbf15d50c3c23ae921bc7c98b5e0e8b997695a6d814e9949b6b61f7"
+  },
+  "reviewedSources": {
+    "contractSourceSha256": {
+      "src/RunVerifier.sol": "39ca7f88291f27d2c8394248be158248c2b2b27cba5eea1b9d09fc7a92adcd7d",
+      "src/RunArcade.sol": "b345572c61ed69b836b34f6eb0a19fa4f2fe84490c6136f81bb0fb45bd3288b3",
+      "src/arcade/IArcadeToken.sol": "db9816ec090ebd26d154b4478e6d2489ca00882f88f286277b56f10b054f2c35"
+    },
+    "systemSourceSha256": {
+      "src/RunArcade.sol": "b345572c61ed69b836b34f6eb0a19fa4f2fe84490c6136f81bb0fb45bd3288b3",
+      "src/RunVerifier.sol": "39ca7f88291f27d2c8394248be158248c2b2b27cba5eea1b9d09fc7a92adcd7d",
+      "deployments/compiled/RunArcade.json": "75e5e0d6ae09b2d68987773f0580337c72d42d5bebf69a8ed38e597a14f9faf0",
+      "deployments/compiled/RunVerifier.json": "9eab580c52f5e38e8edcd4b2d0c846bfcf7a2e01815e4d07d0f163044ad2c44b",
+      "services/api/index.mjs": "4c652cb29d8a89e261baf7e5c54e288d47ef78b5ac8c9cf1072a36b1b4293069",
+      "services/api/readiness.mjs": "e5f56a9159303309d7f357d61fac8e91bc123262a6b2fc18792226da31e9c95d",
+      "services/api/sessions.mjs": "38d7fab9d556d562f66df1d0a9abddea1cd0df40ba6827098ef006c8b3862a8e",
+      "services/api/server.mjs": "477c140ec9972dded982bf47f879956ff368c989dcc739cdbbf716e924f32886",
+      "services/verifier/witness.mjs": "29cf6d2907a1f218b4df1b2d45e2791c3683c9fc82c959d0803112b29cd6febf",
+      "services/verifier/replay.mjs": "e6851f78cd375128940775a9dd9ff296134ae90cf5db4e34cd7b68671ebfc54e",
+      "services/verifier/service.mjs": "5e8836bc00d76b30614c494f357b38da6b7745bca0c60f52d61c80be35e2e973",
+      "services/verifier/transport.mjs": "4722615a834755ce358b9b20eb4fc40e4e19a8d69e6489cc7ab47b2677df14a0",
+      "services/verifier/evidence-pages.mjs": "53b8c5669f2bf6f62e7e834bf8e11e08a0f1bfd91834b7b8197a179f6619e8b5",
+      "backend/protocol/witness.mjs": "ab3aa845138b9a4d76667d50a39e2a35c57dda652690e951a771d9de90ff99f3",
+      "backend/protocol/hashing.mjs": "0a91daf5abc8f357ff711febeff54208c55d849375e60859515517f96079f083",
+      "backend/admission/index.mjs": "f7e34ca65cce92fa9f7b36ab5e66fef7a9be91e1a2034b623e104d422002f671",
+      "backend/admission/custody.mjs": "39e850c71bab0e6d7f8d1cdbe3089b88e8f404ee2932a0d93a650df99ccd5b9f",
+      "backend/runtime/index.mjs": "7b271d4d2323adda579284efe38cabd75d81df85d7ed7211bb21c0723cc6376b",
+      "backend/store/index.mjs": "580ecb5ab1a8cc6270c7b7bc779a6641fd22b730b15eb5551a3d7fd312cdb0a1",
+      "backend/store/score-reservations.mjs": "c9e8c94ce78badf0de48ab32527b4788dadff79728ba9318e78b9abce1032f1a",
+      "services/indexer/index.mjs": "4a1c070623d8a2c713b632e62c3e6fc712a1b35fefc11384686ed2918319b904",
+      "services/indexer/rpc.mjs": "6eb1e971b65e66c4642abf081255c0892dc0b13352b26fbc564a2b4bdeb2a751",
+      "services/projections/index.mjs": "08292eec7a019c8b12b78fa9e72e6b7116389c2a98a8eeb33588d267cf189e79",
+      "services/settlement/index.mjs": "c2cae2e59479b8caf375b87fc2f6f7510c09cfc7ebd638375ddccacb9fbfe9d8",
+      "services/settlement/application.mjs": "7b0a2e36ea428e88d3661a9e1797a61de590fe04311ca58b224e9f32057102e3",
+      "services/main/application.mjs": "050249e68ea123172cae4f609794ba4936ad0557b2683338d5229feed782343e",
+      "web/js/chain/api.mjs": "e5d6f2a7fa28301d1d17b746a0d7bff81cdf8c890fc9d7e7b20ad5cb76ff395f",
+      "game/engine.mjs": "ff86b317423b0a05dc7df6f7520ada3c3df4e1c001afc386d45e4692e171074f",
+      "test/integration/lifecycle.mjs": "cb3ceb0682b6637610ca1c08a80e6bdc13dcd513f5683f6bd37c7554b64f13ae",
+      "test/integration/local-chain.mjs": "ddf311c78ea5e20dc0c3c8518c53b4eed0cf15e15262c4b761c4452458ce11b0"
+    },
+    "scorePrototypeSourceSha256": {
+      "game/engine.mjs": "ff86b317423b0a05dc7df6f7520ada3c3df4e1c001afc386d45e4692e171074f",
+      "game/course-rng.mjs": "734e0d9f3d0e45fe239919562929895fd900a4a2c1e4eb0e90be82e45693d5b1",
+      "game/replay-codec.mjs": "5534ad2e44a3b0280d4b24e612e6c1d7c50315781ac94272dba3160e4aa73291",
+      "game/rules-manifest.json": "86a61d5a3634b3554724500679aad58a35be9b73c5db2196a2831ad83625ee92",
+      "game/fixtures/replays.json": "a4317330d0a90aafacf3924aa91371cf60bc85f4feb4766047c872a86b92409e",
+      "backend/protocol/vectors.json": "01e2935ec8e89be81c8c058a38c311a3d278188160a33d491f639dbee65ea5d0",
+      "backend/protocol/vectors.mjs": "fc6b4b6b1c3ca1da7872dea8c37d2d1ca67b48426520ff72989ce4c014b42b5e",
+      "backend/protocol/evidence.mjs": "cb13324798f33f726ce450ef22112c5605b2dfaaef5582dcbd9a960a9a75307a",
+      "backend/protocol/hashing.mjs": "0a91daf5abc8f357ff711febeff54208c55d849375e60859515517f96079f083",
+      "backend/protocol/inputs.mjs": "80459407d5a219f7d267dbde96c0609fe1a46b63011e996f4d3fe66fc0ea17d2",
+      "backend/protocol/schedule.mjs": "9f975608272963fb845083dba87c23051269ed36745d1b8951a74e19209b1766",
+      "backend/protocol/witness.mjs": "ab3aa845138b9a4d76667d50a39e2a35c57dda652690e951a771d9de90ff99f3",
+      "services/verifier/replay.mjs": "e6851f78cd375128940775a9dd9ff296134ae90cf5db4e34cd7b68671ebfc54e",
+      "services/verifier/witness.mjs": "29cf6d2907a1f218b4df1b2d45e2791c3683c9fc82c959d0803112b29cd6febf",
+      "src/RunArcade.sol": "b345572c61ed69b836b34f6eb0a19fa4f2fe84490c6136f81bb0fb45bd3288b3",
+      "src/RunVerifier.sol": "39ca7f88291f27d2c8394248be158248c2b2b27cba5eea1b9d09fc7a92adcd7d",
+      "test/score-security/experiment.mjs": "d8c626900be23a30ec92974321221e7b53efe50bb689226fd2f17ffdc48ab468",
+      "docs/audit/score-security/check.mjs": "efe485df49f4bb104a26a8b6ac97aae3e808b293999441c20a38ce160728b7a9",
+      "docs/audit/score-security/report.md": "43fc4264fcf61212d4925ed66e0a9a158694e219f0ce4abc31ca225f40c6567e"
+    },
+    "browserSourceManifestSha256": "bf9e31a8e775132c15fbeec32c3814d44f97d997155ad0db9139e8fcce343c15",
+    "browserAuditedOrchestrationSha256": "442a7e364dcb4bda145767030a239d89e599478c68e4b5c11d6975940b9a6035",
+    "priorGoalWriteupSha256": "3577ef1acbac4b1d5c720676557aebcf1451b95a5d2a1f49f0ed102e01c20cb1"
+  },
+  "commands": [
+    {
+      "command": "node tools/check.mjs",
+      "exitCode": null,
+      "steps": [
+        {
+          "step": "backend/admission/check.mjs",
+          "status": "pass",
+          "detail": "exit 0"
+        },
+        {
+          "step": "backend/protocol/check.mjs",
+          "status": "pass",
+          "detail": "exit 0"
+        },
+        {
+          "step": "backend/runtime/check.mjs",
+          "status": "pass",
+          "detail": "exit 0"
+        },
+        {
+          "step": "backend/store/check.mjs",
+          "status": "pass",
+          "detail": "exit 0"
+        },
+        {
+          "step": "docs/audit/contracts/check.mjs",
+          "status": "pass",
+          "detail": "exit 0"
+        },
+        {
+          "step": "docs/audit/score-security/check.mjs",
+          "status": "pass",
+          "detail": "exit 0"
+        },
+        {
+          "step": "docs/audit/system/check.mjs",
+          "status": "pass",
+          "detail": "exit 0"
+        },
+        {
+          "step": "docs/operations/check.mjs",
+          "status": "pass",
+          "detail": "exit 0"
+        },
+        {
+          "step": "game/check.mjs",
+          "status": "pass",
+          "detail": "exit 0"
+        },
+        {
+          "step": "media/backgrounds/check.mjs",
+          "status": "pass",
+          "detail": "exit 0"
+        },
+        {
+          "step": "media/characters/check.mjs",
+          "status": "pass",
+          "detail": "exit 0"
+        },
+        {
+          "step": "media/logo/check.mjs",
+          "status": "pass",
+          "detail": "exit 0"
+        },
+        {
+          "step": "media/music/check.mjs",
+          "status": "pass",
+          "detail": "exit 0"
+        },
+        {
+          "step": "media/obstacles/check.mjs",
+          "status": "pass",
+          "detail": "exit 0"
+        },
+        {
+          "step": "media/sfx/check.js",
+          "status": "pass",
+          "detail": "exit 0"
+        },
+        {
+          "step": "media/sfx/check.mjs",
+          "status": "pass",
+          "detail": "exit 0"
+        },
+        {
+          "step": "script/check.mjs",
+          "status": "fail",
+          "detail": "exit 1"
+        },
+        {
+          "step": "services/api/check.mjs",
+          "status": "pass",
+          "detail": "exit 0"
+        },
+        {
+          "step": "services/indexer/check.mjs",
+          "status": "pass",
+          "detail": "exit 0"
+        },
+        {
+          "step": "services/projections/check.mjs",
+          "status": "pass",
+          "detail": "exit 0"
+        },
+        {
+          "step": "services/settlement/check-chain.mjs",
+          "status": "pass",
+          "detail": "exit 0"
+        },
+        {
+          "step": "services/settlement/check.mjs",
+          "status": "pass",
+          "detail": "exit 0"
+        },
+        {
+          "step": "services/verifier/check.mjs",
+          "status": "pass",
+          "detail": "exit 0"
+        },
+        {
+          "step": "test/arcade/check.mjs",
+          "status": "pass",
+          "detail": "exit 0"
+        },
+        {
+          "step": "test/canonical-recovery/check.mjs",
+          "status": "pass",
+          "detail": "exit 0"
+        }
+      ],
+      "nodeTotals": {
+        "tests": 215,
+        "pass": 215,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "outcome": "No aggregate exit code observed. The release run reached evidence transport, which did not finish within the observation window. Scope and failure evidence remain incomplete.",
+      "independentFallback": {
+        "node": "26 test files using the aggregate Node selection. TAP reported 215 passed, 0 failed, 0 skipped.",
+        "forge": "forge test --offline --no-match-contract excludes the three pinned fork contracts. 81 passed, 0 failed, 0 skipped.",
+        "followUpComponentCommands": [
+          {
+            "command": "node test/integration/check.mjs",
+            "exitCode": 0
+          },
+          {
+            "command": "node web/js/chain/check.mjs",
+            "exitCode": 0
+          },
+          {
+            "command": "node web/js/swap/check.mjs",
+            "exitCode": 0
+          },
+          {
+            "command": "node web/tests/app/check.mjs",
+            "exitCode": 0
+          },
+          {
+            "command": "node web/tests/panels/check.mjs",
+            "exitCode": 0
+          },
+          {
+            "command": "node web/tests/render/check.mjs",
+            "exitCode": 0
+          },
+          {
+            "command": "node web/tests/session/check.mjs",
+            "exitCode": 0
+          }
+        ],
+        "note": "These independent local commands supply evidence for steps after the stalled transport in the aggregate. They do not turn its result green."
+      },
+      "failures": [
+        {
+          "file": "script/check.mjs:185",
+          "finding": "CR-10",
+          "outcome": "standard-json-input src/RunArcade.sol is stale"
+        },
+        {
+          "file": "script/check.mjs:210",
+          "finding": "CR-10",
+          "outcome": "Fresh --check reports RunVerifier.json, RunArcade.json, standard-json-input.json and manifest.json stale"
+        },
+        {
+          "file": "script/check.mjs:220",
+          "finding": "CR-10",
+          "outcome": "Forge/Solidity comparison reports RunArcade creation bytecode mismatch"
+        }
+      ],
+      "incompleteSteps": [
+        "test/evidence-transport/check.mjs (entered, completion and subtest summary unavailable)",
+        "Aggregate steps following transport (executed separately and reported under independentFallback)"
+      ],
+      "deferred": [
+        "Historical browser episode-2 checker (archived); its retained evidence is pinned by the episode-3 review",
+        "Arcade, integration and contract audit RPC forks intentionally outside offline execution",
+        "Swap fork UNAVAILABLE in offline lane by design",
+        "Deployment rehearsal check exercises missing-input behavior only; live Sepolia/mainnet NOT RUN",
+        "Evidence flags and residual cases from component-level checks remain listed under explicitUntested"
+      ]
+    },
+    {
+      "command": "node tools/check.mjs --lane fork",
+      "inputs": "Public dRPC Ethereum endpoint supplied for both RPC variables; no production provider approval",
+      "exitCode": null,
+      "block": 26511406,
+      "blockHash": "0x93631a0b503fc9593bc0dc9c9b3482a4f2feada79e9e305bc914e661aed7f7b9",
+      "parentHash": "0xd32edf7a9a89a8498f601c6ed51651d871e120bfbfebcc54e1aed091a63f325a",
+      "steps": [
+        {
+          "step": "RunArcadeForkTest",
+          "status": "pass",
+          "detail": "exit 0"
+        },
+        {
+          "step": "RunArcadeIntegrationForkTest",
+          "status": "pass",
+          "detail": "exit 0"
+        },
+        {
+          "step": "ContractAuditForkTest",
+          "status": "pass",
+          "detail": "exit 0"
+        }
+      ],
+      "cases": [
+        "RunArcadeForkTest.testForkPurchasesScoreAndSettlement",
+        "RunArcadeIntegrationForkTest.testPinnedIMDPurchaseToSettlement",
+        "ContractAuditForkTest.testFork_POC_RealIMD_PurchasesCollusionSettlement"
+      ],
+      "swapOutcome": "No transaction result printed; the unfinished swap lane receives no pass.",
+      "scope": "Real mainnet state with local transactions. No chain deployment, production RPC approval, or paid release claim."
+    },
+    {
+      "command": "node tools/check.mjs --lane fork (without RPC inputs)",
+      "exitCode": 1,
+      "outcome": "All four forks required and absent. Missing-input check."
+    },
+    {
+      "command": "node tools/check.mjs --lane browser (missing-driver check)",
+      "exitCode": 1,
+      "outcome": "NOT RUN. Playwright driver required."
+    },
+    {
+      "command": "node tools/check.mjs --lane browser --driver <scratch playwright-core entry>",
+      "driverVersion": "1.58.2",
+      "exitCode": null,
+      "steps": [
+        {
+          "step": "free-site build",
+          "status": "pass",
+          "detail": "exit 0"
+        }
+      ],
+      "cases": [],
+      "outcome": "Static build completed and Chromium screenshots were written to scratch. Probe did not produce a final result in the observation window.",
+      "scope": "Fresh native browser probe. Headless touch and wallet/service fixtures; physical devices, listening and production wallets require separate evidence."
+    },
+    {
+      "command": "node test/browser-review/run.mjs --driver <scratch playwright-core entry> --output <scratch>",
+      "exitCode": null,
+      "outcome": "Streamed Chromium cases completed through mounted lifecycle. Captured failures reproduce practice audio cancellations and native paid-input rejection. No new cross-engine or hosted approval.",
+      "cases": [
+        {
+          "context": "chromium-desktop",
+          "id": "practice-terminal-animation",
+          "status": "PASS"
+        },
+        {
+          "context": "chromium-desktop",
+          "id": "practice-game-over-music",
+          "status": "PASS"
+        },
+        {
+          "context": "chromium-desktop",
+          "id": "practice",
+          "status": "FAIL"
+        },
+        {
+          "context": "chromium-desktop",
+          "id": "keyboard-accessibility",
+          "status": "PASS"
+        },
+        {
+          "context": "chromium-desktop",
+          "id": "csp",
+          "status": "PASS"
+        },
+        {
+          "context": "chromium-portrait",
+          "id": "practice",
+          "status": "FAIL"
+        },
+        {
+          "context": "chromium-portrait",
+          "id": "touch-cancellation",
+          "status": "PASS"
+        },
+        {
+          "context": "chromium-landscape",
+          "id": "practice",
+          "status": "FAIL"
+        },
+        {
+          "context": "chromium-landscape",
+          "id": "touch-cancellation",
+          "status": "PASS"
+        },
+        {
+          "context": "chromium",
+          "id": "renderer-fixtures",
+          "status": "PASS"
+        },
+        {
+          "context": "chromium",
+          "id": "royal-revive-audio",
+          "status": "PASS"
+        },
+        {
+          "context": "chromium",
+          "id": "six-media-packs",
+          "status": "PASS"
+        },
+        {
+          "context": "chromium-fixture",
+          "id": "configured-projections",
+          "status": "PASS"
+        },
+        {
+          "context": "chromium-fixture",
+          "id": "wallet-reject-switch-gate",
+          "status": "PASS"
+        },
+        {
+          "context": "chromium-fixture",
+          "id": "configured-shop-royal",
+          "status": "PASS"
+        },
+        {
+          "context": "chromium-fixture",
+          "id": "swap-client-policy",
+          "status": "PASS"
+        },
+        {
+          "context": "chromium-fixture",
+          "id": "configured-swap",
+          "status": "PASS"
+        },
+        {
+          "context": "chromium-fixture",
+          "id": "paid-fixture-start",
+          "status": "PASS"
+        },
+        {
+          "context": "chromium-fixture",
+          "id": "paid-fixture-gameplay",
+          "status": "FAIL"
+        },
+        {
+          "context": "chromium-fixture",
+          "id": "wallet-account-change",
+          "status": "PASS"
+        },
+        {
+          "context": "chromium-fixture",
+          "id": "configured-shop-purchases",
+          "status": "PASS"
+        },
+        {
+          "context": "chromium-fixture",
+          "id": "wallet-disconnect-inventory",
+          "status": "PASS"
+        },
+        {
+          "context": "chromium-fixture",
+          "id": "wallet-cancellation-race",
+          "status": "PASS"
+        },
+        {
+          "context": "chromium-fixture",
+          "id": "configured-transport",
+          "status": "PASS"
+        },
+        {
+          "context": "chromium-fixture",
+          "id": "projection-staleness",
+          "status": "PASS"
+        },
+        {
+          "context": "chromium-fixture",
+          "id": "leaderboard-api-contract",
+          "status": "PASS"
+        },
+        {
+          "context": "chromium-swap-fixture",
+          "id": "full-configured-swap",
+          "status": "PASS"
+        },
+        {
+          "context": "chromium-mounted",
+          "id": "mounted-api-projections",
+          "status": "PASS"
+        },
+        {
+          "context": "chromium-mounted",
+          "id": "mounted-purchase-runtime-input",
+          "status": "FAIL"
+        },
+        {
+          "context": "chromium-mounted",
+          "id": "mounted-paid-touch-portrait",
+          "status": "FAIL"
+        },
+        {
+          "context": "chromium-mounted",
+          "id": "mounted-paid-touch-landscape",
+          "status": "FAIL"
+        },
+        {
+          "context": "chromium-mounted",
+          "id": "mounted-disconnect-inventory",
+          "status": "PASS"
+        },
+        {
+          "context": "chromium-mounted",
+          "id": "mounted-projection-staleness",
+          "status": "PASS"
+        },
+        {
+          "context": "chromium-mounted",
+          "id": "mounted-royal-expiry",
+          "status": "PASS"
+        },
+        {
+          "context": "chromium-mounted",
+          "id": "mounted-application-lifecycle",
+          "status": "PASS"
+        }
+      ],
+      "failureSources": [
+        {
+          "file": "test/browser-review/gameplay.mjs:263",
+          "finding": "BR-04",
+          "outcome": "run.ogg net::ERR_ABORTED in desktop, portrait and landscape practice"
+        },
+        {
+          "file": "test/browser-review/configured.mjs:17",
+          "finding": "BR-05",
+          "outcome": "native Space/ArrowDown produced no accepted server input in the configured fixture"
+        },
+        {
+          "file": "web/js/app/ui.mjs:704",
+          "finding": "BR-05",
+          "outcome": "mounted keyboard/pad, portrait touch and landscape touch cases reported zero authoritative input frames"
+        }
+      ],
+      "unverified": [
+        "Fresh Firefox and WebKit cases and final publication probe",
+        "Physical devices",
+        "Human listening",
+        "Production wallet extensions"
+      ]
+    },
+    {
+      "command": "node tools/check.mjs --lane sepolia",
+      "exitCode": 1,
+      "outcome": "NOT RUN. RPC and finalized Sepolia transactions missing."
+    },
+    {
+      "command": "node docs/operations/check.mjs",
+      "exitCode": 0,
+      "outcome": "385 audited files, 11 archived browser files, 6 PNGs and 71 public outputs verified. Independent source and static pins match. Review retains six failed and twelve untested checks; both release gates remain blocked."
+    },
+    {
+      "command": "node tools/build-site.mjs; cmp dist/SHA256SUMS docs/audit/browser/SHA256SUMS; (cd dist && sha256sum -c SHA256SUMS)",
+      "exitCode": 0,
+      "outcome": "Default public build and every output byte match the retained review."
+    },
+    {
+      "command": "node test/scratch/handoff-mutations.mjs",
+      "exitCode": 0,
+      "outcome": "Scratch-only check verified clean evidence and rejected four mutations (false publication, manifest drift, contract source drift, browser source drift). Original browser negative harness passed nine rejection cases against the audited orchestration snapshot."
+    },
+    {
+      "command": "HTTPS GET on root, SHA256SUMS and web/js/main.mjs",
+      "exitCode": 0,
+      "outcome": "All three requests returned HTTP 404; hosted content check failed."
+    },
+    {
+      "command": "Public dRPC eth_getBlockByNumber at 26511406",
+      "exitCode": 0,
+      "outcome": "Confirmed block and parent hash recorded in the fork lane."
+    },
+    {
+      "command": "Scratch stalled-step orchestration probe",
+      "exitCode": 0,
+      "outcome": "A stalled child preserved partial stdout and returned a failed result on its deadline."
+    },
+    {
+      "command": "git diff --check",
+      "exitCode": 0,
+      "outcome": "Whitespace check passed."
+    }
+  ],
+  "supersededDiagnostics": [
+    "An early offline attempt reported mkdtemp ENOENT at docs/audit/contracts/check.mjs:35 and media/backgrounds/check.mjs:207. The aggregate now supplies a checkout-local temporary location outside the recursive Foundry test tree.",
+    "A scratch-only checker mutation fixture copied Solidity under test/scratch, triggering a multiple matching artifacts failure in test/RunVerifier.t.sol:29 and the backend protocol check. The fixture and generated artifacts were relocated outside Foundry test sources, and the protocol suite was rerun.",
+    "An intermediate checker import at docs/operations/check.mjs:8 named the wrong export module for REHEARSAL_STEPS. The corrected import resolves the script configuration.",
+    "The first scratch mutation-check fixture lacked test/score-security/experiment.mjs (required by docs/operations/check.mjs:18); the corrected copy ran all mutations successfully."
+  ],
+  "findings": {
+    "contracts": {
+      "F-00": "fixed",
+      "F-01": "open",
+      "F-02": "open",
+      "F-03": "partially-fixed",
+      "F-04": "fixed",
+      "F-05": "fixed",
+      "F-06": "fixed",
+      "F-07": "fixed",
+      "F-08": "fixed",
+      "F-09": "fixed",
+      "F-10": "fixed",
+      "F-11": "fixed",
+      "F-12": "fixed",
+      "F-13": "fixed",
+      "F-14": "fixed",
+      "F-15": "fixed",
+      "CR-01": "fixed",
+      "CR-02": "fixed",
+      "CR-03": "open-mitigated-offchain",
+      "CR-04": "fixed",
+      "CR-05": "open",
+      "CR-06": "accepted-risk-disclosure",
+      "CR-07": "accepted-risk-disclosure",
+      "CR-08": "accepted-risk-disclosure",
+      "CR-09": "accepted-risk-disclosure",
+      "CR-10": "fixed"
+    },
+    "system": {
+      "SR-01": "open",
+      "SR-02": "open",
+      "SR-03": "open",
+      "SR-04": "open",
+      "SR-05": "partially-fixed",
+      "SR-06": "fixed",
+      "SR-07": "open",
+      "SR-08": "open",
+      "SR-09": "open",
+      "SR-10": "open",
+      "SR-11": "open"
+    },
+    "browser": {
+      "BR-01": "fixed",
+      "BR-02": "fixed",
+      "BR-03": "fixed",
+      "BR-04": "open",
+      "BR-05": "open",
+      "BR-06": "fixed",
+      "BR-07": "fixed",
+      "BR-08": "fixed",
+      "BR-09": "fixed",
+      "BR-10": "open",
+      "BR-11": "open"
+    },
+    "score-security": {
+      "F-01": "open",
+      "F-02": "open",
+      "F-03": "open",
+      "SR-01": "open",
+      "SR-02": "open",
+      "SR-03": "open",
+      "SR-04": "open"
+    },
+    "canonicalRecovery": {
+      "CR-ADMISSION-USE": "fixed-at-component-boundary",
+      "CR-PURCHASE-IDENTITY": "fixed-at-component-boundary",
+      "CR-SETTLEMENT-RETENTION": "fixed-at-component-boundary",
+      "CR-NON-GAME-OMISSION": "fixed-at-component-boundary",
+      "CR-EXPOSURE-WINDOW": "fixed-at-component-boundary",
+      "CR-OUTCOME-PROPAGATION": "fixed-at-component-boundary",
+      "CR-DELIVERY-ORDER": "fixed-at-component-boundary",
+      "CR-PROVIDER-TRUST": "open",
+      "CR-LEGACY-HISTORY": "open",
+      "CR-ASSEMBLY": "open",
+      "CR-DEPLOYMENT-EVIDENCE": "open"
+    }
+  },
+  "missingInputs": [
+    "Free-site host operator and reuse entitlement, DNS, TLS evidence, staged/published manifest and rollback target",
+    "Asset assignments and PEPE branding rights, public-site clearance and human listening/device review",
+    "Paid API/DB/backup/restore, custody/HSM and approved archive/finalized Ethereum RPC quorum, keeper funding",
+    "Distinct real admission, score, replay and witness operators, public identities as applicable, deployer and settlement operators",
+    "Existing designated Sepolia ERC-20, verified deploy/runtime/receipts and both chain configurations with real operator values",
+    "External audit, verified eligibility service, age/location/sanctions policy, legal/prize approval, approved terms and privacy and separate swap policy"
+  ],
+  "explicitUntested": {
+    "browser": [
+      {
+        "id": "firefox",
+        "status": "NOT TESTED"
+      },
+      {
+        "id": "webkit",
+        "status": "NOT TESTED"
+      },
+      {
+        "id": "practice",
+        "context": "chromium-landscape",
+        "status": "FAIL"
+      },
+      {
+        "id": "paid-fixture-gameplay",
+        "context": "chromium-fixture",
+        "status": "FAIL"
+      },
+      {
+        "id": "mounted-purchase-runtime-input",
+        "context": "chromium-mounted",
+        "status": "FAIL"
+      },
+      {
+        "id": "mounted-paid-touch-portrait",
+        "context": "chromium-mounted",
+        "status": "FAIL"
+      },
+      {
+        "id": "mounted-paid-touch-landscape",
+        "context": "chromium-mounted",
+        "status": "FAIL"
+      },
+      {
+        "id": "practice",
+        "context": "firefox-desktop",
+        "status": "NOT TESTED"
+      },
+      {
+        "id": "practice",
+        "context": "firefox-portrait",
+        "status": "NOT TESTED"
+      },
+      {
+        "id": "practice",
+        "context": "firefox-landscape",
+        "status": "NOT TESTED"
+      },
+      {
+        "id": "practice",
+        "context": "webkit-desktop",
+        "status": "NOT TESTED"
+      },
+      {
+        "id": "practice",
+        "context": "webkit-portrait",
+        "status": "NOT TESTED"
+      },
+      {
+        "id": "practice",
+        "context": "webkit-landscape",
+        "status": "NOT TESTED"
+      },
+      {
+        "id": "physical-ios",
+        "status": "NOT TESTED"
+      },
+      {
+        "id": "physical-android",
+        "status": "NOT TESTED"
+      },
+      {
+        "id": "listening",
+        "status": "NOT TESTED"
+      },
+      {
+        "id": "hosted-build",
+        "status": "FAIL"
+      },
+      {
+        "id": "production-wallet-paid",
+        "status": "NOT TESTED"
+      }
+    ],
+    "contracts": [
+      "Live mainnet or Sepolia deployment, constructor arguments and deployed code hashes with immutables filled in",
+      "Correctness of the off-chain replay verifier, witness and score authority (the contract trusts their signatures)",
+      "MEV, censorship and proposer withholding near the 19:30 and 20:00 UTC boundaries",
+      "Gas of catching up settlement after long dormancy",
+      "Formal verification. Fuzz/invariant depth is limited: 256 fuzz runs, 48x40 invariant calls",
+      "IMD owner actions (OFT configuration, mint/burn by bridge) during a live week; only a static fork state was used",
+      "Sepolia tokens other than the honest test double and the landed fault modes"
+    ],
+    "system": [
+      "Mainnet fork and Sepolia transactions (no RPC); the real IMD token behaviour beyond the fixture token",
+      "Providers that forge eth_call views consistently (SR-09)",
+      "Process kill -9 during a live paid run across separate hosts (only in-process fencing and the runtime crash-child lane)",
+      "Real network partitions, TLS, CDN and load",
+      "Physical desktop/mobile gameplay",
+      "Human review of these attacks by someone outside the IdentityMD account"
+    ],
+    "scorePrototype": [
+      "Full 432,000-tick surviving play and maximal timed receipt log",
+      "Proof circuit, recursive aggregation, on-chain verifier gas and runtime bytecode size",
+      "Ethereum finalized ancestry and root retention under real reorgs, stalled finality and missed slots",
+      "Actual proof submission, late inclusion, on-chain unsigned rejection and settlement",
+      "Secret release, data availability and witness quorum failure under live service faults",
+      "Sepolia/mainnet fork and paid end-to-end integration",
+      "Human/bot classification, deployment, legal eligibility and release prerequisites"
+    ],
+    "handoff": [
+      "No fresh physical device, human listening, real wallet extension, production load/restore, eligibility or custody trial",
+      "No verified live Sepolia transactions and no production deployment or hosted candidate release",
+      "Paid and production approvals unset. Local Solidity fork results are separate from swap and live rehearsal."
+    ]
+  }
+}

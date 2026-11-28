@@ -1,0 +1,15 @@
+command: NO_PROXY=127.0.0.1,localhost node test/browser-review/run.mjs --driver <scratch>/playwright-core/index.mjs (playwright 1.58.2; chromium-1208, firefox-1509, webkit-2248 downloaded)
+NOT TESTED chromium Browser executable unavailable or failed to launch.
+NOT TESTED chromium-desktop practice Browser executable unavailable or failed to launch.
+NOT TESTED chromium-portrait practice Browser executable unavailable or failed to launch.
+NOT TESTED chromium-landscape practice Browser executable unavailable or failed to launch.
+NOT TESTED firefox Playwright reported missing system libraries.
+NOT TESTED firefox-desktop practice Playwright reported missing system libraries.
+NOT TESTED firefox-portrait practice Playwright reported missing system libraries.
+NOT TESTED firefox-landscape practice Playwright reported missing system libraries.
+NOT TESTED webkit Playwright reported missing system libraries.
+NOT TESTED webkit-desktop practice Playwright reported missing system libraries.
+NOT TESTED webkit-portrait practice Playwright reported missing system libraries.
+NOT TESTED webkit-landscape practice Playwright reported missing system libraries.
+FAIL publication [{"path":"/","httpStatus":404,"bytes":331,"sha256":"9f5bdf08734a6beb74e9e73fad6383e3f1988959ae9e430027c89278f1ecc353","match":false,"title":"No such site"},{"path":"/SHA256SUMS","httpStatus":404,"bytes":331,"sha256":"9f5bdf08734a6beb74e9e73fad6383e3f1988959ae9e430027c89278f1ecc353","match":false},{"path":"/web/js/main.mjs","httpStatus":404,"bytes":331,"sha256":"9f5bdf08734a6beb74e9e73fad6383e3f1988959ae9e430027c89278f1ecc353","match":false}]
+direct launch probe: chrome-headless-shell: error while loading shared libraries: libglib-2.0.so.0: cannot open shared object file: No such file or directory

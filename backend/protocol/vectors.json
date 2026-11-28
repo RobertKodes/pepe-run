@@ -1,0 +1,258 @@
+{
+  "legacyV1": {
+    "admissionType": "Admission(address wallet,uint8 action,uint256 sku,uint256 epoch,uint256 nonce,uint256 expiry)",
+    "domainSeparator": "0x5554712f258a5cdf4b53d60556d6d01206ac547a67915166199694c6e699cd7b",
+    "admissionDigest": "0x463543220206e4cb38c9654822fd20fd5f02a756a5b61f3f7847d264f795a01a",
+    "scoreDigest": "0xd06f5c333c1ff917a33683acdca4ba7aba724a2c4c45188fd12578a730f794e1"
+  },
+  "v2": {
+    "admissionType": "Admission(address wallet,uint8 action,uint256 sku,uint256 epoch,uint256 nonce,uint256 expiry,bytes32 rulesHash,bytes32 termsHash,bytes32 policyHash,bytes32 seedCommitment)",
+    "scoreType": "Score(address wallet,bytes32 sessionId,uint256 epoch,uint256 distanceMeters,bool royal,bytes32 seedCommitment,bytes32 rulesHash,bytes32 replayHash,uint256 expiry)",
+    "domainSeparator": "0xac058b1c39d060b4471b3dde9f267d532462c6cddb5a1f4767440eb119f65a3b",
+    "admissionDigest": "0x915ddd7dff55aa5e7af645647f87b134981537a4080b1e0c138c9334d68cf842",
+    "scoreDigest": "0x0a15720ce9dbb39bd9889f99e6759fc8a2cc0f5937a092f9d6e6d19b545f8b75"
+  },
+  "legacySeedV1": {
+    "seedCommitment": "0x034316df8448b42d0c37a9e1f545e4cd42a091b12fda4dfb529e562e2c8d07a3",
+    "mix": "0xcc996672f15496baf76fd4473a1793b4c29d5b9d6f1df32e348cd0fecbabb184",
+    "seed": 3417026948
+  },
+  "v3": {
+    "admissionType": "Admission(address wallet,uint8 action,uint256 sku,uint256 epoch,uint256 nonce,uint256 expiry,bytes32 rulesHash,bytes32 termsHash,bytes32 policyHash,bytes32 seedCommitment)",
+    "scoreType": "Score(address wallet,bytes32 sessionId,uint256 epoch,uint256 distanceMeters,bool royal,bytes32 seedCommitment,bytes32 rulesHash,bytes32 replayHash,uint256 expiry)",
+    "domainSeparator": "0x3035e66d83b8ecab89e87536f7c816f618d9e9d05647f755918b51666cf9a3cf",
+    "admissionDigest": "0x57f006d2c0342e634e090b4ba3816f93b189aff405d558d1f2bcc25f8540ea19",
+    "scoreDigest": "0x6e2ac09d027fce3956c1416f05de9a9128eb5039e3fc406487c1ad6e39d814c8"
+  },
+  "seed": {
+    "seed": "0x7d623efdcb2726c0877099239f7adb6aadc80eaa322a2c88b46903676e754f2b",
+    "mix": "0x7d623efdcb2726c0877099239f7adb6aadc80eaa322a2c88b46903676e754f2b",
+    "seedCommitment": "0x034316df8448b42d0c37a9e1f545e4cd42a091b12fda4dfb529e562e2c8d07a3",
+    "derivationVersion": 2,
+    "encoding": "bytes32-hex-lowercase"
+  },
+  "course": [
+    {
+      "seed": "0x7d623efdcb2726c0877099239f7adb6aadc80eaa322a2c88b46903676e754f2b",
+      "draws": [
+        {
+          "counter": 0,
+          "block": "0xb6a415fd694e3461103ed5be9887f0223a54348782dcebe78822c24f1205e63b",
+          "uint32": 3064206845
+        },
+        {
+          "counter": 1,
+          "block": "0x35115654c3ca4bbf0cf1758276d36ec2c41f959fe114ccd4c943950c1e21b1da",
+          "uint32": 890328660
+        },
+        {
+          "counter": 2,
+          "block": "0xadb02b9d1c9f22ef8d582205576d99a5fceed0e6948b1ff1c13dff424b623dcc",
+          "uint32": 2914003869
+        },
+        {
+          "counter": 3,
+          "block": "0x2c79be928a83c6995a8a0104597d2d94d0a7f526b731e65b49fb62f91412fe57",
+          "uint32": 746176146
+        }
+      ],
+      "firstEight": [
+        {
+          "id": 1,
+          "kind": "ground_tall",
+          "worldMm": 30000,
+          "widthPx": 22,
+          "bottomPx": 0,
+          "heightPx": 46,
+          "gapTicks": 82
+        },
+        {
+          "id": 2,
+          "kind": "ground_tall",
+          "worldMm": 40947,
+          "widthPx": 22,
+          "bottomPx": 0,
+          "heightPx": 46,
+          "gapTicks": 80
+        },
+        {
+          "id": 3,
+          "kind": "ground_tall",
+          "worldMm": 51810,
+          "widthPx": 22,
+          "bottomPx": 0,
+          "heightPx": 46,
+          "gapTicks": 100
+        },
+        {
+          "id": 4,
+          "kind": "ground_tall",
+          "worldMm": 65630,
+          "widthPx": 22,
+          "bottomPx": 0,
+          "heightPx": 46,
+          "gapTicks": 85
+        },
+        {
+          "id": 5,
+          "kind": "ground_small",
+          "worldMm": 77608,
+          "widthPx": 24,
+          "bottomPx": 0,
+          "heightPx": 30,
+          "gapTicks": 99
+        },
+        {
+          "id": 6,
+          "kind": "ground_small",
+          "worldMm": 91861,
+          "widthPx": 24,
+          "bottomPx": 0,
+          "heightPx": 30,
+          "gapTicks": 115
+        },
+        {
+          "id": 7,
+          "kind": "ground_tall",
+          "worldMm": 108796,
+          "widthPx": 22,
+          "bottomPx": 0,
+          "heightPx": 46,
+          "gapTicks": 72
+        },
+        {
+          "id": 8,
+          "kind": "ground_small",
+          "worldMm": 119598,
+          "widthPx": 24,
+          "bottomPx": 0,
+          "heightPx": 30,
+          "gapTicks": 97
+        }
+      ]
+    },
+    {
+      "seed": "0xfd623efdcb2726c0877099239f7adb6aadc80eaa322a2c88b46903676e754f2b",
+      "draws": [
+        {
+          "counter": 0,
+          "block": "0xc958605ac9703027237caf51b96164eac10762bd4332a17bf72e096852020d90",
+          "uint32": 3378012250
+        },
+        {
+          "counter": 1,
+          "block": "0xb1ae4fb2c38072755c8d1929b2b243b774a2a65c4e61c46fe72e195ed242ef7a",
+          "uint32": 2980990898
+        },
+        {
+          "counter": 2,
+          "block": "0xedfa4c5f16759f5ca46308ea2c90d1fdbc8f68e43cb131c9ede04466606ee466",
+          "uint32": 3992603743
+        },
+        {
+          "counter": 3,
+          "block": "0x7a7404b6367769d770c8e11a355838eda77ecb8190bc84ed21eac51c4356b17f",
+          "uint32": 2054423734
+        }
+      ],
+      "firstEight": [
+        {
+          "id": 1,
+          "kind": "ground_tall",
+          "worldMm": 30000,
+          "widthPx": 22,
+          "bottomPx": 0,
+          "heightPx": 46,
+          "gapTicks": 106
+        },
+        {
+          "id": 2,
+          "kind": "ground_tall",
+          "worldMm": 44182,
+          "widthPx": 22,
+          "bottomPx": 0,
+          "heightPx": 46,
+          "gapTicks": 95
+        },
+        {
+          "id": 3,
+          "kind": "ground_tall",
+          "worldMm": 57153,
+          "widthPx": 22,
+          "bottomPx": 0,
+          "heightPx": 46,
+          "gapTicks": 99
+        },
+        {
+          "id": 4,
+          "kind": "ground_tall",
+          "worldMm": 70944,
+          "widthPx": 22,
+          "bottomPx": 0,
+          "heightPx": 46,
+          "gapTicks": 113
+        },
+        {
+          "id": 5,
+          "kind": "ground_small",
+          "worldMm": 87046,
+          "widthPx": 24,
+          "bottomPx": 0,
+          "heightPx": 30,
+          "gapTicks": 91
+        },
+        {
+          "id": 6,
+          "kind": "ground_small",
+          "worldMm": 100320,
+          "widthPx": 24,
+          "bottomPx": 0,
+          "heightPx": 30,
+          "gapTicks": 74
+        },
+        {
+          "id": 7,
+          "kind": "ground_tall",
+          "worldMm": 111329,
+          "widthPx": 22,
+          "bottomPx": 0,
+          "heightPx": 46,
+          "gapTicks": 88
+        },
+        {
+          "id": 8,
+          "kind": "ground_small",
+          "worldMm": 124569,
+          "widthPx": 24,
+          "bottomPx": 0,
+          "heightPx": 30,
+          "gapTicks": 100
+        }
+      ]
+    }
+  ],
+  "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+  "witness": {
+    "header": {
+      "chainId": 1,
+      "ledger": "0x1111111111111111111111111111111111111111",
+      "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000003",
+      "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+      "seedCommitment": "0x034316df8448b42d0c37a9e1f545e4cd42a091b12fda4dfb529e562e2c8d07a3"
+    },
+    "events": [
+      {
+        "seq": 1,
+        "tick": 10,
+        "action": "jump_start"
+      },
+      {
+        "seq": 2,
+        "tick": 13,
+        "action": "jump_end"
+      }
+    ],
+    "initialRoot": "0x4c378b017bc1a8a83590abc55ac79f8ac476d673cb5f0f9f0a68ea5c04d30ca9",
+    "inputRoot": "0x903aa0df49d3344dd34f8b6ce25220b6acf2a0f00c196db0893ae56f14fc71ea"
+  }
+}

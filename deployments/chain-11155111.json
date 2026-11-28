@@ -1,0 +1,34 @@
+{
+  "schema": "peperun.deployment-config/1",
+  "chainId": 11155111,
+  "network": "sepolia",
+  "broadcastByDefault": false,
+  "rpcEndpoint": null,
+  "deployer": null,
+  "token": {
+    "address": null,
+    "designatedBy": null,
+    "source": "Must be an EXISTING Sepolia ERC20 designated by the requester. No token is created by these scripts and none is substituted."
+  },
+  "roles": {
+    "admissionAuthority": null,
+    "scoreAuthority": null,
+    "replayVerifier": null
+  },
+  "operators": {
+    "admissionAuthority": null,
+    "scoreAuthority": null,
+    "replayVerifier": null
+  },
+  "requires": {
+    "securityAudit": null,
+    "infrastructure": null,
+    "legalEligibility": null,
+    "ipRights": null
+  },
+  "deployed": {
+    "RunVerifier": null,
+    "RunArcade": null
+  },
+  "notes": "Sepolia rehearsal must complete (deployments/evidence/sepolia-rehearsal.json) before chain 1 is planned."
+}

@@ -1,0 +1,2748 @@
+Browser review evidence is checked by docs/operations/check.mjs against its audited snapshot. Episode 2 is historical.
+
+Running backend/admission/check.mjs
+✔ persists only hashed sessions and encrypted seeds, verifies issued quotes, and opens finalized game seeds (164.296412ms)
+✔ checks nonce, origin, client and chain before reserving a signature attempt (55.496145ms)
+✔ bounds failed attempts and rejects an altered SIWE message (49.251508ms)
+✔ enforces challenge and session TTL, storage capacity, and expiry cleanup (95.718956ms)
+✔ charges global, client and wallet limits for distinct callers and invalid submissions (27.572219ms)
+✔ caps game quotes at the finality-plus-play deadline, Royal before cutoff, skins before epoch end (167.197782ms)
+✔ requires fresh agreed finality and rechecks before releasing a slow signature (109.338485ms)
+✔ fails closed on custody, policy approvals and independent evidence (56.677274ms)
+✔ across service instances, one proof creates one session and one scope signs once (62.325405ms)
+✔ recovery matches known Ethereum addresses and rejects noncanonical signatures (6.505083ms)
+✔ refuses a populated legacy plaintext seed database (15.964346ms)
+✔ blocks bad authority signatures and caps expiry at the earliest approval (63.002702ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1036.824638
+PASS step backend/admission/check.mjs (exit 0)
+
+Running backend/protocol/check.mjs
+== protocol vectors and unit tests: PASS (483 ms)
+ℹ tests 11
+ℹ pass 11
+ℹ fail 0
+== store tests incl. migration and restart: PASS (2213 ms)
+ℹ tests 15
+ℹ pass 15
+ℹ fail 0
+== foundry RunVerifier: PASS (294 ms)
+Suite result: ok. 13 passed; 0 failed; 0 skipped; finished in 216.86ms (215.75ms CPU time)
+Ran 1 test suite in 217.59ms (216.86ms CPU time): 13 tests passed, 0 failed, 0 skipped (13 total tests)
+
+protocol check: 3/3 steps passed
+PASS step backend/protocol/check.mjs (exit 0)
+
+Running backend/runtime/check.mjs
+ok finalized entryBlock+2, one seed, wallet ownership, redaction and terminal-only authenticated evidence (233.9 ms)
+ok bearers are hashed, expiring, wallet/session/generation bound; wallet refresh rotates (46.4 ms)
+ok exact witnessed tick assignment, atomic invalid batches, bounded/out-of-order/backdated inputs and replay equality (184.2 ms)
+ok ACK ordering: staged SQLite -> independent durable witness -> local receipt -> client (47.7 ms)
+ok witness outage/disagreement/timeout: no ACK, halt admission, retry exact staged root (161.7 ms)
+ok disconnect simulation advances; one player reconnect; expiry never silently qualifies (285.4 ms)
+ok independent infrastructure recovery after player reconnect: no extra Royal life, no time rewind (475.4 ms)
+ok recovery clock proof required, lease fences, and stale generations cannot write (88.3 ms)
+ok monotonic tick timing survives wall clock steps; unsafe clocks halt admission and qualification (100.0 ms)
+ok timer and SQLite errors are caught, loops do not overlap, staged input survives transient commit fault (72.4 ms)
+ok weekly cutoff catches up to exact tick; late recovered/relayed runs held, never silently promoted (107.6 ms)
+ok unsealed terminal never reveals secrets; exact terminal manifest recovers after witness outage (117.0 ms)
+ok storage protection, legacy quarantine and configured capacity fail closed (36.5 ms)
+ok SIGKILL after a durable witnessed input; new worker independently recovers exact transcript (284.7 ms)
+ok late witness completion cannot commit after timeout releases the session lock (71.1 ms)
+ok ambiguous committed input/checkpoint/finish responses reconcile without transcript forks (69.8 ms)
+ok conflicting witness roots latch admission until exact reconciliation, not a health response (43.4 ms)
+ok SIGKILL during reconnect, staged input, and terminal prepare: durable recovery is generation/life safe (2561.7 ms)
+ok backward monotonic clock is caught; expired transport cannot finish as a paid winner (101.0 ms)
+ok landed admission adapter binds custody to finalized indexed facts and current readiness (18.7 ms)
+ok concurrent workers claim one entry once; per-session pending request queues are bounded (46.8 ms)
+ok clock drift before the first session prevents entry consumption (25.2 ms)
+BENCHMARK {"sessions":10,"loops":120,"loopP50Ms":2.429,"loopP99Ms":24.993,"maxLoopMs":32.332,"inputAckP99Ms":6.313,"simulatedTicks":1200,"maxBacklogTicks":0}
+BENCHMARK {"sessions":50,"loops":120,"loopP50Ms":6.01,"loopP99Ms":30.337,"maxLoopMs":30.628,"inputAckP99Ms":9.52,"simulatedTicks":6000,"maxBacklogTicks":0}
+BENCHMARK {"realtimeMs":2006.67,"sessions":50,"minTicks":119,"maxTicks":119,"loops":107,"maxLoopMs":47.548,"maxBacklogTicks":0}
+ok real measured throughput: witnessed SQLite FULL inputs/checkpoints and a short live scheduler (4947.4 ms)
+runtime check: 23/23 passed
+PASS step backend/runtime/check.mjs (exit 0)
+
+Running backend/store/check.mjs
+✔ v1 database migrates to v4 once, preserving legacy evidence and digests across restarts (46.947357ms)
+✔ fresh database is created at v4 and newer schemas are refused (15.180469ms)
+✔ v4 store refuses to be opened by the frozen v1 code (11.414601ms)
+✔ v2 staged database keeps held events and never re-admits legacy purchases (28.498793ms)
+✔ finalized purchase and seed binding reject untrusted promotions and rerolls (53.233972ms)
+✔ claim has one row across independent concurrent writers and identical retries (276.399581ms)
+✔ durable stage, witness ACK and seal implement the protocol callbacks across restarts (56.363549ms)
+✔ checkpoint sequence is the applied prefix and tick refers to next engine tick (26.77648ms)
+✔ different score digests race once per role and stay reserved after restart (545.160647ms)
+✔ corruption of an input, receipt or manifest blocks export and signing (49.391299ms)
+✔ weekly ranking uses verified meters and numeric entry-ID ties; reorg revokes without deleting proof (135.783594ms)
+✔ supervisor recovery fences old writers without consuming a player reconnect (40.0669ms)
+✔ committed state survives process exit; uncommitted changes are discarded (279.761704ms)
+✔ checkpoint receipts have constant-size hashes and bounded archival protects unsettled evidence (172.217356ms)
+✔ private signer journal persists before KMS and survives a KMS failure (29.616934ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2048.779938
+PASS step backend/store/check.mjs (exit 0)
+
+Running docs/audit/contracts/check.mjs
+ok   forge build of src/ + audited tests in an isolated copy
+info forge Version: 1.8.3
+ok   report schema peperun.contract-review/2
+ok   report is the episode-3 re-review
+ok   report.md present
+ok   finding F-00 has a current status
+ok   finding F-01 has a current status
+ok   finding F-02 has a current status
+ok   finding F-03 has a current status
+ok   finding F-04 has a current status
+ok   finding F-05 has a current status
+ok   finding F-06 has a current status
+ok   finding F-07 has a current status
+ok   finding F-08 has a current status
+ok   finding F-09 has a current status
+ok   finding F-10 has a current status
+ok   finding F-11 has a current status
+ok   finding F-12 has a current status
+ok   finding F-13 has a current status
+ok   finding F-14 has a current status
+ok   finding F-15 has a current status
+ok   finding CR-01 has a current status
+ok   finding CR-02 has a current status
+ok   finding CR-03 has a current status
+ok   finding CR-04 has a current status
+ok   finding CR-05 has a current status
+ok   finding CR-06 has a current status
+ok   finding CR-07 has a current status
+ok   finding CR-08 has a current status
+ok   finding CR-09 has a current status
+ok   finding CR-10 has a current status
+ok   finding IDs unique
+ok   26 findings structurally checked
+ok   fixed exploit test_POC_CR01_UnpinnedVerifierAcceptsUnsignedScores removed from the live suite (it no longer reproduces)
+ok   fixed exploit test_POC_CR04_SeedCommitmentReuseAccepted removed from the live suite (it no longer reproduces)
+ok   historical docs/audit/contracts/history/episode-2/report.json unchanged
+ok   historical docs/audit/contracts/history/episode-2/report.md unchanged
+ok   historical docs/audit/contracts/history/episode-2/check.mjs.txt unchanged
+ok   historical docs/audit/contracts/history/episode-2/ContractAudit.t.sol.txt unchanged
+ok   historical docs/audit/contracts/evidence/fork-audit-run.txt unchanged
+ok   historical docs/audit/contracts/evidence/fork-landed-test-run.txt unchanged
+ok   historical docs/audit/contracts/evidence/chain-reads.txt unchanged
+ok   episode-2 report, check, suite and evidence all preserved
+ok   converted CR-01/CR-04 exploit PoCs kept verbatim in history
+ok   reviewer does not claim independence
+ok   authorship conflicts disclosed
+ok   external third-party audit still required
+ok   release verdict is PASS or FAIL
+ok   release verdict FAIL while 3 blocking findings remain
+ok   paid play stays closed
+ok   report.md does not claim a release PASS
+ok   score-security-path experiment is not counted as closing F-01/F-02/F-03
+ok   F-01 remains open (no contract change removes signer discretion)
+ok   F-02 remains open (no contract change removes signer discretion)
+ok   missing inputs listed
+ok   untested cases listed
+ok   three audited source files
+ok   audited src/RunVerifier.sol sha256 39ca7f88291f… is current (otherwise the review is stale)
+ok   report.md binds src/RunVerifier.sol to 39ca7f88291f27d2
+ok   audited src/RunArcade.sol sha256 b345572c61ed… is current (otherwise the review is stale)
+ok   report.md binds src/RunArcade.sol to b345572c61ed69b8
+ok   audited src/arcade/IArcadeToken.sol sha256 db9816ec090e… is current (otherwise the review is stale)
+ok   report.md binds src/arcade/IArcadeToken.sol to db9816ec090ebd26
+ok   RunVerifier state-changing ABI is exactly []
+ok   RunVerifier function count 17 == 17
+ok   RunVerifier has no payable function
+ok   RunVerifier constructor ABI []
+ok   RunVerifier compiled from current source: runtime 0x43b00f9610d6… creation 0x34c2af0e720c… match report
+ok   RunVerifier runtime has no CREATE/CALLCODE/DELEGATECALL/CREATE2/SELFDESTRUCT (found: none)
+ok   RunArcade state-changing ABI is exactly [absorbDonations(), purchase((address,uint8,uint256,uint256,uint256,uint256,bytes32,bytes32,bytes32,bytes32),bytes), settle(), submitScore((address,bytes32,uint256,uint256,bool,bytes32,bytes32,bytes32,uint256),bytes,bytes)]
+ok   RunArcade function count 45 == 45
+ok   RunArcade has no payable function
+ok   RunArcade constructor ABI ["address verifier","address admissionAuthority","address scoreAuthority","address replayVerifier","address token"]
+ok   RunArcade compiled from current source: runtime 0x53becb91ebe0… creation 0xddc57bfa301b… match report
+ok   RunArcade runtime has no CREATE/CALLCODE/DELEGATECALL/CREATE2/SELFDESTRUCT (found: none)
+info prepared artifacts are CURRENT
+ok   report.preparedArtifacts.status "current" matches live state "current" (re-review required otherwise)
+ok   evidence docs/audit/contracts/evidence/episode-3/fork-audit-run.txt sha256 pinned
+ok   evidence docs/audit/contracts/evidence/episode-3/fork-landed-test-run.txt sha256 pinned
+ok   evidence docs/audit/contracts/evidence/episode-3/chain-reads.txt sha256 pinned
+ok   evidence docs/audit/contracts/evidence/episode-3/bytecode-verification.txt sha256 pinned
+ok   fork evidence contains "[PASS] testFork_POC_RealIMD_PurchasesCollusionSettlement()"
+ok   fork evidence contains "fork.block: 26511406"
+ok   fork evidence contains "fork.blockhash(n-1): 0xd32edf7a9a89a8498f601c6ed51651d871e120bfbfebcc54e1aed091a63f325a"
+ok   fork evidence contains "start.totalSupply: 4215874631149000000000000"
+ok   fork evidence contains "afterPurchases.totalSupply: 4215874631149000000000000"
+ok   fork evidence contains "afterSettle.totalSupply: 4215874631149000000000000"
+ok   fork evidence contains "start.sink: 875583082017371132001"
+ok   fork evidence contains "afterPurchases.sink: 879833082017371132001"
+ok   fork evidence contains "afterSettle.mallory: 8500000000000000000"
+ok   fork evidence contains "cr01.permissiveVerifierRejected: 1"
+ok   fork evidence contains "cr02.labelKeys.codeLength: 0"
+ok   fork evidence contains "cr02.addr(0xA11CE).codeLength: 23"
+ok   fork evidence contains "1 passed; 0 failed; 0 skipped"
+ok   fork sink delta is exactly 25% of 17 IMD
+ok   chain reads contain "blockHash: 0x93631a0b503fc9593bc0dc9c9b3482a4f2feada79e9e305bc914e661a"
+ok   chain reads contain "parentHash: 0xd32edf7a9a89a8498f601c6ed51651d871e120bfbfebcc54e1aed091"
+ok   chain reads contain "imdCodehash: 0x79a1ae149d27d4aae006d4dd75cb834222c9623799bbf34359428aa"
+ok   chain reads contain "totalSupply@26511406: 4215874631149000000000000"
+ok   chain reads contain "chainId: 1"
+ok   chain reads contain "code(addr(0xA11CE)=0xe05fcC23807536bEe418f142D19fa0d21BB0cfF7)@2651140"
+ok   landed RunArcadeForkTest passes on the real-IMD fork (CR-02 repaired)
+ok   bytecode-verification evidence matches current compile and records script/build.mjs --check
+ok   landed fork fixture uses label-derived keys asserted code-free (EIP-7702 repair)
+[PASS] testFuzz_REG_Conservation(uint256) (runs: 256, μ: 2716840, ~: 2696018)
+[PASS] test_POC_CR03_LateEntryFullRunCannotBeScored() (gas: 599492)
+[PASS] test_POC_CR05_RevertingPayoutFreezesAllLaterWeeks() (gas: 771939)
+[PASS] test_POC_CR06_DeveloperMayWin() (gas: 662550)
+[PASS] test_POC_F01_CeilingTieGoesToEarlierColluder() (gas: 1101213)
+[PASS] test_POC_F01_CollusionArbitraryWinner() (gas: 1211466)
+[PASS] test_POC_F02_LateDeliveredSignaturesRejected() (gas: 577924)
+[PASS] test_POC_F02_WithholdAllForcesRollover() (gas: 913912)
+[PASS] test_POC_F02_WithholdingBestScoreLowerWins() (gas: 1086907)
+[PASS] test_POC_F03_ResaltedKnownSeedAccepted() (gas: 839951)
+[PASS] test_POC_F03_SeedOpeningNeverCheckedOnChain() (gas: 649278)
+[PASS] test_REG_CR01_MaliciousVerifierRejected() (gas: 6117471)
+[PASS] test_REG_CR04_RepeatedCommitmentRejected() (gas: 900742)
+[PASS] test_REG_F00_F09_RoleSeparation() (gas: 2304243)
+[PASS] test_REG_F03_SeedRulesAndBounds() (gas: 1022060)
+[PASS] test_REG_F04_DomainSeparation() (gas: 3263520)
+[PASS] test_REG_F04_Malleability() (gas: 192201)
+[PASS] test_REG_F05_F07_F11_EconomicsAndSink() (gas: 1282122)
+[PASS] test_REG_F08_SingleUse() (gas: 1189787)
+[PASS] test_REG_F10_RoyalPersistenceAndExpiry() (gas: 1629279)
+[PASS] test_REG_F12_F15_LiabilitiesAndReentrancy() (gas: 1367218)
+[PASS] test_REG_F13_CutoffsTiesRollover() (gas: 2768721)
+[PASS] test_REG_F14_NoAdminSurface() (gas: 317327)
+[PASS] test_REG_F14_PermissionlessSettlement() (gas: 791964)
+Suite result: ok. 24 passed; 0 failed; 0 skipped; finished in 983.75ms (981.27ms CPU time)
+ok   audit PoC/regression suite: all passed, 0 failed, 0 skipped
+[PASS]
+[PASS] invariant_BackedAndConserved
+[PASS] invariant_SplitExact
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 644.68ms (641.30ms CPU time)
+ok   audit invariant suite: all passed, 0 failed, 0 skipped
+[PASS] testAdmissionExpiryInclusive() (gas: 505858)
+[PASS] testAdmissionMutationsAndReplay() (gas: 789830)
+[PASS] testAllPricesExactSplit() (gas: 1222889)
+[PASS] testCR01PermissiveVerifierWouldAdmitUnsigned() (gas: 564026)
+[PASS] testCR04ReusedSeedCommitmentRejectedAtomically() (gas: 912702)
+[PASS] testConstantsAndRoles() (gas: 81388)
+[PASS] testConstructorAcceptsExactVerifierRuntime() (gas: 2689716)
+[PASS] testConstructorRejectsExtendedLookalikeCode() (gas: 1182672)
+[PASS] testConstructorRejectsLookalikeRules() (gas: 592004)
+[PASS] testConstructorRejectsPermissiveVerifier() (gas: 592003)
+[PASS] testDeveloperCanPurchase() (gas: 517472)
+[PASS] testDonationAccounting() (gas: 1239768)
+[PASS] testEntryIdsMonotonic() (gas: 1856308)
+[PASS] testFalseTransferFromReverts() (gas: 478626)
+[PASS] testFalseTransferReverts() (gas: 512203)
+[PASS] testFeeTokenReverts() (gas: 531962)
+[PASS] testFuzzConservation(uint8,uint256) (runs: 256, μ: 1546206, ~: 1317479)
+[PASS] testMainnetRejectsAlternateToken() (gas: 1141417)
+[PASS] testMultiweekRolloverNoLoss() (gas: 1633281)
+[PASS] testNoAdminSurface() (gas: 114848)
+[PASS] testPayerSurchargeReverts() (gas: 532902)
+[PASS] testReentrancyBlocked() (gas: 1002374)
+[PASS] testRejectedTransferDoesNotConsumeSeedCommitment() (gas: 426529)
+[PASS] testRejectsBadRoles() (gas: 2943740)
+[PASS] testRoyalWeeklyNoStackingSnapshot() (gas: 2332004)
+[PASS] testScoreCeilingUsesRuntimeBounds() (gas: 741776)
+[PASS] testScoreDeadlineStrictBeforeClose() (gas: 1129361)
+[PASS] testScoreMutationsAndReplay() (gas: 1182392)
+[PASS] testSepoliaAcceptsAlternateToken() (gas: 3445372)
+[PASS] testSettleFailedPayoutReverts() (gas: 887680)
+[PASS] testSettlePaysWholePotOnce() (gas: 1541234)
+[PASS] testSettlementSupplyChangeReverts() (gas: 943239)
+[PASS] testShortDeveloperPaymentReverts() (gas: 584973)
+[PASS] testShortSinkPaymentReverts() (gas: 583735)
+[PASS] testSkinAndRoyalDoNotConsumeSeedCommitment() (gas: 348380)
+[PASS] testSkinsOnceAndBounds() (gas: 5988448)
+[PASS] testSupplyChangeOnCollectionReverts() (gas: 536260)
+[PASS] testSupplyChangeOnDeveloperPaymentReverts() (gas: 588151)
+[PASS] testSupplyChangeOnSinkPaymentReverts() (gas: 560722)
+[PASS] testTieLowerEntryWinsRegardlessOfOrder() (gas: 2036592)
+[PASS] testUnsignedAdmissionAndScoreRejected() (gas: 885669)
+[PASS] testWrongEpochAndCutoff() (gas: 925576)
+[PASS] testZeroMeterScoreStillWins() (gas: 710115)
+Suite result: ok. 43 passed; 0 failed; 0 skipped; finished in 577.56ms (575.19ms CPU time)
+ok   landed ledger suite (cross-check, authored by contract-boundary): all passed, 0 failed, 0 skipped
+ok   economic invariants executed and held
+FORK: NOT RUN in this invocation (no IMD_FORK_RPC). Recorded run: docs/audit/contracts/evidence/episode-3/fork-audit-run.txt at block 26511406.
+
+RELEASE VERDICT: FAIL — paid play closed (3 blocking findings open: F-01/high, F-02/high, F-03/medium)
+This exit status reports evidence validity only; it is not release approval and not an independent audit.
+REVIEW EVIDENCE: VALID
+PASS step docs/audit/contracts/check.mjs (exit 0)
+
+Running docs/audit/score-security/check.mjs
+{
+  "vectors": [
+    {
+      "name": "full-entropy-seed",
+      "mode": "paid-event replay kernel",
+      "ticks": 375,
+      "distanceMm": 45496,
+      "events": 0,
+      "packedMaskBytes": 94,
+      "medianMs": 0.549,
+      "p95Ms": 1.296
+    },
+    {
+      "name": "idle-death",
+      "mode": "paid-event replay kernel",
+      "ticks": 251,
+      "distanceMm": 30057,
+      "events": 0,
+      "packedMaskBytes": 63,
+      "medianMs": 0.31,
+      "p95Ms": 0.693
+    },
+    {
+      "name": "royal-two-collisions",
+      "mode": "paid-event replay kernel",
+      "ticks": 349,
+      "distanceMm": 42225,
+      "events": 0,
+      "packedMaskBytes": 88,
+      "medianMs": 0.446,
+      "p95Ms": 1.041
+    },
+    {
+      "name": "autopilot-600m-then-idle",
+      "mode": "paid-event replay kernel",
+      "ticks": 3581,
+      "distanceMm": 620700,
+      "events": 86,
+      "packedMaskBytes": 896,
+      "medianMs": 4.175,
+      "p95Ms": 7.083
+    },
+    {
+      "name": "autopilot-1200m-max-speed",
+      "mode": "paid-event replay kernel",
+      "ticks": 5601,
+      "distanceMm": 1200070,
+      "events": 156,
+      "packedMaskBytes": 1401,
+      "medianMs": 7.639,
+      "p95Ms": 11.136
+    },
+    {
+      "name": "royal-autopilot-then-idle",
+      "mode": "paid-event replay kernel",
+      "ticks": 2174,
+      "distanceMm": 320755,
+      "events": 44,
+      "packedMaskBytes": 544,
+      "medianMs": 2.872,
+      "p95Ms": 5.35
+    },
+    {
+      "name": "random-masks",
+      "mode": "paid-event replay kernel",
+      "ticks": 465,
+      "distanceMm": 56954,
+      "events": 62,
+      "packedMaskBytes": 117,
+      "medianMs": 0.541,
+      "p95Ms": 1.506
+    },
+    {
+      "name": "duck-forever",
+      "mode": "paid-event replay kernel",
+      "ticks": 2151,
+      "distanceMm": 316546,
+      "events": 35,
+      "packedMaskBytes": 538,
+      "medianMs": 2.855,
+      "p95Ms": 4.417
+    }
+  ],
+  "evidence": {
+    "ticks": 339,
+    "distanceMm": 40972,
+    "checkMs": 3.493,
+    "scoreSignatures": 0,
+    "payloadReady": true,
+    "currentLedgerAcceptsUnsigned": false,
+    "rejected": [
+      "DISTANCE_MISMATCH",
+      "COMMITMENT_MISMATCH",
+      "SEED_REORGED",
+      "SEED_NOT_FINAL",
+      "INPUT_SUBSTITUTED",
+      "TERMINAL_UNSEALED",
+      "WITNESS_MISSING",
+      "WITNESS_TIMING"
+    ],
+    "timingProjectionEqual": true,
+    "seedHolderCoursePredictable": true
+  },
+  "envelope": {
+    "maxTicks": 432000,
+    "fullRunSeconds": 7200,
+    "latestEntryToCheckpointSeconds": 1500,
+    "packedMaskBytes": 108000,
+    "availableSeconds": 300,
+    "acceptedWithoutDelay": true,
+    "acceptedAfterFullMargin": false,
+    "challengeFitsAllCurrentlyTimelyClaims": false
+  },
+  "feasibility": "native validity check only; production prerequisites unresolved",
+  "paidEligible": false
+}
+Score security check passed for 8 v2 vectors and the witnessed terminal fixture.
+Feasibility: native replay measured; authenticated timing, availability and deadline constraints reproduced; on-chain proof unmeasured.
+Paid eligibility: false.
+PASS step docs/audit/score-security/check.mjs (exit 0)
+
+Running docs/audit/system/check.mjs
+DRIFT deployments/compiled/RunArcade.json: pinned 75e5e0d6ae09 now 22da4f63def8 (re-audit needed)
+DRIFT deployments/compiled/RunVerifier.json: pinned 9eab580c52f5 now cad1511d15ac (re-audit needed)
+DRIFT services/verifier/replay.mjs: pinned e6851f78cd37 now 45f384f8dc61 (re-audit needed)
+DRIFT services/verifier/service.mjs: pinned 5e8836bc00d7 now 031d37d698f5 (re-audit needed)
+DRIFT services/verifier/transport.mjs: pinned 4722615a8347 now 1d408198bedf (re-audit needed)
+DRIFT services/verifier/evidence-pages.mjs: pinned 53b8c5669f2b now 8b78e259f820 (re-audit needed)
+DRIFT services/indexer/index.mjs: pinned 4a1c070623d8 now ac77b6a50cac (re-audit needed)
+DRIFT services/main/application.mjs: pinned 050249e68ea1 now 94ceaa1135c3 (re-audit needed)
+DRIFT test/integration/lifecycle.mjs: pinned cb3ceb0682b6 now 14029909be56 (re-audit needed)
+DRIFT test/integration/local-chain.mjs: pinned ddf311c78ea5 now f072945aed26 (re-audit needed)
+ok   A01 DEFENDED :: seed secrecy: no API response before or during the run contains the seed opening; live reveal to verifier refused
+ok   A02 DEFENDED :: witness anchoring: a forked stream (same seq, different events) and a mismatched terminal are conflicts
+ok   A03 DEFENDED :: accelerated replay: a precomputed transcript delivered faster than real time is refused by the witness clock
+ok   A04 DEFENDED :: backdated/withheld delivery: inputs arriving past late tolerance are refused (withholding then replaying later fails)
+ok   A05 DEFENDED :: fabricated replay: inflated distance, substituted input, forged seed opening and reorged seed are all rejected
+ok   A06 RESIDUAL (SR-02) :: RESIDUAL: a real-time bot transcript (frame-perfect autopilot) is accepted exactly like a human run
+ok   A07 RESIDUAL (SR-07) :: RESIDUAL: witness timing is not committed; differently-timed arrivals give identical terminal/replay commitments
+ok   A08 DEFENDED :: digest equivocation: a signer journal refuses a second digest/terminal for the same session
+ok   A09 RESIDUAL (SR-08) :: RESIDUAL: equivocation protection is per-operator file; a signer with a fresh journal can sign a second digest
+ok   A10 DEFENDED :: endless chunked stream is cut at the ceiling, not buffered
+ok   A11 DEFENDED :: envelope: oversize HTTP body and WS frame are refused before parsing
+ok   A12 DEFENDED :: authentication: no cookie, wrong CSRF, wrong wallet header, bearer header and cross-wallet tokens are refused
+ok   A13 DEFENDED :: WS ACK: no ACK until witness append and durable commit; witness failure yields no ACK and no commit
+ok   A14 DEFENDED :: reconnect + crash fencing: second transport refused, old generation fenced, one reconnect only
+ok   A15 DEFENDED :: closed gate: unprovisioned production composition serves free play only, every paid route refused
+ok   A16 DEFENDED :: closed gate: revoking any single approval or eligibility closes quote and runs; flags in body/header do not reopen
+ok   A17 DEFENDED :: common-mode omission: both providers hide the ScoreRecorded log; indexer fails closed
+ok   A18 DEFENDED / RESIDUAL (SR-09) :: colluding providers: score log removed consistently from logs AND receipts; outcome recorded
+ok   A19 DEFENDED :: purchase reorg: orphaned entry leaves no projection ghost and its seed is never reopened
+ok   A20 DEFENDED :: settlement reorg: orphaned JackpotSettled is withdrawn from projections; re-mined settlement reconciles
+ok   A21 DEFENDED :: archival safety: a provider that cannot serve historical state stops sync; cursor and readiness do not advance
+ok   A22 DEFENDED :: settlement outbox restart with closed gate: relay job is durable across restart and never broadcast
+ok   A23 DEFENDED / RESIDUAL (SR-01) :: EVM: ABI surface, split, closed admission gate, collusion residual, cutoff, admin/winner manipulation
+attacks: 27 passed, 0 failed
+legacy source proofs (informational): 16/16
+verdict: NOT_ELIGIBLE_FOR_PAID_PLAY; paidRelease=false (a passing check is not release approval)
+check ok
+PASS step docs/audit/system/check.mjs (exit 0)
+
+Running docs/operations/check.mjs
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Stale evidence or source: deployments/compiled/RunArcade.json
++ actual - expected
+
++ '22da4f63def81b904a0479dbbdc14208f2f53bcae70352c904b19d46d39653c6'
+- '75e5e0d6ae09b2d68987773f0580337c72d42d5bebf69a8ed38e597a14f9faf0'
+
+    at verifyHashes (file://<repo>/docs/operations/check.mjs:18:12)
+    at file://<repo>/docs/operations/check.mjs:35:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: '22da4f63def81b904a0479dbbdc14208f2f53bcae70352c904b19d46d39653c6',
+  expected: '75e5e0d6ae09b2d68987773f0580337c72d42d5bebf69a8ed38e597a14f9faf0',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.21.0
+FAIL step docs/operations/check.mjs (exit 1)
+
+Running game/check.mjs
+determinism, geometry, replay security, migration and protocol: PASS
+# min jump window (ticks) by speed band (m/s): [[6,22],[8,23],[10,24],[12,25],[14,26],[16,27],[18,27]]
+ℹ tests 54
+ℹ pass 54
+ℹ fail 0
+ℹ skipped 0
+Solidity vectors, domain separation, signature validation and fuzzing: PASS
+Suite result: ok. 13 passed; 0 failed; 0 skipped; finished in 227.53ms (226.04ms CPU time)
+Ran 1 test suite in 229.02ms (227.53ms CPU time): 13 tests passed, 0 failed, 0 skipped (13 total tests)
+rules check: 2/2 steps passed
+PASS step game/check.mjs (exit 0)
+
+Running media/backgrounds/check.mjs
+pack size 265542 bytes (259.3 KiB) across 8 files
+regenerated PNG bytes identical
+atlas 1280x384 sha256 590da2a9662ef9711aebe711dded7d7a7a4ac80380579e4daf6113712e44f783; 14 rectangles
+159 checks passed, 0 failed
+PASS step media/backgrounds/check.mjs (exit 0)
+
+Running media/characters/check.mjs
+PASS  PNG is 512x1408 RGBA (8 cols x 22 rows of 64x64)  [512x1408]
+PASS  JSON grid/cell match the image
+PASS  JSON sha256 matches characters.png
+PASS  transparent background, crisp alpha (0 or 255 only)  [semi-alpha=0 opaqueCorners=0]
+PASS  all 176 frames exist (>= 250 opaque px each)  [min=542 max=970]
+PASS  1px empty gutter in every cell (no bleeding)
+PASS  characters.png equals a fresh render of media/characters/source (deterministic)  [differing px=0]
+PASS  characters.png is byte-for-byte reproducible offline from editable source  [source bytes=58326 delivered bytes=58326]
+PASS  22 skins with unique ids and names, rows 0..21 in order
+PASS  row 0 classic (free), rows 1-4 ninja/cyber/illuminati/dragon, rows 5-20 permanent, row 21 royal  [classic,ninja,cyber,illuminati,dragon,pirate,astronaut,viking,wizard,punk,zombie,pharaoh,knight,robot,skater,magma,frost,phantom,diamond,tycoon,samurai,royal]
+PASS  every frame rectangle in JSON matches the grid  [bad=0]
+PASS  columns are run x4, duck x2, jump-rise, jump-fall  [0:run-1,1:run-2,2:run-3,3:run-4,4:duck-1,5:duck-2,6:jump-rise,7:jump-fall]
+PASS  animation timing present for run/duck/jumpRise/jumpFall and references valid columns
+PASS  anchor and license/provenance recorded
+PASS  body silhouette identical across all 22 skins for every column (same scale, contact poses, hitbox)
+PASS  JSON hitboxes equal those derived from the shared silhouette
+PASS  foot anchor: grounded frames (run, duck) touch row 59 in every skin; jump frames lift 1-7 px  [bad=0]
+PASS  contact frames plant the leading foot ahead of the anchor (faces right)
+PASS  every skin animates: run/duck/jump frames distinct; legs, arms and fabric move in every cycle
+PASS  eye visible and unobstructed in every frame, on the front half of the head (faces right)
+PASS  cosmetics never ahead of the hitbox, never within 5px of the ground, at most 9px above it  [0 px: ]
+PASS  every pair of skins differs in >= 12% of visible pixels (visibly distinct)
+PASS  royal row has a gold crown and a cape  [crownGoldPx=33 capePx=111]
+PASS  decoded visible collision alignment: every shared animation hitbox is inside the decoded animation union and has visible coverage in every pose
+PASS  effect PNG is a six-frame 384x64 RGBA sheet with crisp alpha, gutters and visible frames  [384x64; min=113; alpha=0; gutter=0]
+PASS  hit/death/revive metadata has exact frames, timings and cosmetic-only anchor  [effects animations/anchor]
+PASS  effect PNG sha256 and editable-source regeneration match exactly  [differing RGBA bytes=0]
+PASS  shop PNG is a 2x22 sheet with visible owned and locked treatments and crisp alpha  [64x704; owned=4733; locked=4804; alpha=0]
+PASS  shop metadata preserves the 22 skin IDs, owned/locked display-only contract and source frame  [shop rows/treatments]
+PASS  shop PNG sha256 and editable-source regeneration match exactly  [differing RGBA bytes=0]
+PASS  recovery, no-new-order and outstanding-rights provenance is explicitly recorded  [recovery/right status]
+PASS  entire editable character pack stays under 650 KiB and has no network/runtime dependency  [314245 bytes]
+
+32/32 checks passed; frames=176, opaque px/frame min=542 max=970; foot rows=58,59
+PASS step media/characters/check.mjs (exit 0)
+
+Running media/logo/check.mjs
+PEPE RUN logo pack OK (94210 bytes). Upstream SHA-256, SVG safety, paths, PNG sizes and alpha, ICO and offline pixel regeneration verified.
+PASS step media/logo/check.mjs (exit 0)
+
+Running media/music/check.mjs
+{"file":"run.ogg","samples":1693440,"seconds":38.4,"peakDbfs":-6.44443,"rmsDbfs":-20.61881,"clipped":0,"snrDb":21.18036,"joinSteps":[0.03137,0.02857],"nearbyP99":[0.0924,0.08739]}
+{"file":"neon-rooftops.ogg","samples":513164,"seconds":11.63637,"peakDbfs":-5.88718,"rmsDbfs":-19.36252,"clipped":0,"snrDb":20.2672,"joinSteps":[0.00927,0.00488],"nearbyP99":[0.11951,0.1127]}
+{"file":"ruined-observatory.ogg","samples":613565,"seconds":13.91304,"peakDbfs":-5.39062,"rmsDbfs":-19.87604,"clipped":0,"snrDb":21.95028,"joinSteps":[0.00397,0.00088],"nearbyP99":[0.08944,0.08154]}
+{"file":"menu.ogg","samples":384873,"seconds":8.72728,"peakDbfs":-8.78898,"rmsDbfs":-20.94054,"clipped":0,"snrDb":23.65479,"joinSteps":[0.00258,0.00374],"nearbyP99":[0.09291,0.08502]}
+{"file":"game-over.ogg","samples":71663,"seconds":1.62501,"peakDbfs":-8.42179,"rmsDbfs":-17.72567,"clipped":0,"snrDb":27.76189,"start":[0.00102,0.00005],"tailPeaks":[0,0]}
+{"file":"jackpot.ogg","samples":95091,"seconds":2.15626,"peakDbfs":-6.32141,"rmsDbfs":-23.12155,"clipped":0,"snrDb":20.57227,"start":[0.00274,0.00354],"tailPeaks":[0,0]}
+Music pack OK. 6 Vorbis exports regenerated and decoded, 1771847/2621440 bytes.
+PASS step media/music/check.mjs (exit 0)
+
+Running media/obstacles/check.mjs
+-- files and budget
+pack size 95530 bytes (< 409600)
+-- engine geometry (game/engine.mjs is authoritative; physics untouched)
+-- overhead safe gap (engine collision function)
+-- worlds (media/backgrounds/backgrounds.json)
+-- legacy v1 sheet (imported art preserved)
+-- engine atlas: every frame, every kind, every world
+-- validator self-test (mutated frames must be rejected)
+-- regeneration (generator output == committed files)
+-- preview
+-- provenance
+
+132111 passed, 0 failed
+obstacles check OK
+PASS step media/obstacles/check.mjs (exit 0)
+
+Running media/sfx/check.js
+jump: 300-570 ms, 5621 audible samples
+duck: 650-860 ms, 3964 audible samples
+landing: 940-1160 ms, 3345 audible samples
+milestone: 1240-1700 ms, 9608 audible samples
+revive: 1780-2180 ms, 8487 audible samples
+death: 2260-2800 ms, 11279 audible samples
+menu: 0-220 ms, 3789 audible samples
+PASS: 22050 Hz mono PCM16, 7400.00 ms, peak 11493/32767, 122603 audible samples, minimum guard 80 ms, guard nonzero samples 0
+PASS step media/sfx/check.js (exit 0)
+
+Running media/sfx/check.mjs
+menu       0-220 ms (220 ms) peak -13.4 dBFS rms 2556 audible 3789
+jump       300-570 ms (270 ms) peak -11.6 dBFS rms 3596 audible 5621
+duck       650-860 ms (210 ms) peak -15.9 dBFS rms 1525 audible 3964
+landing    940-1160 ms (220 ms) peak -9.7 dBFS rms 2792 audible 3345
+milestone  1240-1700 ms (460 ms) peak -13.0 dBFS rms 2999 audible 9608
+revive     1780-2180 ms (400 ms) peak -13.4 dBFS rms 3007 audible 8487
+death      2260-2800 ms (540 ms) peak -9.9 dBFS rms 3254 audible 11279
+start      2900-3300 ms (400 ms) peak -12.3 dBFS rms 3161 audible 8150
+best       3400-4000 ms (600 ms) peak -11.0 dBFS rms 2965 audible 13002
+pause      4100-4300 ms (200 ms) peak -14.2 dBFS rms 2822 audible 4185
+resume     4400-4600 ms (200 ms) peak -14.2 dBFS rms 2822 audible 4186
+countdown  4700-4860 ms (160 ms) peak -13.4 dBFS rms 2947 audible 3306
+click      4960-5020 ms (60 ms) peak -12.2 dBFS rms 1954 audible 1145
+purchase   5120-5500 ms (380 ms) peak -13.0 dBFS rms 2494 audible 8153
+royal      5600-6200 ms (600 ms) peak -10.7 dBFS rms 2412 audible 12779
+jackpot    6300-7300 ms (1000 ms) peak -9.1 dBFS rms 2913 audible 21604
+PASS: 16 cues, 22050 Hz mono PCM16, 7400 ms, peak 11493/32767, min guard 80 ms, guard nonzero 0, pack 341135 B
+PASS step media/sfx/check.mjs (exit 0)
+
+Running script/check.mjs
+ok   chain-1.json schema valid, nothing invented
+ok   chain-11155111.json schema valid, nothing invented
+ok   mainnet IMD in config equals constant in src/RunArcade.sol
+ok   sepolia evidence template is empty and not-run
+ok   guard accepts a complete config with distinct independent roles
+ok   guard rejects shared admission/score key
+ok   guard rejects shared score/replay key
+ok   guard rejects same operator for two roles
+ok   guard rejects deployer acting as signer
+ok   guard rejects zero address role
+ok   guard rejects sink as role
+ok   guard rejects developer wallet as role
+ok   guard rejects anvil test key
+ok   guard rejects vm.addr(1) test key
+ok   guard rejects repeated-digit placeholder
+ok   guard rejects non-checksummed address
+ok   guard rejects mainnet non-IMD token
+ok   guard rejects Sepolia using mainnet IMD address
+ok   guard rejects broadcast by default
+ok   guard rejects credential in RPC URL
+ok   guard rejects unknown keys
+ok   guard reports missing Sepolia rehearsal and token designation
+ok   evidence guard rejects fork evidence and malformed hashes
+ok   Sepolia evidence rejects duplicate transaction hashes and wrong chain
+ok   deployment signing commands are valid Bash with guarded initcode
+ok   deploy plan is blocked (exit 3) on both chains and never broadcasts
+ok   rehearsals report explicit skipped status without inputs
+ok   EIP-55 checksum vectors
+ok   CREATE address vector
+ok   constructor encoding: 5 static address words in declared order
+ok   RunArcade initcode = creation bytecode ++ args; masking hides only immutables
+ok   rehearsal rejects successful creation receipts for different bytecode
+ok   rehearsal wallet signatures match the compiled ABI
+ok   rules hash recomputed from engine sources = RunVerifier.RULES_HASH = manifest
+ok   artifact ABI: constructor schema, no owner/withdraw/upgrade surface
+ok   artifacts were built from the current sources, settings and rules (offline)
+ok   solc binary sha256 pinned (<repo>/cache/aggregate-uPdmUt/peperun-solc-d5f23436f443edb8/solc-0.8.26)
+ok   committed artifacts byte-identical to a fresh build
+ok   forge build (root foundry.toml) bytecode equals artifacts
+ok   docs/deployment.md lists every absent input
+
+40 passed, 0 failed. Live Sepolia/mainnet: NOT RUN (no deployment exists; none is claimed).
+PASS step script/check.mjs (exit 0)
+
+Running services/api/check.mjs
+Verified 19 pinned ws 8.23.1 files (offline).
+✔ unprovisioned free play, immutable economics and structured readiness remain available (84.05925ms)
+✔ real SIWE login is wallet-bound, single-use, CSRF-bound, expiring and revocable (139.883472ms)
+✔ origin, login CSRF, IP binding and URL credential attacks fail before signature recovery (68.625316ms)
+✔ schema and byte limits reject duplicate keys, bad UTF8, bad JSON, wrong chain and excess events before work (133.6897ms)
+✔ global, client, auth-specific and concurrent limits run before signature recovery (68.337137ms)
+✔ paid-gate revocation cannot be bypassed through HTTP, WS, headers or asserted request flags (141.724626ms)
+✔ wrong wallet cannot read or control another paid run even with its runtime bearer (159.196604ms)
+✔ real witness and local durable commit precede ACK; witness failure never acknowledges inputs (141.778708ms)
+✔ WS close cleans binding, disconnects once, reconnect rotates generation and refresh rotates bearer (157.566194ms)
+✔ SIWE renewal reauthenticates the same live WS without consuming a reconnect or reviving (153.261106ms)
+✔ monotonic session expiry survives a backwards wall clock (79.461938ms)
+✔ failed or retrospective witness anchors cannot be bypassed by reconnect/refresh (183.443471ms)
+✔ peer HMAC routes use real runtime and verifier, with role isolation and no live seed disclosure (216.213717ms)
+✔ authenticated witness append schema is bounded and preserves the actual hash chain (67.021095ms)
+✔ WS auth, queue, capacity, huge messages and injected backpressure are bounded (135.706194ms)
+✔ unknown adapter errors and accidental seed/custody returns are sanitized (127.233618ms)
+✔ real HTTP serves free mode; enforces origin, content types, length, chunks and CORS (68.823678ms)
+✔ real HTTP SIWE challenge/login/session/logout never exposes the admission bearer (190.132477ms)
+✔ real WS attaches, carries ordered ACKs/snapshots, cleans disconnect and reconnects (255.00431ms)
+✔ WS rejects origin attacks, URL tokens and unauthenticated messages (91.643654ms)
+✔ real WS remains live across same-wallet SIWE renewal and closes on logout (184.643647ms)
+✔ HTTP timeout keeps its concurrency slot until the actual pending adapter completes (56.25677ms)
+✔ RFC 6455 UTF8, fragmentation, ping/pong and oversized frames are handled by vendored ws (92.921555ms)
+✔ raw WS rejects unmasked and 64-bit oversized frame declarations without reading payload (86.617388ms)
+✔ short configured auth and request deadlines free unused sockets and request slots (318.964057ms)
+✔ public cleartext binds are refused; trusted proxy headers cannot bypass per-client quotas (4.398571ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3795.740099
+PASS step services/api/check.mjs (exit 0)
+
+Running services/indexer/check.mjs
+✔ every RunArcade event matches src/RunArcade.sol exactly (names, types, indexed flags, order) (4.268429ms)
+✔ Entry/Week structs, Admission tuple, views and pinned constants match the contracts (3.437694ms)
+✔ strict decoding rejects dirty words, wrong topic counts and wrong data lengths (3.03022ms)
+✔ purchase calldata decodes the static Admission tuple; other calldata yields null (0.611393ms)
+✔ indexes finalized purchases, skins, Royal, scores and settlement; delivers to store and admission (115.788519ms)
+✔ read models report unavailable (not zero) before a successful sync and stale after an outage (55.050794ms)
+✔ duplicate logs from providers are indexed once and redelivery is idempotent (81.288425ms)
+✔ restart resumes from the persisted cursor and retries failed deliveries exactly once (80.759174ms)
+✔ canonical mismatch rolls back projections, marks reorg, and rebuilds from the new branch (80.765777ms)
+✔ resolveEntry detects a replaced entry block itself and quarantines it (55.685481ms)
+✔ missed or truncated pages never advance the cursor; large ranges are split (117.724602ms)
+✔ wrong chain is refused at config, startup and finality (40.288156ms)
+✔ provider disagreement on finalized hash, eth_call or receipts halts progress (115.853722ms)
+✔ distribution, price and pairing invariants are enforced from logs (62.647961ms)
+✔ config requires real operator settings and independent providers (1.139873ms)
+✔ runtime waits for finalized seed height and permanently quarantines a released seed across restart (62.072003ms)
+✔ lastEntryId detects a complete purchase omitted by both providers (21.698588ms)
+✔ settlement checks the full pot and no-winner rollover even when both providers omit logs (31.055258ms)
+✔ JSON-RPC client validates requests, envelopes, size and timeout without network access (30.118674ms)
+✔ finalized purchase registers in the real SessionStore and a reorg quarantines it (90.600442ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1646.151659
+PASS step services/indexer/check.mjs (exit 0)
+
+Running services/projections/check.mjs
+✔ all public read endpoints are mounted through the real API contract; paid gate stays closed (76.390369ms)
+✔ strict bodies, no query credential aliases, origin checks, output bounds and shared quota (3.332867ms)
+✔ projection extension preserves redaction, response size caps and the base API request quota (2.561473ms)
+✔ landed HTTP request pipeline serves mounted reads with bounded in-memory streams (no sockets) (39.310106ms)
+✔ absent services, initial sync, catch-up and stale indexer are explicit; no fictitious balances (73.801955ms)
+✔ tied and zero scores rank by numeric entry ID; pages distinguish pending and finalized (149.038193ms)
+✔ zero metre score wins full pot; only actual events populate Hall of Fame and rollover history (62.234547ms)
+✔ Sunday 20:00 UTC windows, Royal expiration and all 20 permanent skins (92.610503ms)
+✔ arcade-only Distributed accounting is exact, attributed to the payer, duplicate-safe and persistent (40.042347ms)
+✔ finalized reorg removes awards, inventory, sink, scores, winners and rolls back across bounded pages (96.934637ms)
+✔ tampered cache pin fails closed (50.664114ms)
+✔ identical event redelivery is a no-op; conflicting duplicate rolls back the whole bounded batch (67.242619ms)
+✔ independent terminal replay, dual signatures, pending/finalized labels and achievement idempotency (238.581668ms)
+✔ unsigned public metadata, forged signature, missing peer and substituted runtime evidence cannot earn awards (93.850774ms)
+✔ seed-only reorg withdraws paid awards even when the canonical purchase survives (88.423147ms)
+✔ conflicting canonical score cannot promote a pending terminal achievement (94.43135ms)
+✔ bounded terminal discovery keeps incomplete evidence in a durable retry queue (78.938798ms)
+✔ actual engine death awards once; identical retries and local import are idempotent (6.116016ms)
+✔ metre thresholds use actual millimetres, Royal use needs entitlement, no economic grants exist (0.387995ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2026.481369
+PASS step services/projections/check.mjs (exit 0)
+
+Running services/settlement/check-chain.mjs
+PASS step services/settlement/check-chain.mjs (exit 0)
+
+Running services/settlement/check.mjs
+ok canonical replay, zero-score attestation, signer/contract/eligibility refusals, permissionless relay and terminal sweep
+ok write-before-send, lost ACK, restart, fee replacement, unfinalized reorg, external relay, lower-ID ties and 1s observed inclusion margin
+ok exact close boundary, public censorship/late evidence and finalized full-pot zero-score payout
+ok sequential finalized catch-up and no-winner rollover including carried pot
+ok permissionless same-block settlement race reconciled from parent state and ordered logs
+ok wrong pot rejection and finalized reorg quarantine
+ok wrong external signing key and unknown pending nonce rejected before send
+ok authenticated external signer, expired nonce cancellation and subsequent settlement
+deadline margin: checkpoint to close 300s configured, inclusion 1s minimum in shortened offline cases; suite 1188ms
+PASS step services/settlement/check.mjs (exit 0)
+
+Running services/verifier/check.mjs
+ok valid end-to-end: live witness, independent chain, replay, one digest, two role signatures recover on-chain roles (350 ms): 42 m, 348 ticks, 0 inputs, royalUsed=true; 184 m, 1364 ticks, 22 inputs, royalUsed=false
+ok forged distance and forged runtime terminal evidence are rejected (55 ms)
+ok forged seed: secret, derived seed, block hash and commitment (82 ms)
+ok modified checkpoints are rejected (50 ms)
+ok missing or substituted witness chain: runtime export alone is never trusted (230 ms)
+ok accelerated, backdated, forked and over-rate inputs are refused before ACK (449 ms)
+ok duplicate conflicting signatures: one durable digest per session, wrong-key signatures and peer conflicts refused (195 ms)
+ok reorgs: entry block replaced, seed block replaced or not yet finalized (717 ms)
+ok real chain adapter: two agreeing JSON-RPC providers, entryOf + AdmissionConsumed + finalized seed block (23 ms)
+ok authenticated transports: peer identity, replay protection, forged responses, absent providers unavailable, role isolation (12 ms)
+ok maximum-length replay duration is bounded and measured (822 ms): engine 794502 ticks/s, link 13023 events/s; MAX_RUN_TICKS=432000 (2 h) with 144000 events -> replay 0.5 s + chain 22.1 s + digest 0.7 s = 23.3 s on this machine
+11/11 verifier checks passed
+Limits: valid bots that play within real-time bounds and colluding signer operators (both keys, or runtime+witness operator) are NOT eliminated.
+PASS step services/verifier/check.mjs (exit 0)
+
+Running test/arcade/check.mjs
+No files changed, compilation skipped
+
+Ran 43 tests for test/arcade/RunArcade.t.sol:RunArcadeTest
+[PASS] testAdmissionExpiryInclusive() (gas: 505858)
+[PASS] testAdmissionMutationsAndReplay() (gas: 789830)
+[PASS] testAllPricesExactSplit() (gas: 1222889)
+[PASS] testCR01PermissiveVerifierWouldAdmitUnsigned() (gas: 564026)
+[PASS] testCR04ReusedSeedCommitmentRejectedAtomically() (gas: 912702)
+[PASS] testConstantsAndRoles() (gas: 81388)
+[PASS] testConstructorAcceptsExactVerifierRuntime() (gas: 2689716)
+[PASS] testConstructorRejectsExtendedLookalikeCode() (gas: 1182672)
+[PASS] testConstructorRejectsLookalikeRules() (gas: 592004)
+[PASS] testConstructorRejectsPermissiveVerifier() (gas: 592003)
+[PASS] testDeveloperCanPurchase() (gas: 517472)
+[PASS] testDonationAccounting() (gas: 1239768)
+[PASS] testEntryIdsMonotonic() (gas: 1856308)
+[PASS] testFalseTransferFromReverts() (gas: 478626)
+[PASS] testFalseTransferReverts() (gas: 512203)
+[PASS] testFeeTokenReverts() (gas: 531962)
+[PASS] testFuzzConservation(uint8,uint256) (runs: 256, μ: 1541066, ~: 1317221)
+[PASS] testMainnetRejectsAlternateToken() (gas: 1141417)
+[PASS] testMultiweekRolloverNoLoss() (gas: 1633281)
+[PASS] testNoAdminSurface() (gas: 114848)
+[PASS] testPayerSurchargeReverts() (gas: 532902)
+[PASS] testReentrancyBlocked() (gas: 1002374)
+[PASS] testRejectedTransferDoesNotConsumeSeedCommitment() (gas: 426529)
+[PASS] testRejectsBadRoles() (gas: 2943740)
+[PASS] testRoyalWeeklyNoStackingSnapshot() (gas: 2332004)
+[PASS] testScoreCeilingUsesRuntimeBounds() (gas: 741776)
+[PASS] testScoreDeadlineStrictBeforeClose() (gas: 1129361)
+[PASS] testScoreMutationsAndReplay() (gas: 1182392)
+[PASS] testSepoliaAcceptsAlternateToken() (gas: 3445372)
+[PASS] testSettleFailedPayoutReverts() (gas: 887680)
+[PASS] testSettlePaysWholePotOnce() (gas: 1541234)
+[PASS] testSettlementSupplyChangeReverts() (gas: 943239)
+[PASS] testShortDeveloperPaymentReverts() (gas: 584973)
+[PASS] testShortSinkPaymentReverts() (gas: 583735)
+[PASS] testSkinAndRoyalDoNotConsumeSeedCommitment() (gas: 348380)
+[PASS] testSkinsOnceAndBounds() (gas: 5988448)
+[PASS] testSupplyChangeOnCollectionReverts() (gas: 536260)
+[PASS] testSupplyChangeOnDeveloperPaymentReverts() (gas: 588151)
+[PASS] testSupplyChangeOnSinkPaymentReverts() (gas: 560722)
+[PASS] testTieLowerEntryWinsRegardlessOfOrder() (gas: 2036592)
+[PASS] testUnsignedAdmissionAndScoreRejected() (gas: 885669)
+[PASS] testWrongEpochAndCutoff() (gas: 925576)
+[PASS] testZeroMeterScoreStillWins() (gas: 710115)
+Suite result: ok. 43 passed; 0 failed; 0 skipped; finished in 614.40ms (611.85ms CPU time)
+
+Ran 1 test suite in 615.24ms (614.40ms CPU time): 43 tests passed, 0 failed, 0 skipped (43 total tests)
+OFFLINE: PASSED (RunArcadeTest; 0 skipped expected)
+FORK: NOT RUN — IMD_FORK_RPC is required; this is not a fork success.
+PASS step test/arcade/check.mjs (exit 0)
+
+Running test/artifact-refresh/check.mjs
+ok   vendored solc: compressed file, licence and upstream identity match the pins
+ok   no git submodule or gitlink is tracked
+ok   pinned solc resolves offline to the vendored copy, version and sha256 exact
+ok   node script/build.mjs --check: committed artifacts + manifest equal a fresh vendored-solc build
+ok   node web/js/chain/build-pinned.mjs --check: browser pins equal the artifacts
+ok   node script/check.mjs passes with fresh-compile and forge comparison actually run
+ok   node web/js/chain/check.mjs (chain client checks) passes
+ok   committed standard-json-input recompiles to the committed creation/runtime code (verifier identity)
+ok   immutable offsets: names resolved from the compiler AST equal the browser pins
+     forge Version: 1.8.3
+ok   fresh forge build of an export (src + root foundry.toml) equals the artifacts
+ok   manifest: hashes, sizes, constructor schema and verifier settings match the artifacts
+ok   browser pins carry the current source, bytecode, selector and rules identity
+ok   economics constants present in the compiled source; no admin surface in the ABI
+ok   chain descriptors keep operators/addresses unset, Sepolia unverified, no broadcast
+ok   docs/deployment.md records the exact tested hashes and reproduction commands
+
+15 passed, 0 failed. Network: not used (vendored compiler). Live Sepolia/mainnet: NOT RUN (no deployment exists; none is claimed).
+PASS step test/artifact-refresh/check.mjs (exit 0)
+
+Running test/assembled-recovery/check.mjs
+PASS exact single-use recovery proofs and 16 MiB encoding fence
+PASS assembled SQLite recovery with lost revoke and completion ACKs, missing sink, settlement rollback, seed/purchase reorgs, re-mining, stale page/build refusal and quarantine
+PASS local chain-1 EVM: signed purchases, independent role processes and witness, two attestations, relay, full pot, Royal revive and expiry, persistent skin
+PASS readiness and backpressure: missing settings, approvals, storage, witness, custody, signer, eligibility, broadcast and pre-ACK concurrency
+PASS step test/assembled-recovery/check.mjs (exit 0)
+
+Running test/canonical-recovery/check.mjs
+
+$ node --test --test-reporter=spec test/canonical-recovery/recovery.test.mjs
+✔ same transaction/log and admission re-mined: revoke, lose ACK, restart, redeliver once (375.426956ms)
+✔ signed orphan session, released seed, relay payload and achievements stay quarantined on re-mining (356.819103ms)
+✔ reused entry ID with different transaction stays ineligible; a fresh unexposed ID can play (290.72376ms)
+✔ seed-only reorg preserves canonical purchase, revokes seed without reopening it, waits for every completion ACK (191.052813ms)
+✔ custody exposure before indexer confirmation is also permanently revoked (177.417145ms)
+✔ orphaned settlement cannot authorize archival; historical outcome survives restart and new settlement reconciles (306.913779ms)
+✔ both providers omit entire skin transaction: complete receipts detect it (132.629107ms)
+✔ both providers omit entire Royal transaction: complete receipts detect it (125.726017ms)
+✔ omitted distribution, receipt, manifest disagreement and consistent receipt truncation fail closed (130.473532ms)
+✔ finalized views catch common manifest/log omission and fabricated skin/Royal inventory (122.669468ms)
+✔ deep reorg has no reset or guessed ancestor; closure persists across restart (122.176005ms)
+✔ legacy committed cursor is audited from complete receipts before readiness (156.99119ms)
+✔ a second rollback of a quarantined re-mined log preserves every occurrence without a delivery conflict (311.641707ms)
+✔ seed exposure is reserved before custody opens, including a reorg during decryption (183.253627ms)
+✔ unreleased seed-only reorg permits one fresh canonical seed (157.064536ms)
+✔ a failed purchase delivery cannot let a later settlement seal its epoch (147.298609ms)
+✔ missing recovery adapter and bad recovery content cannot reopen paid readiness (165.723711ms)
+✔ settlement rechecks an orphaned outcome beyond the indexer cursor (stored height) (294.470753ms)
+✔ settlement rechecks an orphaned outcome beyond the indexer cursor (legacy hash only) (285.017181ms)
+✔ an unrelated new entry can use a replacement seed at a previously exposed block height (331.991561ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4569.38871
+
+$ node services/indexer/check.mjs
+✔ every RunArcade event matches src/RunArcade.sol exactly (names, types, indexed flags, order) (3.245503ms)
+✔ Entry/Week structs, Admission tuple, views and pinned constants match the contracts (2.337285ms)
+✔ strict decoding rejects dirty words, wrong topic counts and wrong data lengths (2.069263ms)
+✔ purchase calldata decodes the static Admission tuple; other calldata yields null (0.526045ms)
+✔ indexes finalized purchases, skins, Royal, scores and settlement; delivers to store and admission (115.177758ms)
+✔ read models report unavailable (not zero) before a successful sync and stale after an outage (63.164749ms)
+✔ duplicate logs from providers are indexed once and redelivery is idempotent (91.596848ms)
+✔ restart resumes from the persisted cursor and retries failed deliveries exactly once (83.424894ms)
+✔ canonical mismatch rolls back projections, marks reorg, and rebuilds from the new branch (77.282208ms)
+✔ resolveEntry detects a replaced entry block itself and quarantines it (48.70124ms)
+✔ missed or truncated pages never advance the cursor; large ranges are split (104.839861ms)
+✔ wrong chain is refused at config, startup and finality (37.416132ms)
+✔ provider disagreement on finalized hash, eth_call or receipts halts progress (89.759669ms)
+✔ distribution, price and pairing invariants are enforced from logs (55.856803ms)
+✔ config requires real operator settings and independent providers (1.128622ms)
+✔ runtime waits for finalized seed height and permanently quarantines a released seed across restart (64.727183ms)
+✔ lastEntryId detects a complete purchase omitted by both providers (21.06957ms)
+✔ settlement checks the full pot and no-winner rollover even when both providers omit logs (26.352508ms)
+✔ JSON-RPC client validates requests, envelopes, size and timeout without network access (9.283254ms)
+✔ finalized purchase registers in the real SessionStore and a reorg quarantines it (99.887743ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1645.487774
+
+$ node backend/store/check.mjs
+✔ v1 database migrates to v4 once, preserving legacy evidence and digests across restarts (62.661857ms)
+✔ fresh database is created at v4 and newer schemas are refused (15.900838ms)
+✔ v4 store refuses to be opened by the frozen v1 code (12.486899ms)
+✔ v2 staged database keeps held events and never re-admits legacy purchases (27.159507ms)
+✔ finalized purchase and seed binding reject untrusted promotions and rerolls (30.286248ms)
+✔ claim has one row across independent concurrent writers and identical retries (272.982269ms)
+✔ durable stage, witness ACK and seal implement the protocol callbacks across restarts (51.589526ms)
+✔ checkpoint sequence is the applied prefix and tick refers to next engine tick (25.823247ms)
+✔ different score digests race once per role and stay reserved after restart (523.715509ms)
+✔ corruption of an input, receipt or manifest blocks export and signing (45.231598ms)
+✔ weekly ranking uses verified meters and numeric entry-ID ties; reorg revokes without deleting proof (127.170261ms)
+✔ supervisor recovery fences old writers without consuming a player reconnect (41.38038ms)
+✔ committed state survives process exit; uncommitted changes are discarded (260.900078ms)
+✔ checkpoint receipts have constant-size hashes and bounded archival protects unsettled evidence (187.12919ms)
+✔ private signer journal persists before KMS and survives a KMS failure (52.090353ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2025.965966
+
+$ node backend/admission/check.mjs
+✔ persists only hashed sessions and encrypted seeds, verifies issued quotes, and opens finalized game seeds (158.808259ms)
+✔ checks nonce, origin, client and chain before reserving a signature attempt (46.884201ms)
+✔ bounds failed attempts and rejects an altered SIWE message (34.274031ms)
+✔ enforces challenge and session TTL, storage capacity, and expiry cleanup (72.641393ms)
+✔ charges global, client and wallet limits for distinct callers and invalid submissions (22.347682ms)
+✔ caps game quotes at the finality-plus-play deadline, Royal before cutoff, skins before epoch end (133.537979ms)
+✔ requires fresh agreed finality and rechecks before releasing a slow signature (90.642212ms)
+✔ fails closed on custody, policy approvals and independent evidence (51.535725ms)
+✔ across service instances, one proof creates one session and one scope signs once (53.697613ms)
+✔ recovery matches known Ethereum addresses and rejects noncanonical signatures (5.827967ms)
+✔ refuses a populated legacy plaintext seed database (15.801912ms)
+✔ blocks bad authority signatures and caps expiry at the earliest approval (55.645698ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 896.386861
+
+$ node services/projections/check.mjs
+✔ all public read endpoints are mounted through the real API contract; paid gate stays closed (84.744093ms)
+✔ strict bodies, no query credential aliases, origin checks, output bounds and shared quota (2.192032ms)
+✔ projection extension preserves redaction, response size caps and the base API request quota (2.580138ms)
+✔ landed HTTP request pipeline serves mounted reads with bounded in-memory streams (no sockets) (39.265693ms)
+✔ absent services, initial sync, catch-up and stale indexer are explicit; no fictitious balances (68.927604ms)
+✔ tied and zero scores rank by numeric entry ID; pages distinguish pending and finalized (146.931684ms)
+✔ zero metre score wins full pot; only actual events populate Hall of Fame and rollover history (64.958706ms)
+✔ Sunday 20:00 UTC windows, Royal expiration and all 20 permanent skins (95.062103ms)
+✔ arcade-only Distributed accounting is exact, attributed to the payer, duplicate-safe and persistent (42.688048ms)
+✔ finalized reorg removes awards, inventory, sink, scores, winners and rolls back across bounded pages (76.359001ms)
+✔ tampered cache pin fails closed (34.400699ms)
+✔ identical event redelivery is a no-op; conflicting duplicate rolls back the whole bounded batch (57.711554ms)
+✔ independent terminal replay, dual signatures, pending/finalized labels and achievement idempotency (211.797025ms)
+✔ unsigned public metadata, forged signature, missing peer and substituted runtime evidence cannot earn awards (81.807639ms)
+✔ seed-only reorg withdraws paid awards even when the canonical purchase survives (76.010911ms)
+✔ conflicting canonical score cannot promote a pending terminal achievement (82.978019ms)
+✔ bounded terminal discovery keeps incomplete evidence in a durable retry queue (76.558474ms)
+✔ actual engine death awards once; identical retries and local import are idempotent (5.690129ms)
+✔ metre thresholds use actual millimetres, Royal use needs entitlement, no economic grants exist (0.383157ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1887.6353
+
+$ node services/settlement/check.mjs
+ok canonical replay, zero-score attestation, signer/contract/eligibility refusals, permissionless relay and terminal sweep
+ok write-before-send, lost ACK, restart, fee replacement, unfinalized reorg, external relay, lower-ID ties and 1s observed inclusion margin
+ok exact close boundary, public censorship/late evidence and finalized full-pot zero-score payout
+ok sequential finalized catch-up and no-winner rollover including carried pot
+ok permissionless same-block settlement race reconciled from parent state and ordered logs
+ok wrong pot rejection and finalized reorg quarantine
+ok wrong external signing key and unknown pending nonce rejected before send
+ok authenticated external signer, expired nonce cancellation and subsequent settlement
+deadline margin: checkpoint to close 300s configured, inclusion 1s minimum in shortened offline cases; suite 1246ms
+canonical-recovery: PASS; real SQLite sinks, simulated adversarial RPC chain. No live-chain or release approval.
+PASS step test/canonical-recovery/check.mjs (exit 0)
+
+Running test/evidence-transport/check.mjs
+ok maximum envelope over HTTP through replay-verifier and score-authority (MAX_RUN_TICKS=432000, 20 inputs/s) (14563 ms): runtime 15.8 MiB in 64 pages, witness 10.3 MiB in 42 pages; max response 262377 B
+ok valid small transfer and exact reassembly; deterministic manifest root (334 ms)
+ok altered, mixed-session, reordered and duplicate pages are rejected (926 ms)
+ok manifest tampering: root, dropped/duplicated/reordered page entries, wrong session or domain (746 ms)
+ok a self-consistent manifest whose binding lies about the document is refused after reassembly (71 ms)
+ok in-flight alteration fails HMAC; truncated and oversized responses are bounded while reading (133 ms): endless stream cancelled after 0.0 MiB written by the server (socket buffers), client kept <= 524288 B
+ok post-reorg: pages of a superseded manifest are refused; client restarts and never mixes manifests (605 ms)
+ok cancellation and deadlines (controlled clock) stop all further requests (65 ms)
+ok interrupted transfer retries the page; server restart mid-transfer resumes against the same root (295 ms)
+ok concurrent requests: builds are serialized, excess is refused with BACKPRESSURE and clients back off to completion (1028 ms): 12 concurrent sessions, peak builds 1, shed 29 requests, 12 builds
+ok live seed privacy: an unsealed witness record and a live runtime session never leave (22 ms)
+MEASURE {"maxRunTicks":432000,"inputs":144000,"runtimeDocumentBytes":16588015,"witnessRecordBytes":10796981,"runtimePages":64,"witnessPages":42,"requests":[65,127,43],"retries":[0,62,0],"maxResponseBytes":262377,"pageTargetBytes":262144,"pageCeilingBytes":524288,"msReplayVerifierRuntime":1070,"msScoreAuthorityRuntime":1601,"msScoreAuthorityWitness":979,"peakRssDeltaMiB":135.6,"peakHeapDeltaMiB":100.4,"witnessSealedAtControlledMs":7200005}
+11/11 evidence-transport checks passed
+ok valid end-to-end: live witness, independent chain, replay, one digest, two role signatures recover on-chain roles (334 ms): 42 m, 348 ticks, 0 inputs, royalUsed=true; 184 m, 1364 ticks, 22 inputs, royalUsed=false
+ok forged distance and forged runtime terminal evidence are rejected (77 ms)
+ok forged seed: secret, derived seed, block hash and commitment (87 ms)
+ok modified checkpoints are rejected (73 ms)
+ok missing or substituted witness chain: runtime export alone is never trusted (177 ms)
+ok accelerated, backdated, forked and over-rate inputs are refused before ACK (489 ms)
+ok duplicate conflicting signatures: one durable digest per session, wrong-key signatures and peer conflicts refused (225 ms)
+ok reorgs: entry block replaced, seed block replaced or not yet finalized (719 ms)
+ok real chain adapter: two agreeing JSON-RPC providers, entryOf + AdmissionConsumed + finalized seed block (23 ms)
+ok authenticated transports: peer identity, replay protection, forged responses, absent providers unavailable, role isolation (17 ms)
+ok maximum-length replay duration is bounded and measured (774 ms): engine 882924 ticks/s, link 14980 events/s; MAX_RUN_TICKS=432000 (2 h) with 144000 events -> replay 0.5 s + chain 19.2 s + digest 0.6 s = 20.3 s on this machine
+11/11 verifier checks passed
+Limits: valid bots that play within real-time bounds and colluding signer operators (both keys, or runtime+witness operator) are NOT eliminated.
+Verified 19 pinned ws 8.23.1 files (offline).
+✔ unprovisioned free play, immutable economics and structured readiness remain available (58.71367ms)
+✔ real SIWE login is wallet-bound, single-use, CSRF-bound, expiring and revocable (186.452576ms)
+✔ origin, login CSRF, IP binding and URL credential attacks fail before signature recovery (65.638428ms)
+✔ schema and byte limits reject duplicate keys, bad UTF8, bad JSON, wrong chain and excess events before work (146.217488ms)
+✔ global, client, auth-specific and concurrent limits run before signature recovery (74.219688ms)
+✔ paid-gate revocation cannot be bypassed through HTTP, WS, headers or asserted request flags (138.661437ms)
+✔ wrong wallet cannot read or control another paid run even with its runtime bearer (163.519097ms)
+✔ real witness and local durable commit precede ACK; witness failure never acknowledges inputs (138.697343ms)
+✔ WS close cleans binding, disconnects once, reconnect rotates generation and refresh rotates bearer (146.304119ms)
+✔ SIWE renewal reauthenticates the same live WS without consuming a reconnect or reviving (141.341523ms)
+✔ monotonic session expiry survives a backwards wall clock (76.885638ms)
+✔ failed or retrospective witness anchors cannot be bypassed by reconnect/refresh (143.261246ms)
+✔ peer HMAC routes use real runtime and verifier, with role isolation and no live seed disclosure (166.425667ms)
+✔ authenticated witness append schema is bounded and preserves the actual hash chain (65.571695ms)
+✔ WS auth, queue, capacity, huge messages and injected backpressure are bounded (119.570009ms)
+✔ unknown adapter errors and accidental seed/custody returns are sanitized (114.975149ms)
+✔ real HTTP serves free mode; enforces origin, content types, length, chunks and CORS (71.891972ms)
+✔ real HTTP SIWE challenge/login/session/logout never exposes the admission bearer (199.741716ms)
+✔ real WS attaches, carries ordered ACKs/snapshots, cleans disconnect and reconnects (225.713901ms)
+✔ WS rejects origin attacks, URL tokens and unauthenticated messages (81.161459ms)
+✔ real WS remains live across same-wallet SIWE renewal and closes on logout (150.428529ms)
+✔ HTTP timeout keeps its concurrency slot until the actual pending adapter completes (55.875108ms)
+✔ RFC 6455 UTF8, fragmentation, ping/pong and oversized frames are handled by vendored ws (86.252026ms)
+✔ raw WS rejects unmasked and 64-bit oversized frame declarations without reading payload (80.309545ms)
+✔ short configured auth and request deadlines free unused sockets and request slots (314.105662ms)
+✔ public cleartext binds are refused; trusted proxy headers cannot bypass per-client quotas (6.156702ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3628.515682
+ok finalized entryBlock+2, one seed, wallet ownership, redaction and terminal-only authenticated evidence (257.8 ms)
+ok bearers are hashed, expiring, wallet/session/generation bound; wallet refresh rotates (57.1 ms)
+ok exact witnessed tick assignment, atomic invalid batches, bounded/out-of-order/backdated inputs and replay equality (249.2 ms)
+ok ACK ordering: staged SQLite -> independent durable witness -> local receipt -> client (57.2 ms)
+ok witness outage/disagreement/timeout: no ACK, halt admission, retry exact staged root (189.9 ms)
+ok disconnect simulation advances; one player reconnect; expiry never silently qualifies (274.1 ms)
+ok independent infrastructure recovery after player reconnect: no extra Royal life, no time rewind (456.9 ms)
+ok recovery clock proof required, lease fences, and stale generations cannot write (82.0 ms)
+ok monotonic tick timing survives wall clock steps; unsafe clocks halt admission and qualification (93.5 ms)
+ok timer and SQLite errors are caught, loops do not overlap, staged input survives transient commit fault (69.7 ms)
+ok weekly cutoff catches up to exact tick; late recovered/relayed runs held, never silently promoted (112.0 ms)
+ok unsealed terminal never reveals secrets; exact terminal manifest recovers after witness outage (117.7 ms)
+ok storage protection, legacy quarantine and configured capacity fail closed (38.7 ms)
+ok SIGKILL after a durable witnessed input; new worker independently recovers exact transcript (266.5 ms)
+ok late witness completion cannot commit after timeout releases the session lock (71.4 ms)
+ok ambiguous committed input/checkpoint/finish responses reconcile without transcript forks (71.8 ms)
+ok conflicting witness roots latch admission until exact reconciliation, not a health response (45.3 ms)
+ok SIGKILL during reconnect, staged input, and terminal prepare: durable recovery is generation/life safe (2234.2 ms)
+ok backward monotonic clock is caught; expired transport cannot finish as a paid winner (93.3 ms)
+ok landed admission adapter binds custody to finalized indexed facts and current readiness (18.7 ms)
+ok concurrent workers claim one entry once; per-session pending request queues are bounded (56.2 ms)
+ok clock drift before the first session prevents entry consumption (24.8 ms)
+BENCHMARK {"sessions":10,"loops":120,"loopP50Ms":2.358,"loopP99Ms":22.176,"maxLoopMs":22.473,"inputAckP99Ms":5.926,"simulatedTicks":1200,"maxBacklogTicks":0}
+BENCHMARK {"sessions":50,"loops":120,"loopP50Ms":6.024,"loopP99Ms":30.28,"maxLoopMs":31.933,"inputAckP99Ms":8.38,"simulatedTicks":6000,"maxBacklogTicks":0}
+BENCHMARK {"realtimeMs":2028.97,"sessions":50,"minTicks":120,"maxTicks":120,"loops":113,"maxLoopMs":29.769,"maxBacklogTicks":0}
+ok real measured throughput: witnessed SQLite FULL inputs/checkpoints and a short live scheduler (4778.5 ms)
+runtime check: 23/23 passed
+PASS node --check services/verifier/evidence-pages.mjs (99 ms)
+PASS node --check services/verifier/transport.mjs (100 ms)
+PASS node --check services/verifier/service.mjs (72 ms)
+PASS node --check services/api/peers.mjs (94 ms)
+PASS node test/evidence-transport/transport.test.mjs (19043 ms)
+PASS node services/verifier/check.mjs (6110 ms)
+PASS node services/api/check.mjs (3829 ms)
+PASS node backend/runtime/check.mjs (9999 ms)
+evidence-transport check passed (not a release approval)
+PASS step test/evidence-transport/check.mjs (exit 0)
+
+Running test/integration/check.mjs
+PASS site: 71 public files, 1712595 bytes
+PASS source and built resource graph, HTTP media, security headers and null-config guest mode (71 public files)
+PASS local chain-1 EVM: signed purchases, independent role processes and witness, two attestations, relay, full pot, Royal revive and expiry, persistent skin
+PASS readiness and backpressure: missing settings, approvals, storage, witness, custody, signer, eligibility, broadcast and pre-ACK concurrency
+✔ v1 database migrates to v4 once, preserving legacy evidence and digests across restarts (37.14788ms)
+✔ fresh database is created at v4 and newer schemas are refused (14.60891ms)
+✔ v4 store refuses to be opened by the frozen v1 code (11.233703ms)
+✔ v2 staged database keeps held events and never re-admits legacy purchases (25.315397ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 231.936378
+MAINNET FORK NOT RUN: supply IMD_FORK_RPC for the pinned historical conformance test.
+PASS step test/integration/check.mjs (exit 0)
+
+Running web/js/chain/check.mjs
+ok   pinned.mjs is in sync with deployments/compiled (build-pinned --check)
+ok   selectors match compiled methodIdentifiers
+ok   EIP-712 admission digest equals backend/protocol implementation
+ok   SIWE expected message equals backend challengeMessage byte-for-byte
+ok   only valid MetaMask/Rabby announcements are listed; no prompt on discovery
+ok   rdns impersonation (second provider object for io.metamask) is refused
+ok   uuid re-announced with another provider object is refused
+ok   connect is explicit; wrong chain detected, user switch to chain 1, account/chain/disconnect events
+ok   absent configuration: repository chain-1 descriptor (all null) is refused
+ok   verified deployment reads immutables, token identity, decimals and 1/5/10 IMD prices
+ok   code / immutable / role / rules / price / chain mismatches are refused
+ok   closed server gates: no signature and no transaction path
+ok   SIWE: wrong domain, wrong chain, wrong/altered nonce, wrong wallet and expired challenges are refused
+ok   SIWE: rejected signature and declined confirmation leave the client signed out
+ok   quote validation: ledger, digest, epoch, rules, scope, signature authority, expiry
+ok   quote request for a price/action outside the signed scope is refused by the API
+ok   account change mid-purchase aborts before any further wallet request
+ok   account change between approval and purchase aborts the purchase
+ok   declined confirmation sends nothing
+ok   successful game entry lifecycle: exact 1 IMD approval, simulation, receipt, finality, indexer entry
+ok   skin (5 IMD) and Royal (10 IMD) purchases finalize into on-chain inventory
+ok   reverted purchase receipt is reported as PURCHASE_REVERTED, never success
+ok   replaced purchase transaction is resolved from on-chain nonce consumption
+ok   insufficient balance is refused before any approval
+ok   paid runtime: auth frame, start, witness-ACKed inputs, lost ACK -> reconnect -> same-seq retry
+ok   paid runtime refuses to start while gates are closed or signed out
+
+26 passed, 0 failed
+PASS step web/js/chain/check.mjs (exit 0)
+
+Running web/js/swap/check.mjs
+ok   pool id = keccak(abi.encode(PoolKey)) = cast vector = pinned
+ok   V4Quoter.quoteExactOutputSingle calldata = cast vector
+ok   Universal Router execute calldata = cast vector and verifies
+ok   abi codec round-trips and rejects non-canonical data
+ok   guard: wrong recipient -> PLAN_MISMATCH
+ok   guard: unknown hook -> UNKNOWN_HOOK
+ok   guard: flagged/extra command -> PLAN_MISMATCH
+ok   guard: deadline/amount/max mismatch -> PLAN_MISMATCH
+ok   max input rounds up and slippage is bounded
+ok   recipient validation
+ok   decimal units without floats
+ok   recorded runtime code matches pinned code hashes
+ok   no static price or quote value in client source
+ok   readiness: no policy / disabled / no approval / not eligible / eligibility error / wrong chain
+ok   route: wrong chain id / unexpected code -> refused
+ok   quote: requires max ETH, enforces cap, binds live block
+ok   execute: stale (time, blocks, superseded), account change, missing confirm
+ok   execute: failed simulation never reaches the wallet; declined confirm sends nothing
+ok   execute: submits exactly the verified plan and checks the receipt
+ok   receipt: output mismatch / wrong pool / wrong recipient / extra transfer / revert
+ok   scope: delivered files compact, no network imports
+offline: 21 passed, 0 failed
+mainnet fork swap: UNAVAILABLE (SWAP_FORK_RPC_URL not set) — not run, not a pass
+PASS step web/js/swap/check.mjs (exit 0)
+
+Running web/tests/app/check.mjs
+ok   every element id used by main.mjs and app/ui.mjs exists exactly once in index.html
+ok   CSP is explicit, allowlisted, and compatible with every built path
+ok   copy is truthful: no burn / coming-soon text; sink disclosure present
+ok   gated controls are disabled in markup and live status is accessible
+ok   no code path requests wallet accounts at load
+ok   tampered practice storage is rejected record by record
+ok   tampered achievements storage is rejected; practice cannot hold royal-revive
+ok   catalogue: 20 permanent skins at 5 IMD, entry 1, Royal 10, 50/25/25 split; inventory only from chain
+ok   paid gate: closed for every missing piece, open only on paid:true
+ok   week calendar matches RunArcade (Sunday 20:00 UTC, entries close 19:30)
+ok   site config: empty or unsafe values mean not connected
+ok   mounted app: free play without configuration, no wallet prompt, gated controls disabled
+     ℹ pass 22
+ok   legacy practice suite passes (node --test web/tests/practice.test.mjs)
+
+13 passed, 0 failed
+PASS step web/tests/app/check.mjs (exit 0)
+
+Running web/tests/native/check.mjs
+ok   practice owner: keyboard starts practice, engine ticks locally, scene audio and presentation mounted
+ok   paid start: gate + finalized entry + WS auth/start contract; practice yields and stops ticking
+ok   keyboard and trusted touch go only to createPaidRunClient as ordered edges; untrusted/meta keys do nothing
+ok   only validated, whitelisted server snapshots are rendered through RuntimeViewFeed; HUD and world from server
+ok   lost ACK: the same seq/action/clientTick is retried until acknowledged; no new seq or tick invented
+ok   WS closure: one reconnect on a new authenticated socket, generation advances, unacked retried, stale generation refused
+ok   same-wallet SIWE renewal re-authenticates the same socket; a different wallet invalidates
+ok   tab suspension: not a pause, held edges released, hidden presses dropped, immediate snapshot on return
+ok   terminal: server death -> authoritative result, finality copy, no inputs, explicit return to practice
+ok   terminal cutoff: inputs stop at the server cutoff and the state says so
+ok   account change mid-run: run control dropped, inventory/Royal/equipment/claims cleared, late replies cannot restore
+ok   chain change and provider disconnect also invalidate the paid run
+ok   late paid start reply after invalidation does not take the stage back
+ok   result view whitelists runtime result states
+ok   app check passes (web/tests/app/check.mjs)
+ok   render check passes (web/tests/render/check.mjs)
+ok   chain check passes (web/js/chain/check.mjs)
+
+17 passed, 0 failed
+✔ key map: Space/ArrowUp/W jump (1), ArrowDown/S duck (2) (1.423874ms)
+✔ a tap between two ticks still reaches exactly one tick (0.257261ms)
+✔ held duck stays on every tick until released; jump+duck combine (0.255749ms)
+✔ key repeat does not re-latch, releaseAll clears everything (0.265788ms)
+✔ bindControls: keyboard and touch pads drive the mask; start press is not sent as a jump (2.563888ms)
+✔ HUD formats meters, m/s and time (40.522336ms)
+✔ HUD state per phase (0.825344ms)
+✔ personal best and top-10 practice ranking persist (2.31886ms)
+✔ start calls createRun(seed, royal=false) and runs 60 ticks per second (1.582732ms)
+✔ fixed step: long stalls are capped, never more than MAX_TICKS_PER_FRAME per frame (0.506858ms)
+✔ render interpolation blends height and obstacle x by id (0.38486ms)
+✔ buttons reach stepRun: jump then held duck (0.661317ms)
+✔ visibility pause freezes the run; resume has a countdown before ticks (0.466223ms)
+✔ death records score + personal best; one-tap replay after grace with a fresh seed (0.916817ms)
+✔ engine that mutates state in place still interpolates correctly (0.457566ms)
+✔ character frames: 4 run, 2 duck, rise, fall (0.477063ms)
+✔ worlds evolve every 500 m and wrap (0.162034ms)
+✔ cue lookup uses cues.json [startMs,endMs] with aliases (0.271568ms)
+✔ frame meter reports fps and long frames (0.653252ms)
+✔ index.html: headline, slogan, Play practice and playfield come first (0.297537ms)
+✔ main.mjs resolves engine and media relative to the page as ../game and ../media (0.66782ms)
+✔ merged tree: real game/engine.mjs drives a practice session (12.773615ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 80.019453
+FAIL Firefox shared 120 ms media clock sample; separate native clock probe passed with a mock audio sink.
+UNAVAILABLE webkit ║ Host system is missing dependencies to run browsers. ║
+PASS offline regressions and source-bound native evidence. Physical devices were not tested.
+PASS step web/tests/native/check.mjs (exit 0)
+
+Running web/tests/panels/check.mjs
+ok   epoch serialization: decimal string accepted by the real route; a JSON number is refused (400 INVALID_ARGUMENT)
+ok   real SQLite Projections over the FakeChain indexer accept the serialized epoch (no transport cast)
+ok   leaderboard: verified-only rows, numeric entry-ID ties, pagination with snapshot, cursor-stale restart
+ok   envelope states: ok / stale / reorged / unavailable / error / unreachable / not-connected are distinct
+ok   mounted panels (ok): jackpot, verified ranking + load more, hall of fame, history; wallet panels after connect
+ok   mounted panels (stale): leaderboard, jackpot, inventory, history, runs and achievements say so explicitly
+ok   mounted panels (reorg): leaderboard, jackpot, inventory, history, runs and achievements say so explicitly
+ok   mounted panels (unavailable): leaderboard, jackpot, inventory, history, runs and achievements say so explicitly
+ok   mounted panels (throw): leaderboard, jackpot, inventory, history, runs and achievements say so explicitly
+ok   not configured: no projection or policy fetch, every panel says Not connected
+ok   swap: no policy (default page) stays unavailable; no quote control, no RPC beyond connect
+ok   swap policy validation: route pin mismatch, unknown/secret keys, bad schema, unreachable, disabled
+ok   swap with a valid test policy: eligibility, inputs, live quote, refusal, stale quote, simulation failure, confirm, receipt verification
+ok   swap: not-eligible wallet and account/chain change cancel the quote; late execution sends nothing
+ok   source: no fixed quote/price, no invented approval, mainnet pins unchanged, policy schema documented
+ok   prior suite passes: web/tests/app/check.mjs
+ok   prior suite passes: web/tests/session/check.mjs
+ok   prior suite passes: web/js/swap/check.mjs
+
+untested here: live wallet extension (MetaMask/Rabby) in a real browser; mainnet-fork swap (web/js/swap/check.mjs fork step needs SWAP_FORK_RPC_URL + anvil); Sepolia transactions; production projection deployment and published swap policy/eligibility service
+18 passed, 0 failed
+PASS step web/tests/panels/check.mjs (exit 0)
+
+Running web/tests/render/check.mjs
+ok  look-ahead is 800 px on every aspect ratio (incl. portrait), letterboxed
+ok  every kind/world/frame has art covering exactly the engine rectangle (opaque bounds, crop solid bounds)
+ok  obstacle draw plans place art on the engine rect (bottom30 gap kept clear), per-world, animated
+ok  renderer draws engine rect with crop and never beyond the 800 px view
+ok  character anchor (32,60), actual skin row, Royal is an overlay not a row
+ok  pose: vyQ8 rise/fall, metadata frame timing scaled by speed (>=45 ms), landing restarts run-1
+ok  worlds at 0/400/1000 m, final world retained, ratios and horizon alignment
+ok  real engine: snapshots carry pose fields, never seeds; paid and practice views are alike
+ok  reduced motion freezes obstacle animation and effects; no network/seed use in render
+ok  every emitted event maps to an available cue; death precedes best; mute and unlock
+ok  terminal presentation animates over a fixed engine snapshot and then settles
+ok  focused controls keep native activation and the game retains keyboard and touch input
+ok  existing brand, character, obstacle, background, music and SFX packs resolve locally
+ok  pending audio starts survive scene changes, hidden tabs and rapid sound toggles
+render check passed (14 groups)
+PASS step web/tests/render/check.mjs (exit 0)
+
+Running web/tests/session/check.mjs
+ok   practice owner: keyboard starts practice, engine ticks locally, scene audio and presentation mounted
+ok   paid start: gate + finalized entry + WS auth/start contract; practice yields and stops ticking
+ok   keyboard and trusted touch go only to createPaidRunClient as ordered edges; untrusted/meta keys do nothing
+ok   only validated, whitelisted server snapshots are rendered through RuntimeViewFeed; HUD and world from server
+ok   lost ACK: the same seq/action/clientTick is retried until acknowledged; no new seq or tick invented
+ok   WS closure: one reconnect on a new authenticated socket, generation advances, unacked retried, stale generation refused
+ok   same-wallet SIWE renewal re-authenticates the same socket; a different wallet invalidates
+ok   tab suspension: not a pause, held edges released, hidden presses dropped, immediate snapshot on return
+ok   terminal: server death -> authoritative result, finality copy, no inputs, explicit return to practice
+ok   terminal cutoff: inputs stop at the server cutoff and the state says so
+ok   account change mid-run: run control dropped, inventory/Royal/equipment/claims cleared, late replies cannot restore
+ok   chain change and provider disconnect also invalidate the paid run
+ok   late paid start reply after invalidation does not take the stage back
+ok   result view whitelists runtime result states
+ok   app check passes (web/tests/app/check.mjs)
+ok   render check passes (web/tests/render/check.mjs)
+ok   chain check passes (web/js/chain/check.mjs)
+
+17 passed, 0 failed
+PASS step web/tests/session/check.mjs (exit 0)
+
+Running offline Forge
+No files changed, compilation skipped
+
+Ran 1 test for test/audit-contracts/ContractAudit.t.sol:ContractAuditInvariant
+[PASS]
+ContractAuditInvariant invariants:
+[PASS] invariant_BackedAndConserved
+[PASS] invariant_SplitExact
+ ContractAuditInvariant invariants (runs: 48, calls: 1920, reverts: 138)
+
+╭--------------+-----------+-------+---------+----------╮
+| Contract     | Selector  | Calls | Reverts | Discards |
++=======================================================+
+| AuditHandler | absorb    | 232   | 0       | 0        |
+|--------------+-----------+-------+---------+----------|
+| AuditHandler | buyEntry  | 256   | 0       | 0        |
+|--------------+-----------+-------+---------+----------|
+| AuditHandler | buyRoyal  | 254   | 132     | 0        |
+|--------------+-----------+-------+---------+----------|
+| AuditHandler | buySkin   | 231   | 6       | 0        |
+|--------------+-----------+-------+---------+----------|
+| AuditHandler | donate    | 233   | 0       | 0        |
+|--------------+-----------+-------+---------+----------|
+| AuditHandler | elapse    | 241   | 0       | 0        |
+|--------------+-----------+-------+---------+----------|
+| AuditHandler | score     | 229   | 0       | 0        |
+|--------------+-----------+-------+---------+----------|
+| AuditHandler | settleOne | 244   | 0       | 0        |
+╰--------------+-----------+-------+---------+----------╯
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 636.58ms (632.24ms CPU time)
+
+Ran 24 tests for test/audit-contracts/ContractAudit.t.sol:ContractAuditPoC
+[PASS] testFuzz_REG_Conservation(uint256) (runs: 256, μ: 2696676, ~: 2695771)
+[PASS] test_POC_CR03_LateEntryFullRunCannotBeScored() (gas: 599492)
+[PASS] test_POC_CR05_RevertingPayoutFreezesAllLaterWeeks() (gas: 771939)
+[PASS] test_POC_CR06_DeveloperMayWin() (gas: 662550)
+[PASS] test_POC_F01_CeilingTieGoesToEarlierColluder() (gas: 1101213)
+[PASS] test_POC_F01_CollusionArbitraryWinner() (gas: 1211466)
+[PASS] test_POC_F02_LateDeliveredSignaturesRejected() (gas: 577924)
+[PASS] test_POC_F02_WithholdAllForcesRollover() (gas: 913912)
+[PASS] test_POC_F02_WithholdingBestScoreLowerWins() (gas: 1086907)
+[PASS] test_POC_F03_ResaltedKnownSeedAccepted() (gas: 839951)
+[PASS] test_POC_F03_SeedOpeningNeverCheckedOnChain() (gas: 649278)
+[PASS] test_REG_CR01_MaliciousVerifierRejected() (gas: 6117471)
+[PASS] test_REG_CR04_RepeatedCommitmentRejected() (gas: 900742)
+[PASS] test_REG_F00_F09_RoleSeparation() (gas: 2304243)
+[PASS] test_REG_F03_SeedRulesAndBounds() (gas: 1022060)
+[PASS] test_REG_F04_DomainSeparation() (gas: 3263520)
+[PASS] test_REG_F04_Malleability() (gas: 192201)
+[PASS] test_REG_F05_F07_F11_EconomicsAndSink() (gas: 1282122)
+[PASS] test_REG_F08_SingleUse() (gas: 1189787)
+[PASS] test_REG_F10_RoyalPersistenceAndExpiry() (gas: 1629279)
+[PASS] test_REG_F12_F15_LiabilitiesAndReentrancy() (gas: 1367218)
+[PASS] test_REG_F13_CutoffsTiesRollover() (gas: 2768721)
+[PASS] test_REG_F14_NoAdminSurface() (gas: 317327)
+[PASS] test_REG_F14_PermissionlessSettlement() (gas: 791964)
+Suite result: ok. 24 passed; 0 failed; 0 skipped; finished in 996.64ms (995.07ms CPU time)
+
+Ran 43 tests for test/arcade/RunArcade.t.sol:RunArcadeTest
+[PASS] testAdmissionExpiryInclusive() (gas: 505858)
+[PASS] testAdmissionMutationsAndReplay() (gas: 789830)
+[PASS] testAllPricesExactSplit() (gas: 1222889)
+[PASS] testCR01PermissiveVerifierWouldAdmitUnsigned() (gas: 564026)
+[PASS] testCR04ReusedSeedCommitmentRejectedAtomically() (gas: 912702)
+[PASS] testConstantsAndRoles() (gas: 81388)
+[PASS] testConstructorAcceptsExactVerifierRuntime() (gas: 2689716)
+[PASS] testConstructorRejectsExtendedLookalikeCode() (gas: 1182672)
+[PASS] testConstructorRejectsLookalikeRules() (gas: 592004)
+[PASS] testConstructorRejectsPermissiveVerifier() (gas: 592003)
+[PASS] testDeveloperCanPurchase() (gas: 517472)
+[PASS] testDonationAccounting() (gas: 1239768)
+[PASS] testEntryIdsMonotonic() (gas: 1856308)
+[PASS] testFalseTransferFromReverts() (gas: 478626)
+[PASS] testFalseTransferReverts() (gas: 512203)
+[PASS] testFeeTokenReverts() (gas: 531962)
+[PASS] testFuzzConservation(uint8,uint256) (runs: 256, μ: 1460417, ~: 1316820)
+[PASS] testMainnetRejectsAlternateToken() (gas: 1141417)
+[PASS] testMultiweekRolloverNoLoss() (gas: 1633281)
+[PASS] testNoAdminSurface() (gas: 114848)
+[PASS] testPayerSurchargeReverts() (gas: 532902)
+[PASS] testReentrancyBlocked() (gas: 1002374)
+[PASS] testRejectedTransferDoesNotConsumeSeedCommitment() (gas: 426529)
+[PASS] testRejectsBadRoles() (gas: 2943740)
+[PASS] testRoyalWeeklyNoStackingSnapshot() (gas: 2332004)
+[PASS] testScoreCeilingUsesRuntimeBounds() (gas: 741776)
+[PASS] testScoreDeadlineStrictBeforeClose() (gas: 1129361)
+[PASS] testScoreMutationsAndReplay() (gas: 1182392)
+[PASS] testSepoliaAcceptsAlternateToken() (gas: 3445372)
+[PASS] testSettleFailedPayoutReverts() (gas: 887680)
+[PASS] testSettlePaysWholePotOnce() (gas: 1541234)
+[PASS] testSettlementSupplyChangeReverts() (gas: 943239)
+[PASS] testShortDeveloperPaymentReverts() (gas: 584973)
+[PASS] testShortSinkPaymentReverts() (gas: 583735)
+[PASS] testSkinAndRoyalDoNotConsumeSeedCommitment() (gas: 348380)
+[PASS] testSkinsOnceAndBounds() (gas: 5988448)
+[PASS] testSupplyChangeOnCollectionReverts() (gas: 536260)
+[PASS] testSupplyChangeOnDeveloperPaymentReverts() (gas: 588151)
+[PASS] testSupplyChangeOnSinkPaymentReverts() (gas: 560722)
+[PASS] testTieLowerEntryWinsRegardlessOfOrder() (gas: 2036592)
+[PASS] testUnsignedAdmissionAndScoreRejected() (gas: 885669)
+[PASS] testWrongEpochAndCutoff() (gas: 925576)
+[PASS] testZeroMeterScoreStillWins() (gas: 710115)
+Suite result: ok. 43 passed; 0 failed; 0 skipped; finished in 557.04ms (555.49ms CPU time)
+
+Ran 13 tests for test/RunVerifier.t.sol:RunVerifierTest
+[PASS] testAdmissionBindsEveryField() (gas: 206991)
+[PASS] testCurrentRulesVectors() (gas: 143395)
+[PASS] testExpiryBoundary() (gas: 91751)
+[PASS] testFuzzAdmission((address,uint8,uint256,uint256,uint256,uint256,bytes32,bytes32,bytes32,bytes32)) (runs: 256, μ: 45951, ~: 45970)
+[PASS] testFuzzScore((address,bytes32,uint256,uint256,bool,bytes32,bytes32,bytes32,uint256)) (runs: 256, μ: 70755, ~: 70756)
+[PASS] testInvalidRoles() (gas: 50074)
+[PASS] testLegacyV2DigestsAndSignaturesRejected() (gas: 54794)
+[PASS] testNoncanonicalSignatures() (gas: 166426)
+[PASS] testScoreBindsEveryField() (gas: 210690)
+[PASS] testScoreSessionIdIsEntryId() (gas: 648)
+[PASS] testSeedVectors() (gas: 52180)
+[PASS] testSwappedDuplicatedAndCrossTypeSignatures() (gas: 137300)
+[PASS] testWrongLedgerAndChain() (gas: 101227)
+Suite result: ok. 13 passed; 0 failed; 0 skipped; finished in 253.51ms (252.89ms CPU time)
+
+Ran 4 test suites in 2.46s (2.44s CPU time): 81 tests passed, 0 failed, 0 skipped (81 total tests)
+PASS step offline Forge (exit 0)
+
+Running Node functional and regression tests
+Running 26 test files with node --test; test/evidence-transport/transport.test.mjs runs in test/evidence-transport/check.mjs
+TAP version 13
+# Subtest: persists only hashed sessions and encrypted seeds, verifies issued quotes, and opens finalized game seeds
+ok 1 - persists only hashed sessions and encrypted seeds, verifies issued quotes, and opens finalized game seeds
+  ---
+  duration_ms: 156.693956
+  type: 'test'
+  ...
+# Subtest: checks nonce, origin, client and chain before reserving a signature attempt
+ok 2 - checks nonce, origin, client and chain before reserving a signature attempt
+  ---
+  duration_ms: 58.598654
+  type: 'test'
+  ...
+# Subtest: bounds failed attempts and rejects an altered SIWE message
+ok 3 - bounds failed attempts and rejects an altered SIWE message
+  ---
+  duration_ms: 37.256715
+  type: 'test'
+  ...
+# Subtest: enforces challenge and session TTL, storage capacity, and expiry cleanup
+ok 4 - enforces challenge and session TTL, storage capacity, and expiry cleanup
+  ---
+  duration_ms: 81.699347
+  type: 'test'
+  ...
+# Subtest: charges global, client and wallet limits for distinct callers and invalid submissions
+ok 5 - charges global, client and wallet limits for distinct callers and invalid submissions
+  ---
+  duration_ms: 24.955132
+  type: 'test'
+  ...
+# Subtest: caps game quotes at the finality-plus-play deadline, Royal before cutoff, skins before epoch end
+ok 6 - caps game quotes at the finality-plus-play deadline, Royal before cutoff, skins before epoch end
+  ---
+  duration_ms: 151.020107
+  type: 'test'
+  ...
+# Subtest: requires fresh agreed finality and rechecks before releasing a slow signature
+ok 7 - requires fresh agreed finality and rechecks before releasing a slow signature
+  ---
+  duration_ms: 90.919211
+  type: 'test'
+  ...
+# Subtest: fails closed on custody, policy approvals and independent evidence
+ok 8 - fails closed on custody, policy approvals and independent evidence
+  ---
+  duration_ms: 48.334676
+  type: 'test'
+  ...
+# Subtest: across service instances, one proof creates one session and one scope signs once
+ok 9 - across service instances, one proof creates one session and one scope signs once
+  ---
+  duration_ms: 56.827571
+  type: 'test'
+  ...
+# Subtest: recovery matches known Ethereum addresses and rejects noncanonical signatures
+ok 10 - recovery matches known Ethereum addresses and rejects noncanonical signatures
+  ---
+  duration_ms: 6.720667
+  type: 'test'
+  ...
+# Subtest: refuses a populated legacy plaintext seed database
+ok 11 - refuses a populated legacy plaintext seed database
+  ---
+  duration_ms: 14.09603
+  type: 'test'
+  ...
+# Subtest: blocks bad authority signatures and caps expiry at the earliest approval
+ok 12 - blocks bad authority signatures and caps expiry at the earliest approval
+  ---
+  duration_ms: 54.996012
+  type: 'test'
+  ...
+# Subtest: schemas match runtime start response and clientTick input transport; reject all length/range escapes
+ok 13 - schemas match runtime start response and clientTick input transport; reject all length/range escapes
+  ---
+  duration_ms: 5.421706
+  type: 'test'
+  ...
+# Subtest: canonical input chain binds assigned sequence, tick, action, session, ledger, seed commitment and rules
+ok 14 - canonical input chain binds assigned sequence, tick, action, session, ledger, seed commitment and rules
+  ---
+  duration_ms: 4.548071
+  type: 'test'
+  ...
+# Subtest: witness ACK must precede durable runtime receipt and client ACK; failure never acknowledges
+ok 15 - witness ACK must precede durable runtime receipt and client ACK; failure never acknowledges
+  ---
+  duration_ms: 8.424276
+  type: 'test'
+  ...
+# Subtest: terminal root binds frozen input history, replay and full state, and sealing commits before return
+ok 16 - terminal root binds frozen input history, replay and full state, and sealing commits before return
+  ---
+  duration_ms: 3.55372
+  type: 'test'
+  ...
+# Subtest: role adapters isolate both score authorities and bind one immutable digest per domain/session before signing
+ok 17 - role adapters isolate both score authorities and bind one immutable digest per domain/session before signing
+  ---
+  duration_ms: 5.515102
+  type: 'test'
+  ...
+# Subtest: keccak256 (vendored noble) known answers
+ok 18 - keccak256 (vendored noble) known answers
+  ---
+  duration_ms: 1.56049
+  type: 'test'
+  ...
+# Subtest: legacy v1 Admission digest reproduces the pre-v2 Solidity vector
+ok 19 - legacy v1 Admission digest reproduces the pre-v2 Solidity vector
+  ---
+  duration_ms: 1.633437
+  type: 'test'
+  ...
+# Subtest: v3 EIP-712 vectors match vectors.json and test/RunVerifier.t.sol
+ok 20 - v3 EIP-712 vectors match vectors.json and test/RunVerifier.t.sol
+  ---
+  duration_ms: 8.800671
+  type: 'test'
+  ...
+# Subtest: seed commitment and derivation vectors; finality, block offset and commitment enforced
+ok 21 - seed commitment and derivation vectors; finality, block offset and commitment enforced
+  ---
+  duration_ms: 3.357784
+  type: 'test'
+  ...
+# Subtest: sessionId = bytes32(entryId)
+ok 22 - sessionId = bytes32(entryId)
+  ---
+  duration_ms: 0.262822
+  type: 'test'
+  ...
+# Subtest: rulesHash binds engine bytes and rules version
+ok 23 - rulesHash binds engine bytes and rules version
+  ---
+  duration_ms: 0.98822
+  type: 'test'
+  ...
+# Subtest: events -> held masks reproduce engine variable-height jumping
+ok 24 - events -> held masks reproduce engine variable-height jumping
+  ---
+  duration_ms: 2.959839
+  type: 'test'
+  ...
+# Subtest: engine fixtures survive masks -> events -> masks and replay to the same final hash
+ok 25 - engine fixtures survive masks -> events -> masks and replay to the same final hash
+  ---
+  duration_ms: 82.728322
+  type: 'test'
+  ...
+# Subtest: weekly schedule, cutoffs and ranking
+ok 26 - weekly schedule, cutoffs and ranking
+  ---
+  duration_ms: 1.329788
+  type: 'test'
+  ...
+# Subtest: schemas validate examples and reject extras
+ok 27 - schemas validate examples and reject extras
+  ---
+  duration_ms: 2.066288
+  type: 'test'
+  ...
+# Subtest: signer adapters: shape checks, distinct score signers
+ok 28 - signer adapters: shape checks, distinct score signers
+  ---
+  duration_ms: 3.015213
+  type: 'test'
+  ...
+# Subtest: v1 database migrates to v4 once, preserving legacy evidence and digests across restarts
+ok 29 - v1 database migrates to v4 once, preserving legacy evidence and digests across restarts
+  ---
+  duration_ms: 46.122666
+  type: 'test'
+  ...
+# Subtest: fresh database is created at v4 and newer schemas are refused
+ok 30 - fresh database is created at v4 and newer schemas are refused
+  ---
+  duration_ms: 15.739135
+  type: 'test'
+  ...
+# Subtest: v4 store refuses to be opened by the frozen v1 code
+ok 31 - v4 store refuses to be opened by the frozen v1 code
+  ---
+  duration_ms: 12.702513
+  type: 'test'
+  ...
+# Subtest: v2 staged database keeps held events and never re-admits legacy purchases
+ok 32 - v2 staged database keeps held events and never re-admits legacy purchases
+  ---
+  duration_ms: 29.041931
+  type: 'test'
+  ...
+# Subtest: finalized purchase and seed binding reject untrusted promotions and rerolls
+ok 33 - finalized purchase and seed binding reject untrusted promotions and rerolls
+  ---
+  duration_ms: 54.347909
+  type: 'test'
+  ...
+# Subtest: claim has one row across independent concurrent writers and identical retries
+ok 34 - claim has one row across independent concurrent writers and identical retries
+  ---
+  duration_ms: 235.416512
+  type: 'test'
+  ...
+# Subtest: durable stage, witness ACK and seal implement the protocol callbacks across restarts
+ok 35 - durable stage, witness ACK and seal implement the protocol callbacks across restarts
+  ---
+  duration_ms: 81.101477
+  type: 'test'
+  ...
+# Subtest: checkpoint sequence is the applied prefix and tick refers to next engine tick
+ok 36 - checkpoint sequence is the applied prefix and tick refers to next engine tick
+  ---
+  duration_ms: 22.876181
+  type: 'test'
+  ...
+# Subtest: different score digests race once per role and stay reserved after restart
+ok 37 - different score digests race once per role and stay reserved after restart
+  ---
+  duration_ms: 513.652007
+  type: 'test'
+  ...
+# Subtest: corruption of an input, receipt or manifest blocks export and signing
+ok 38 - corruption of an input, receipt or manifest blocks export and signing
+  ---
+  duration_ms: 56.707565
+  type: 'test'
+  ...
+# Subtest: weekly ranking uses verified meters and numeric entry-ID ties; reorg revokes without deleting proof
+ok 39 - weekly ranking uses verified meters and numeric entry-ID ties; reorg revokes without deleting proof
+  ---
+  duration_ms: 132.823955
+  type: 'test'
+  ...
+# Subtest: supervisor recovery fences old writers without consuming a player reconnect
+ok 40 - supervisor recovery fences old writers without consuming a player reconnect
+  ---
+  duration_ms: 50.652324
+  type: 'test'
+  ...
+# Subtest: committed state survives process exit; uncommitted changes are discarded
+ok 41 - committed state survives process exit; uncommitted changes are discarded
+  ---
+  duration_ms: 249.648437
+  type: 'test'
+  ...
+# Subtest: checkpoint receipts have constant-size hashes and bounded archival protects unsettled evidence
+ok 42 - checkpoint receipts have constant-size hashes and bounded archival protects unsettled evidence
+  ---
+  duration_ms: 183.409412
+  type: 'test'
+  ...
+# Subtest: private signer journal persists before KMS and survives a KMS failure
+ok 43 - private signer journal persists before KMS and survives a KMS failure
+  ---
+  duration_ms: 33.999569
+  type: 'test'
+  ...
+# Subtest: createRun validates seed and exposes the documented state
+ok 44 - createRun validates seed and exposes the documented state
+  ---
+  duration_ms: 25.21533
+  type: 'test'
+  ...
+# Subtest: one call is one 1/60 s tick; distance integrates speed exactly
+ok 45 - one call is one 1/60 s tick; distance integrates speed exactly
+  ---
+  duration_ms: 4.217041
+  type: 'test'
+  ...
+# Subtest: speed increases with distance, is bounded, and reaches the cap
+ok 46 - speed increases with distance, is bounded, and reaches the cap
+  ---
+  duration_ms: 0.911536
+  type: 'test'
+  ...
+# Subtest: scoring is whole metres of distanceMm
+ok 47 - scoring is whole metres of distanceMm
+  ---
+  duration_ms: 1.546234
+  type: 'test'
+  ...
+# Subtest: jump starts on the rising edge only; holding does not re-jump
+ok 48 - jump starts on the rising edge only; holding does not re-jump
+  ---
+  duration_ms: 1.538279
+  type: 'test'
+  ...
+# Subtest: full jump: 40 airborne ticks, apex 100 px; released jump is lower
+ok 49 - full jump: 40 airborne ticks, apex 100 px; released jump is lower
+  ---
+  duration_ms: 0.698437
+  type: 'test'
+  ...
+# Subtest: jump buffer: a press within 6 ticks of landing jumps on landing, earlier does not
+ok 50 - jump buffer: a press within 6 ticks of landing jumps on landing, earlier does not
+  ---
+  duration_ms: 2.606899
+  type: 'test'
+  ...
+# Subtest: duck transitions: ground duck, release, fast fall, landing duck, jump wins on ground
+ok 51 - duck transitions: ground duck, release, fast fall, landing duck, jump wins on ground
+  ---
+  duration_ms: 0.703487
+  type: 'test'
+  ...
+# Subtest: hitboxes: Classic and all 20 skins share collision geometry
+ok 52 - hitboxes: Classic and all 20 skins share collision geometry
+  ---
+  duration_ms: 1.898423
+  type: 'test'
+  ...
+# Subtest: hitbox boundaries are exact and half-open
+ok 53 - hitbox boundaries are exact and half-open
+  ---
+  duration_ms: 0.832919
+  type: 'test'
+  ...
+# Subtest: idle run dies on the first obstacle with the expected contact
+ok 54 - idle run dies on the first obstacle with the expected contact
+  ---
+  duration_ms: 0.981356
+  type: 'test'
+  ...
+# Subtest: Royal: survives the first lethal contact keeping distance, the second kills
+ok 55 - Royal: survives the first lethal contact keeping distance, the second kills
+  ---
+  duration_ms: 11.712259
+  type: 'test'
+  ...
+# Subtest: stepRun is pure: the input state is not mutated
+ok 56 - stepRun is pure: the input state is not mutated
+  ---
+  duration_ms: 9.788569
+  type: 'test'
+  ...
+# \# min jump window (ticks) by speed band (m/s): [[6,22],[8,23],[10,24],[12,25],[14,26],[16,27],[18,27]]
+# Subtest: every obstacle kind has exactly one readable answer
+ok 57 - every obstacle kind has exactly one readable answer
+  ---
+  duration_ms: 1.268665
+  type: 'test'
+  ...
+# Subtest: generated courses obey gap and reaction-window rules (1500 seeds × 3 km)
+ok 58 - generated courses obey gap and reaction-window rules (1500 seeds × 3 km)
+  ---
+  duration_ms: 11205.242037
+  type: 'test'
+  ...
+# Subtest: generated courses differ by seed and are input-independent
+ok 59 - generated courses differ by seed and are input-independent
+  ---
+  duration_ms: 85.16891
+  type: 'test'
+  ...
+# Subtest: every obstacle appears off screen and is visible ≥ 0.5 s before contact
+ok 60 - every obstacle appears off screen and is visible ≥ 0.5 s before contact
+  ---
+  duration_ms: 2327.352105
+  type: 'test'
+  ...
+# Subtest: reachable path: autopilot survives 2.4 km on 200 seeds without Royal, across all speeds
+ok 61 - reachable path: autopilot survives 2.4 km on 200 seeds without Royal, across all speeds
+  ---
+  duration_ms: 25026.397571
+  type: 'test'
+  ...
+# Subtest: jump windows: every ground obstacle has a clearing window of ≥ 8 ticks, at every speed band
+ok 62 - jump windows: every ground obstacle has a clearing window of ≥ 8 ticks, at every speed band
+  ---
+  duration_ms: 10043.032135
+  type: 'test'
+  ...
+# Subtest: fixtures pin the current rules version
+ok 63 - fixtures pin the current rules version
+  ---
+  duration_ms: 1.574897
+  type: 'test'
+  ...
+# Subtest: headless replay fixture: full-entropy-seed
+ok 64 - headless replay fixture: full-entropy-seed
+  ---
+  duration_ms: 9.435719
+  type: 'test'
+  ...
+# Subtest: headless replay fixture: idle-death
+ok 65 - headless replay fixture: idle-death
+  ---
+  duration_ms: 2.636304
+  type: 'test'
+  ...
+# Subtest: headless replay fixture: royal-two-collisions
+ok 66 - headless replay fixture: royal-two-collisions
+  ---
+  duration_ms: 1.991427
+  type: 'test'
+  ...
+# Subtest: headless replay fixture: autopilot-600m-then-idle
+ok 67 - headless replay fixture: autopilot-600m-then-idle
+  ---
+  duration_ms: 60.444499
+  type: 'test'
+  ...
+# Subtest: headless replay fixture: autopilot-1200m-max-speed
+ok 68 - headless replay fixture: autopilot-1200m-max-speed
+  ---
+  duration_ms: 83.519515
+  type: 'test'
+  ...
+# Subtest: headless replay fixture: royal-autopilot-then-idle
+ok 69 - headless replay fixture: royal-autopilot-then-idle
+  ---
+  duration_ms: 8.905737
+  type: 'test'
+  ...
+# Subtest: headless replay fixture: random-masks
+ok 70 - headless replay fixture: random-masks
+  ---
+  duration_ms: 1.600705
+  type: 'test'
+  ...
+# Subtest: headless replay fixture: duck-forever
+ok 71 - headless replay fixture: duck-forever
+  ---
+  duration_ms: 7.75846
+  type: 'test'
+  ...
+# Subtest: identical replay: same seed + inputs give identical states every tick
+ok 72 - identical replay: same seed + inputs give identical states every tick
+  ---
+  duration_ms: 188.684898
+  type: 'test'
+  ...
+# Subtest: replay reports inputs supplied after death
+ok 73 - replay reports inputs supplied after death
+  ---
+  duration_ms: 0.692365
+  type: 'test'
+  ...
+# Subtest: serialization round-trips and a restored state continues identically
+ok 74 - serialization round-trips and a restored state continues identically
+  ---
+  duration_ms: 26.224698
+  type: 'test'
+  ...
+# Subtest: input encoding round-trips and rejects malformed runs
+ok 75 - input encoding round-trips and rejects malformed runs
+  ---
+  duration_ms: 1.239039
+  type: 'test'
+  ...
+# Subtest: F1: full 256-bit seed is the keyed PRF input, all upper 224 bits affect eight visible obstacles
+ok 76 - F1: full 256-bit seed is the keyed PRF input, all upper 224 bits affect eight visible obstacles
+  ---
+  duration_ms: 212.125877
+  type: 'test'
+  ...
+# Subtest: E-03/04: canonical RLE, strict masks, length bounds before allocation, no unbounded maxTicks
+ok 77 - E-03/04: canonical RLE, strict masks, length bounds before allocation, no unbounded maxTicks
+  ---
+  duration_ms: 362.318409
+  type: 'test'
+  ...
+# Subtest: E-05: every checkpoint field is exact, typed, bounded and internally consistent
+ok 78 - E-05: every checkpoint field is exact, typed, bounded and internally consistent
+  ---
+  duration_ms: 49.856896
+  type: 'test'
+  ...
+# Subtest: E-06: plausible forged checkpoints cannot become a replay initial state or authorize a score
+ok 79 - E-06: plausible forged checkpoints cannot become a replay initial state or authorize a score
+  ---
+  duration_ms: 4.402209
+  type: 'test'
+  ...
+# Subtest: explicit archive migration: every unchanged v1 fixture and checkpoint still verifies
+ok 80 - explicit archive migration: every unchanged v1 fixture and checkpoint still verifies
+  ---
+  duration_ms: 73.543806
+  type: 'test'
+  ...
+# Subtest: rules manifest hashes the current engine and its complete browser import closure
+ok 81 - rules manifest hashes the current engine and its complete browser import closure
+  ---
+  duration_ms: 3.383392
+  type: 'test'
+  ...
+# Subtest: unprovisioned free play, immutable economics and structured readiness remain available
+ok 82 - unprovisioned free play, immutable economics and structured readiness remain available
+  ---
+  duration_ms: 57.939662
+  type: 'test'
+  ...
+# Subtest: real SIWE login is wallet-bound, single-use, CSRF-bound, expiring and revocable
+ok 83 - real SIWE login is wallet-bound, single-use, CSRF-bound, expiring and revocable
+  ---
+  duration_ms: 161.274731
+  type: 'test'
+  ...
+# Subtest: origin, login CSRF, IP binding and URL credential attacks fail before signature recovery
+ok 84 - origin, login CSRF, IP binding and URL credential attacks fail before signature recovery
+  ---
+  duration_ms: 66.67479
+  type: 'test'
+  ...
+# Subtest: schema and byte limits reject duplicate keys, bad UTF8, bad JSON, wrong chain and excess events before work
+ok 85 - schema and byte limits reject duplicate keys, bad UTF8, bad JSON, wrong chain and excess events before work
+  ---
+  duration_ms: 143.004089
+  type: 'test'
+  ...
+# Subtest: global, client, auth-specific and concurrent limits run before signature recovery
+ok 86 - global, client, auth-specific and concurrent limits run before signature recovery
+  ---
+  duration_ms: 83.065283
+  type: 'test'
+  ...
+# Subtest: paid-gate revocation cannot be bypassed through HTTP, WS, headers or asserted request flags
+ok 87 - paid-gate revocation cannot be bypassed through HTTP, WS, headers or asserted request flags
+  ---
+  duration_ms: 163.093344
+  type: 'test'
+  ...
+# Subtest: wrong wallet cannot read or control another paid run even with its runtime bearer
+ok 88 - wrong wallet cannot read or control another paid run even with its runtime bearer
+  ---
+  duration_ms: 159.830108
+  type: 'test'
+  ...
+# Subtest: real witness and local durable commit precede ACK; witness failure never acknowledges inputs
+ok 89 - real witness and local durable commit precede ACK; witness failure never acknowledges inputs
+  ---
+  duration_ms: 150.153608
+  type: 'test'
+  ...
+# Subtest: WS close cleans binding, disconnects once, reconnect rotates generation and refresh rotates bearer
+ok 90 - WS close cleans binding, disconnects once, reconnect rotates generation and refresh rotates bearer
+  ---
+  duration_ms: 157.926385
+  type: 'test'
+  ...
+# Subtest: SIWE renewal reauthenticates the same live WS without consuming a reconnect or reviving
+ok 91 - SIWE renewal reauthenticates the same live WS without consuming a reconnect or reviving
+  ---
+  duration_ms: 150.151915
+  type: 'test'
+  ...
+# Subtest: monotonic session expiry survives a backwards wall clock
+ok 92 - monotonic session expiry survives a backwards wall clock
+  ---
+  duration_ms: 81.490017
+  type: 'test'
+  ...
+# Subtest: failed or retrospective witness anchors cannot be bypassed by reconnect/refresh
+ok 93 - failed or retrospective witness anchors cannot be bypassed by reconnect/refresh
+  ---
+  duration_ms: 157.708427
+  type: 'test'
+  ...
+# Subtest: peer HMAC routes use real runtime and verifier, with role isolation and no live seed disclosure
+ok 94 - peer HMAC routes use real runtime and verifier, with role isolation and no live seed disclosure
+  ---
+  duration_ms: 184.903631
+  type: 'test'
+  ...
+# Subtest: authenticated witness append schema is bounded and preserves the actual hash chain
+ok 95 - authenticated witness append schema is bounded and preserves the actual hash chain
+  ---
+  duration_ms: 65.114901
+  type: 'test'
+  ...
+# Subtest: WS auth, queue, capacity, huge messages and injected backpressure are bounded
+ok 96 - WS auth, queue, capacity, huge messages and injected backpressure are bounded
+  ---
+  duration_ms: 127.089294
+  type: 'test'
+  ...
+# Subtest: unknown adapter errors and accidental seed/custody returns are sanitized
+ok 97 - unknown adapter errors and accidental seed/custody returns are sanitized
+  ---
+  duration_ms: 118.355639
+  type: 'test'
+  ...
+# Subtest: real HTTP serves free mode; enforces origin, content types, length, chunks and CORS
+ok 98 - real HTTP serves free mode; enforces origin, content types, length, chunks and CORS
+  ---
+  duration_ms: 47.434362
+  type: 'test'
+  ...
+# Subtest: real HTTP SIWE challenge/login/session/logout never exposes the admission bearer
+ok 99 - real HTTP SIWE challenge/login/session/logout never exposes the admission bearer
+  ---
+  duration_ms: 192.309642
+  type: 'test'
+  ...
+# Subtest: real WS attaches, carries ordered ACKs/snapshots, cleans disconnect and reconnects
+ok 100 - real WS attaches, carries ordered ACKs/snapshots, cleans disconnect and reconnects
+  ---
+  duration_ms: 206.631244
+  type: 'test'
+  ...
+# Subtest: WS rejects origin attacks, URL tokens and unauthenticated messages
+ok 101 - WS rejects origin attacks, URL tokens and unauthenticated messages
+  ---
+  duration_ms: 89.798285
+  type: 'test'
+  ...
+# Subtest: real WS remains live across same-wallet SIWE renewal and closes on logout
+ok 102 - real WS remains live across same-wallet SIWE renewal and closes on logout
+  ---
+  duration_ms: 159.582214
+  type: 'test'
+  ...
+# Subtest: HTTP timeout keeps its concurrency slot until the actual pending adapter completes
+ok 103 - HTTP timeout keeps its concurrency slot until the actual pending adapter completes
+  ---
+  duration_ms: 56.345449
+  type: 'test'
+  ...
+# Subtest: RFC 6455 UTF8, fragmentation, ping/pong and oversized frames are handled by vendored ws
+ok 104 - RFC 6455 UTF8, fragmentation, ping/pong and oversized frames are handled by vendored ws
+  ---
+  duration_ms: 101.182609
+  type: 'test'
+  ...
+# Subtest: raw WS rejects unmasked and 64-bit oversized frame declarations without reading payload
+ok 105 - raw WS rejects unmasked and 64-bit oversized frame declarations without reading payload
+  ---
+  duration_ms: 83.610806
+  type: 'test'
+  ...
+# Subtest: short configured auth and request deadlines free unused sockets and request slots
+ok 106 - short configured auth and request deadlines free unused sockets and request slots
+  ---
+  duration_ms: 315.022025
+  type: 'test'
+  ...
+# Subtest: public cleartext binds are refused; trusted proxy headers cannot bypass per-client quotas
+ok 107 - public cleartext binds are refused; trusted proxy headers cannot bypass per-client quotas
+  ---
+  duration_ms: 4.858843
+  type: 'test'
+  ...
+# Subtest: every RunArcade event matches src/RunArcade.sol exactly (names, types, indexed flags, order)
+ok 108 - every RunArcade event matches src/RunArcade.sol exactly (names, types, indexed flags, order)
+  ---
+  duration_ms: 3.333708
+  type: 'test'
+  ...
+# Subtest: Entry/Week structs, Admission tuple, views and pinned constants match the contracts
+ok 109 - Entry/Week structs, Admission tuple, views and pinned constants match the contracts
+  ---
+  duration_ms: 2.266863
+  type: 'test'
+  ...
+# Subtest: strict decoding rejects dirty words, wrong topic counts and wrong data lengths
+ok 110 - strict decoding rejects dirty words, wrong topic counts and wrong data lengths
+  ---
+  duration_ms: 1.873486
+  type: 'test'
+  ...
+# Subtest: purchase calldata decodes the static Admission tuple; other calldata yields null
+ok 111 - purchase calldata decodes the static Admission tuple; other calldata yields null
+  ---
+  duration_ms: 0.543748
+  type: 'test'
+  ...
+# Subtest: indexes finalized purchases, skins, Royal, scores and settlement; delivers to store and admission
+ok 112 - indexes finalized purchases, skins, Royal, scores and settlement; delivers to store and admission
+  ---
+  duration_ms: 101.056594
+  type: 'test'
+  ...
+# Subtest: read models report unavailable (not zero) before a successful sync and stale after an outage
+ok 113 - read models report unavailable (not zero) before a successful sync and stale after an outage
+  ---
+  duration_ms: 45.864995
+  type: 'test'
+  ...
+# Subtest: duplicate logs from providers are indexed once and redelivery is idempotent
+ok 114 - duplicate logs from providers are indexed once and redelivery is idempotent
+  ---
+  duration_ms: 65.380669
+  type: 'test'
+  ...
+# Subtest: restart resumes from the persisted cursor and retries failed deliveries exactly once
+ok 115 - restart resumes from the persisted cursor and retries failed deliveries exactly once
+  ---
+  duration_ms: 76.838531
+  type: 'test'
+  ...
+# Subtest: canonical mismatch rolls back projections, marks reorg, and rebuilds from the new branch
+ok 116 - canonical mismatch rolls back projections, marks reorg, and rebuilds from the new branch
+  ---
+  duration_ms: 76.893625
+  type: 'test'
+  ...
+# Subtest: resolveEntry detects a replaced entry block itself and quarantines it
+ok 117 - resolveEntry detects a replaced entry block itself and quarantines it
+  ---
+  duration_ms: 60.369089
+  type: 'test'
+  ...
+# Subtest: missed or truncated pages never advance the cursor; large ranges are split
+ok 118 - missed or truncated pages never advance the cursor; large ranges are split
+  ---
+  duration_ms: 118.984485
+  type: 'test'
+  ...
+# Subtest: wrong chain is refused at config, startup and finality
+ok 119 - wrong chain is refused at config, startup and finality
+  ---
+  duration_ms: 46.224547
+  type: 'test'
+  ...
+# Subtest: provider disagreement on finalized hash, eth_call or receipts halts progress
+ok 120 - provider disagreement on finalized hash, eth_call or receipts halts progress
+  ---
+  duration_ms: 87.783042
+  type: 'test'
+  ...
+# Subtest: distribution, price and pairing invariants are enforced from logs
+ok 121 - distribution, price and pairing invariants are enforced from logs
+  ---
+  duration_ms: 56.262013
+  type: 'test'
+  ...
+# Subtest: config requires real operator settings and independent providers
+ok 122 - config requires real operator settings and independent providers
+  ---
+  duration_ms: 1.626493
+  type: 'test'
+  ...
+# Subtest: runtime waits for finalized seed height and permanently quarantines a released seed across restart
+ok 123 - runtime waits for finalized seed height and permanently quarantines a released seed across restart
+  ---
+  duration_ms: 60.632612
+  type: 'test'
+  ...
+# Subtest: lastEntryId detects a complete purchase omitted by both providers
+ok 124 - lastEntryId detects a complete purchase omitted by both providers
+  ---
+  duration_ms: 20.225752
+  type: 'test'
+  ...
+# Subtest: settlement checks the full pot and no-winner rollover even when both providers omit logs
+ok 125 - settlement checks the full pot and no-winner rollover even when both providers omit logs
+  ---
+  duration_ms: 28.877824
+  type: 'test'
+  ...
+# Subtest: JSON-RPC client validates requests, envelopes, size and timeout without network access
+ok 126 - JSON-RPC client validates requests, envelopes, size and timeout without network access
+  ---
+  duration_ms: 10.206301
+  type: 'test'
+  ...
+# Subtest: finalized purchase registers in the real SessionStore and a reorg quarantines it
+ok 127 - finalized purchase registers in the real SessionStore and a reorg quarantines it
+  ---
+  duration_ms: 105.919906
+  type: 'test'
+  ...
+# Subtest: all public read endpoints are mounted through the real API contract; paid gate stays closed
+ok 128 - all public read endpoints are mounted through the real API contract; paid gate stays closed
+  ---
+  duration_ms: 81.328434
+  type: 'test'
+  ...
+# Subtest: strict bodies, no query credential aliases, origin checks, output bounds and shared quota
+ok 129 - strict bodies, no query credential aliases, origin checks, output bounds and shared quota
+  ---
+  duration_ms: 2.233771
+  type: 'test'
+  ...
+# Subtest: projection extension preserves redaction, response size caps and the base API request quota
+ok 130 - projection extension preserves redaction, response size caps and the base API request quota
+  ---
+  duration_ms: 2.655851
+  type: 'test'
+  ...
+# Subtest: landed HTTP request pipeline serves mounted reads with bounded in-memory streams (no sockets)
+ok 131 - landed HTTP request pipeline serves mounted reads with bounded in-memory streams (no sockets)
+  ---
+  duration_ms: 38.410303
+  type: 'test'
+  ...
+# Subtest: absent services, initial sync, catch-up and stale indexer are explicit; no fictitious balances
+ok 132 - absent services, initial sync, catch-up and stale indexer are explicit; no fictitious balances
+  ---
+  duration_ms: 70.203053
+  type: 'test'
+  ...
+# Subtest: tied and zero scores rank by numeric entry ID; pages distinguish pending and finalized
+ok 133 - tied and zero scores rank by numeric entry ID; pages distinguish pending and finalized
+  ---
+  duration_ms: 166.842801
+  type: 'test'
+  ...
+# Subtest: zero metre score wins full pot; only actual events populate Hall of Fame and rollover history
+ok 134 - zero metre score wins full pot; only actual events populate Hall of Fame and rollover history
+  ---
+  duration_ms: 57.506102
+  type: 'test'
+  ...
+# Subtest: Sunday 20:00 UTC windows, Royal expiration and all 20 permanent skins
+ok 135 - Sunday 20:00 UTC windows, Royal expiration and all 20 permanent skins
+  ---
+  duration_ms: 96.907369
+  type: 'test'
+  ...
+# Subtest: arcade-only Distributed accounting is exact, attributed to the payer, duplicate-safe and persistent
+ok 136 - arcade-only Distributed accounting is exact, attributed to the payer, duplicate-safe and persistent
+  ---
+  duration_ms: 42.931776
+  type: 'test'
+  ...
+# Subtest: finalized reorg removes awards, inventory, sink, scores, winners and rolls back across bounded pages
+ok 137 - finalized reorg removes awards, inventory, sink, scores, winners and rolls back across bounded pages
+  ---
+  duration_ms: 75.083026
+  type: 'test'
+  ...
+# Subtest: tampered cache pin fails closed
+ok 138 - tampered cache pin fails closed
+  ---
+  duration_ms: 40.736207
+  type: 'test'
+  ...
+# Subtest: identical event redelivery is a no-op; conflicting duplicate rolls back the whole bounded batch
+ok 139 - identical event redelivery is a no-op; conflicting duplicate rolls back the whole bounded batch
+  ---
+  duration_ms: 57.858371
+  type: 'test'
+  ...
+# Subtest: independent terminal replay, dual signatures, pending/finalized labels and achievement idempotency
+ok 140 - independent terminal replay, dual signatures, pending/finalized labels and achievement idempotency
+  ---
+  duration_ms: 212.334648
+  type: 'test'
+  ...
+# Subtest: unsigned public metadata, forged signature, missing peer and substituted runtime evidence cannot earn awards
+ok 141 - unsigned public metadata, forged signature, missing peer and substituted runtime evidence cannot earn awards
+  ---
+  duration_ms: 92.050821
+  type: 'test'
+  ...
+# Subtest: seed-only reorg withdraws paid awards even when the canonical purchase survives
+ok 142 - seed-only reorg withdraws paid awards even when the canonical purchase survives
+  ---
+  duration_ms: 76.040358
+  type: 'test'
+  ...
+# Subtest: conflicting canonical score cannot promote a pending terminal achievement
+ok 143 - conflicting canonical score cannot promote a pending terminal achievement
+  ---
+  duration_ms: 93.930748
+  type: 'test'
+  ...
+# Subtest: bounded terminal discovery keeps incomplete evidence in a durable retry queue
+ok 144 - bounded terminal discovery keeps incomplete evidence in a durable retry queue
+  ---
+  duration_ms: 79.156921
+  type: 'test'
+  ...
+# Subtest: actual engine death awards once; identical retries and local import are idempotent
+ok 145 - actual engine death awards once; identical retries and local import are idempotent
+  ---
+  duration_ms: 5.777012
+  type: 'test'
+  ...
+# Subtest: metre thresholds use actual millimetres, Royal use needs entitlement, no economic grants exist
+ok 146 - metre thresholds use actual millimetres, Royal use needs entitlement, no economic grants exist
+  ---
+  duration_ms: 0.414406
+  type: 'test'
+  ...
+# Subtest: closed gate: unprovisioned production composition serves free play only, every paid route refused
+ok 147 - closed gate: unprovisioned production composition serves free play only, every paid route refused
+  ---
+  duration_ms: 52.534646
+  type: 'test'
+  ...
+# Subtest: closed gate: revoking any single approval or eligibility closes quote and runs; flags in body/header do not reopen
+ok 148 - closed gate: revoking any single approval or eligibility closes quote and runs; flags in body/header do not reopen
+  ---
+  duration_ms: 124.896881
+  type: 'test'
+  ...
+# Subtest: authentication: no cookie, wrong CSRF, wrong wallet header, bearer header and cross-wallet tokens are refused
+ok 149 - authentication: no cookie, wrong CSRF, wrong wallet header, bearer header and cross-wallet tokens are refused
+  ---
+  duration_ms: 164.981298
+  type: 'test'
+  ...
+# Subtest: seed secrecy: no API response before or during the run contains the seed opening; live reveal to verifier refused
+ok 150 - seed secrecy: no API response before or during the run contains the seed opening; live reveal to verifier refused
+  ---
+  duration_ms: 161.538906
+  type: 'test'
+  ...
+# Subtest: WS ACK: no ACK until witness append and durable commit; witness failure yields no ACK and no commit
+ok 151 - WS ACK: no ACK until witness append and durable commit; witness failure yields no ACK and no commit
+  ---
+  duration_ms: 143.889495
+  type: 'test'
+  ...
+# Subtest: reconnect + crash fencing: second transport refused, old generation fenced, one reconnect only
+ok 152 - reconnect + crash fencing: second transport refused, old generation fenced, one reconnect only
+  ---
+  duration_ms: 143.942824
+  type: 'test'
+  ...
+# Subtest: envelope: oversize HTTP body and WS frame are refused before parsing
+ok 153 - envelope: oversize HTTP body and WS frame are refused before parsing
+  ---
+  duration_ms: 81.33186
+  type: 'test'
+  ...
+# Subtest: common-mode omission: both providers hide the ScoreRecorded log; indexer fails closed
+ok 154 - common-mode omission: both providers hide the ScoreRecorded log; indexer fails closed
+  ---
+  duration_ms: 424.786155
+  type: 'test'
+  ...
+# Subtest: colluding providers: score log removed consistently from logs AND receipts; outcome recorded
+ok 155 - colluding providers: score log removed consistently from logs AND receipts; outcome recorded
+  ---
+  duration_ms: 264.178623
+  type: 'test'
+  ...
+# Subtest: purchase reorg: orphaned entry leaves no projection ghost and its seed is never reopened
+ok 156 - purchase reorg: orphaned entry leaves no projection ghost and its seed is never reopened
+  ---
+  duration_ms: 170.029576
+  type: 'test'
+  ...
+# Subtest: settlement reorg: orphaned JackpotSettled is withdrawn from projections; re-mined settlement reconciles
+ok 157 - settlement reorg: orphaned JackpotSettled is withdrawn from projections; re-mined settlement reconciles
+  ---
+  duration_ms: 269.859143
+  type: 'test'
+  ...
+# Subtest: archival safety: a provider that cannot serve historical state stops sync; cursor and readiness do not advance
+ok 158 - archival safety: a provider that cannot serve historical state stops sync; cursor and readiness do not advance
+  ---
+  duration_ms: 141.406899
+  type: 'test'
+  ...
+# Subtest: settlement outbox restart with closed gate: relay job is durable across restart and never broadcast
+ok 159 - settlement outbox restart with closed gate: relay job is durable across restart and never broadcast
+  ---
+  duration_ms: 227.124447
+  type: 'test'
+  ...
+# Subtest: declared oversize response refused before reading
+ok 160 - declared oversize response refused before reading
+  ---
+  duration_ms: 7.775942
+  type: 'test'
+  ...
+# Subtest: endless chunked stream is cut at the ceiling, not buffered
+ok 161 - endless chunked stream is cut at the ceiling, not buffered
+  ---
+  duration_ms: 2.779813
+  type: 'test'
+  ...
+# Subtest: a single evidence item larger than a page is refused by the page builder
+ok 162 - a single evidence item larger than a page is refused by the page builder
+  ---
+  duration_ms: 25.465659
+  type: 'test'
+  ...
+# Subtest: a manifest whose root does not match its body (digest equivocation in transit) is refused
+ok 163 - a manifest whose root does not match its body (digest equivocation in transit) is refused
+  ---
+  duration_ms: 1.493175
+  type: 'test'
+  ...
+# Subtest: EVM: ABI surface, split, closed admission gate, collusion residual, cutoff, admin/winner manipulation
+ok 164 - EVM: ABI surface, split, closed admission gate, collusion residual, cutoff, admin/winner manipulation
+  ---
+  duration_ms: 1581.847093
+  type: 'test'
+  ...
+# Subtest: baseline: honest run verifies and its score equals engine distance
+ok 165 - baseline: honest run verifies and its score equals engine distance
+  ---
+  duration_ms: 43.616567
+  type: 'test'
+  ...
+# Subtest: fabricated replay: inflated distance, substituted input, forged seed opening and reorged seed are all rejected
+ok 166 - fabricated replay: inflated distance, substituted input, forged seed opening and reorged seed are all rejected
+  ---
+  duration_ms: 46.993306
+  type: 'test'
+  ...
+# Subtest: accelerated replay: a precomputed transcript delivered faster than real time is refused by the witness clock
+ok 167 - accelerated replay: a precomputed transcript delivered faster than real time is refused by the witness clock
+  ---
+  duration_ms: 19.533436
+  type: 'test'
+  ...
+# Subtest: backdated/withheld delivery: inputs arriving past late tolerance are refused (withholding then replaying later fails)
+ok 168 - backdated/withheld delivery: inputs arriving past late tolerance are refused (withholding then replaying later fails)
+  ---
+  duration_ms: 16.518184
+  type: 'test'
+  ...
+# Subtest: RESIDUAL: a real-time bot transcript (frame-perfect autopilot) is accepted exactly like a human run
+ok 169 - RESIDUAL: a real-time bot transcript (frame-perfect autopilot) is accepted exactly like a human run
+  ---
+  duration_ms: 72.360361
+  type: 'test'
+  ...
+# Subtest: RESIDUAL: witness timing is not committed; differently-timed arrivals give identical terminal/replay commitments
+ok 170 - RESIDUAL: witness timing is not committed; differently-timed arrivals give identical terminal/replay commitments
+  ---
+  duration_ms: 37.924254
+  type: 'test'
+  ...
+# Subtest: witness anchoring: a forked stream (same seq, different events) and a mismatched terminal are conflicts
+ok 171 - witness anchoring: a forked stream (same seq, different events) and a mismatched terminal are conflicts
+  ---
+  duration_ms: 20.228066
+  type: 'test'
+  ...
+# Subtest: digest equivocation: a signer journal refuses a second digest/terminal for the same session
+ok 172 - digest equivocation: a signer journal refuses a second digest/terminal for the same session
+  ---
+  duration_ms: 10.379635
+  type: 'test'
+  ...
+# Subtest: RESIDUAL: equivocation protection is per-operator file; a signer with a fresh journal can sign a second digest
+ok 173 - RESIDUAL: equivocation protection is per-operator file; a signer with a fresh journal can sign a second digest
+  ---
+  duration_ms: 16.124747
+  type: 'test'
+  ...
+# Subtest: same transaction/log and admission re-mined: revoke, lose ACK, restart, redeliver once
+ok 174 - same transaction/log and admission re-mined: revoke, lose ACK, restart, redeliver once
+  ---
+  duration_ms: 363.04618
+  type: 'test'
+  ...
+# Subtest: signed orphan session, released seed, relay payload and achievements stay quarantined on re-mining
+ok 175 - signed orphan session, released seed, relay payload and achievements stay quarantined on re-mining
+  ---
+  duration_ms: 377.302771
+  type: 'test'
+  ...
+# Subtest: reused entry ID with different transaction stays ineligible; a fresh unexposed ID can play
+ok 176 - reused entry ID with different transaction stays ineligible; a fresh unexposed ID can play
+  ---
+  duration_ms: 310.22664
+  type: 'test'
+  ...
+# Subtest: seed-only reorg preserves canonical purchase, revokes seed without reopening it, waits for every completion ACK
+ok 177 - seed-only reorg preserves canonical purchase, revokes seed without reopening it, waits for every completion ACK
+  ---
+  duration_ms: 190.976237
+  type: 'test'
+  ...
+# Subtest: custody exposure before indexer confirmation is also permanently revoked
+ok 178 - custody exposure before indexer confirmation is also permanently revoked
+  ---
+  duration_ms: 183.444171
+  type: 'test'
+  ...
+# Subtest: orphaned settlement cannot authorize archival; historical outcome survives restart and new settlement reconciles
+ok 179 - orphaned settlement cannot authorize archival; historical outcome survives restart and new settlement reconciles
+  ---
+  duration_ms: 309.919105
+  type: 'test'
+  ...
+# Subtest: both providers omit entire skin transaction: complete receipts detect it
+ok 180 - both providers omit entire skin transaction: complete receipts detect it
+  ---
+  duration_ms: 143.639477
+  type: 'test'
+  ...
+# Subtest: both providers omit entire Royal transaction: complete receipts detect it
+ok 181 - both providers omit entire Royal transaction: complete receipts detect it
+  ---
+  duration_ms: 128.224918
+  type: 'test'
+  ...
+# Subtest: omitted distribution, receipt, manifest disagreement and consistent receipt truncation fail closed
+ok 182 - omitted distribution, receipt, manifest disagreement and consistent receipt truncation fail closed
+  ---
+  duration_ms: 129.002985
+  type: 'test'
+  ...
+# Subtest: finalized views catch common manifest/log omission and fabricated skin/Royal inventory
+ok 183 - finalized views catch common manifest/log omission and fabricated skin/Royal inventory
+  ---
+  duration_ms: 131.209164
+  type: 'test'
+  ...
+# Subtest: deep reorg has no reset or guessed ancestor; closure persists across restart
+ok 184 - deep reorg has no reset or guessed ancestor; closure persists across restart
+  ---
+  duration_ms: 147.098029
+  type: 'test'
+  ...
+# Subtest: legacy committed cursor is audited from complete receipts before readiness
+ok 185 - legacy committed cursor is audited from complete receipts before readiness
+  ---
+  duration_ms: 156.385281
+  type: 'test'
+  ...
+# Subtest: a second rollback of a quarantined re-mined log preserves every occurrence without a delivery conflict
+ok 186 - a second rollback of a quarantined re-mined log preserves every occurrence without a delivery conflict
+  ---
+  duration_ms: 316.438074
+  type: 'test'
+  ...
+# Subtest: seed exposure is reserved before custody opens, including a reorg during decryption
+ok 187 - seed exposure is reserved before custody opens, including a reorg during decryption
+  ---
+  duration_ms: 189.966016
+  type: 'test'
+  ...
+# Subtest: unreleased seed-only reorg permits one fresh canonical seed
+ok 188 - unreleased seed-only reorg permits one fresh canonical seed
+  ---
+  duration_ms: 163.98273
+  type: 'test'
+  ...
+# Subtest: a failed purchase delivery cannot let a later settlement seal its epoch
+ok 189 - a failed purchase delivery cannot let a later settlement seal its epoch
+  ---
+  duration_ms: 157.25012
+  type: 'test'
+  ...
+# Subtest: missing recovery adapter and bad recovery content cannot reopen paid readiness
+ok 190 - missing recovery adapter and bad recovery content cannot reopen paid readiness
+  ---
+  duration_ms: 169.443309
+  type: 'test'
+  ...
+# Subtest: settlement rechecks an orphaned outcome beyond the indexer cursor (stored height)
+ok 191 - settlement rechecks an orphaned outcome beyond the indexer cursor (stored height)
+  ---
+  duration_ms: 260.022145
+  type: 'test'
+  ...
+# Subtest: settlement rechecks an orphaned outcome beyond the indexer cursor (legacy hash only)
+ok 192 - settlement rechecks an orphaned outcome beyond the indexer cursor (legacy hash only)
+  ---
+  duration_ms: 270.231401
+  type: 'test'
+  ...
+# Subtest: an unrelated new entry can use a replacement seed at a previously exposed block height
+ok 193 - an unrelated new entry can use a replacement seed at a previously exposed block height
+  ---
+  duration_ms: 312.978881
+  type: 'test'
+  ...
+# Subtest: key map: Space/ArrowUp/W jump (1), ArrowDown/S duck (2)
+ok 194 - key map: Space/ArrowUp/W jump (1), ArrowDown/S duck (2)
+  ---
+  duration_ms: 1.496911
+  type: 'test'
+  ...
+# Subtest: a tap between two ticks still reaches exactly one tick
+ok 195 - a tap between two ticks still reaches exactly one tick
+  ---
+  duration_ms: 20.396121
+  type: 'test'
+  ...
+# Subtest: held duck stays on every tick until released; jump+duck combine
+ok 196 - held duck stays on every tick until released; jump+duck combine
+  ---
+  duration_ms: 0.249988
+  type: 'test'
+  ...
+# Subtest: key repeat does not re-latch, releaseAll clears everything
+ok 197 - key repeat does not re-latch, releaseAll clears everything
+  ---
+  duration_ms: 0.202319
+  type: 'test'
+  ...
+# Subtest: bindControls: keyboard and touch pads drive the mask; start press is not sent as a jump
+ok 198 - bindControls: keyboard and touch pads drive the mask; start press is not sent as a jump
+  ---
+  duration_ms: 2.186352
+  type: 'test'
+  ...
+# Subtest: HUD formats meters, m/s and time
+ok 199 - HUD formats meters, m/s and time
+  ---
+  duration_ms: 19.164335
+  type: 'test'
+  ...
+# Subtest: HUD state per phase
+ok 200 - HUD state per phase
+  ---
+  duration_ms: 0.845333
+  type: 'test'
+  ...
+# Subtest: personal best and top-10 practice ranking persist
+ok 201 - personal best and top-10 practice ranking persist
+  ---
+  duration_ms: 1.120376
+  type: 'test'
+  ...
+# Subtest: start calls createRun(seed, royal=false) and runs 60 ticks per second
+ok 202 - start calls createRun(seed, royal=false) and runs 60 ticks per second
+  ---
+  duration_ms: 1.402404
+  type: 'test'
+  ...
+# Subtest: fixed step: long stalls are capped, never more than MAX_TICKS_PER_FRAME per frame
+ok 203 - fixed step: long stalls are capped, never more than MAX_TICKS_PER_FRAME per frame
+  ---
+  duration_ms: 3.806795
+  type: 'test'
+  ...
+# Subtest: render interpolation blends height and obstacle x by id
+ok 204 - render interpolation blends height and obstacle x by id
+  ---
+  duration_ms: 0.543969
+  type: 'test'
+  ...
+# Subtest: buttons reach stepRun: jump then held duck
+ok 205 - buttons reach stepRun: jump then held duck
+  ---
+  duration_ms: 0.696273
+  type: 'test'
+  ...
+# Subtest: visibility pause freezes the run; resume has a countdown before ticks
+ok 206 - visibility pause freezes the run; resume has a countdown before ticks
+  ---
+  duration_ms: 0.437919
+  type: 'test'
+  ...
+# Subtest: death records score + personal best; one-tap replay after grace with a fresh seed
+ok 207 - death records score + personal best; one-tap replay after grace with a fresh seed
+  ---
+  duration_ms: 0.875619
+  type: 'test'
+  ...
+# Subtest: engine that mutates state in place still interpolates correctly
+ok 208 - engine that mutates state in place still interpolates correctly
+  ---
+  duration_ms: 0.411189
+  type: 'test'
+  ...
+# Subtest: character frames: 4 run, 2 duck, rise, fall
+ok 209 - character frames: 4 run, 2 duck, rise, fall
+  ---
+  duration_ms: 0.427059
+  type: 'test'
+  ...
+# Subtest: worlds evolve every 500 m and wrap
+ok 210 - worlds evolve every 500 m and wrap
+  ---
+  duration_ms: 0.198561
+  type: 'test'
+  ...
+# Subtest: cue lookup uses cues.json [startMs,endMs] with aliases
+ok 211 - cue lookup uses cues.json [startMs,endMs] with aliases
+  ---
+  duration_ms: 0.318306
+  type: 'test'
+  ...
+# Subtest: frame meter reports fps and long frames
+ok 212 - frame meter reports fps and long frames
+  ---
+  duration_ms: 0.593039
+  type: 'test'
+  ...
+# Subtest: index.html: headline, slogan, Play practice and playfield come first
+ok 213 - index.html: headline, slogan, Play practice and playfield come first
+  ---
+  duration_ms: 0.317324
+  type: 'test'
+  ...
+# Subtest: main.mjs resolves engine and media relative to the page as ../game and ../media
+ok 214 - main.mjs resolves engine and media relative to the page as ../game and ../media
+  ---
+  duration_ms: 0.51257
+  type: 'test'
+  ...
+# Subtest: merged tree: real game/engine.mjs drives a practice session
+ok 215 - merged tree: real game/engine.mjs drives a practice session
+  ---
+  duration_ms: 11.813108
+  type: 'test'
+  ...
+1..215
+# tests 215
+# suites 0
+# pass 215
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 71015.348747
+PASS step Node functional and regression tests (status 0; zero skips and todos required)
+Release lanes fork, browser and sepolia are outside the offline result.
+
+offline lane complete: 1 failed or missing required step(s).

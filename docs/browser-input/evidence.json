@@ -1,0 +1,3459 @@
+{
+  "schema": "peperun.native-browser/1",
+  "sourceCommit": "a15bd2afe8cad8595a27e15d58a17b5156900ee3",
+  "sources": {
+    "backend/protocol/vendor/noble-hashes-1.8.0/LICENSE": "4f221aee6e072336700c408c68ab3b96a3fc09f6aebe6f48f1bd99e5ef13faec",
+    "backend/protocol/vendor/noble-hashes-1.8.0/_u64.js": "6689ae1660e03864120a4a084010cd546a9f40b573482debf0d9e6a436703938",
+    "backend/protocol/vendor/noble-hashes-1.8.0/sha3.js": "09d141f13fcf5156195cbab2624f8786ba1bccbbbb64dfa5f36b80bfbfbd628d",
+    "backend/protocol/vendor/noble-hashes-1.8.0/utils.js": "96f43317279a428eeb1575c432c7b086b2448d4136cebebe095157a54d8c3e7d",
+    "backend/protocol/witness.mjs": "ab3aa845138b9a4d76667d50a39e2a35c57dda652690e951a771d9de90ff99f3",
+    "game/course-rng.mjs": "734e0d9f3d0e45fe239919562929895fd900a4a2c1e4eb0e90be82e45693d5b1",
+    "game/engine.mjs": "ff86b317423b0a05dc7df6f7520ada3c3df4e1c001afc386d45e4692e171074f",
+    "game/replay-codec.mjs": "5534ad2e44a3b0280d4b24e612e6c1d7c50315781ac94272dba3160e4aa73291",
+    "media/backgrounds/backgrounds.json": "1373a183e7bd7975b4384c2f4c4c41caf77917920d716f79e5ef78a07b4db38e",
+    "media/backgrounds/backgrounds.png": "590da2a9662ef9711aebe711dded7d7a7a4ac80380579e4daf6113712e44f783",
+    "media/characters/character-effects.png": "dccec00d21fbf8d385f3557667847511f4a162037aea2850e58eb19a0dfd2fec",
+    "media/characters/characters-shop.png": "f229559104a364f9dfcccf0f8364cd85eece37e9cebcf9c48790e4c2f94362dc",
+    "media/characters/characters.json": "ac42f5498bdfb3f6357e5e5d3d82d9a052eae80e3f9cae8e9dad32b20106fe11",
+    "media/characters/characters.png": "9724d2db5417401b0c540550b8217294fbf4616a997ac8a31ab7068fec96b4a0",
+    "media/logo/apple-touch-icon.png": "3b5d6ae7f795f52f9441e234bc46d116190bdacb88868d869f66e897f986fd85",
+    "media/logo/favicon-32.png": "efd55de2e3b503f243d974814367a412a945c9a4347ae9b2ee5f0059b14125fe",
+    "media/logo/icon-192.png": "2183231db17951f243f5f5934d5ac248fe41675a1749e6d78410e1b8ebb73807",
+    "media/logo/icon-512.png": "c808c18280a674ba7ff541b3249275ef8723bf4ea44e270cc79ca1e4cd074104",
+    "media/logo/logo.png": "549834b7cc87d485681e3104c3ccbe526e8beac962a04f52096ce2ea092224a5",
+    "media/logo/site.webmanifest": "c453de2cce0f4baa0f9a8727d1235d888fa065032da0551ab20d9ac0fc7d7172",
+    "media/logo/social-card.png": "390067a8f930c8cace096fe5435ceeeac22a1f7681c550d7916f3190249b3b57",
+    "media/music/game-over.ogg": "fa9bee6a8c72cba9782c3d0c76e0607f4bba0add763de46b7cd51cc13c9043fe",
+    "media/music/jackpot.ogg": "5bdf6ca20ea339c27d53f01dc96e6eb802366a801d1ccdfe6eb11f04583f0c96",
+    "media/music/manifest.json": "13d906765c06cf5e4b7e3daec15ef0b61705eb2a5cbac6e6d0e9fb8920334027",
+    "media/music/menu.ogg": "3d77e6bce1906fc81c37497d093ffb7d08dd564688995b4015cf3d53b2f73310",
+    "media/music/neon-rooftops.ogg": "883465257d67f7e07f4db5dd946ba5b045e410c1fa1f92d12220e61fd1459534",
+    "media/music/ruined-observatory.ogg": "791752aef290d074a657ba8caea9b01f1fc399f130eb6a09cd801b2e2bfb0db5",
+    "media/music/run.ogg": "69087c346f8fd13ddc0015d4cc771d95ec138c2efe4580cbdcdb0bdf036d54ff",
+    "media/obstacles/obstacles-atlas.png": "5e24bae13faf61ffe05e436329a2969b193bfb3ffd3a492e923295487bfda1ce",
+    "media/obstacles/obstacles.json": "360a4dadfbd10ad3fd5109a42ff0446ad5020f1904a18308760d3af1922f1390",
+    "media/obstacles/obstacles.png": "8855ff088822342de9e29a48f93ca9772f59f34386b16a976f6b61e09ade777b",
+    "media/sfx/cues.json": "e6fd54e12ece4f8f6571f24dd458df25f7c2e70447f5cc660188b575e53bb912",
+    "media/sfx/cues.wav": "4c727460f058732703a0c5e262e86f42dcc6e10e86a8b59a9ca683d80a0d2f1d",
+    "shared/achievements/index.mjs": "0747f8adf615f8e074bf78ff59d282b1eb90c1b2b836cad584193a021132c8c0",
+    "test/browser-review/assembled-fixture.mjs": "460f310d7fa35eea62de572c12a618e72d6377d01c9e128a627b5bfa3b90319b",
+    "test/browser-review/gameplay.mjs": "5c3f503af8b700e3d494718a9293f97aee50cb69922847b14a0000d69c3cef79",
+    "test/browser-review/media.mjs": "3bf55ae2451ef30cc0b80a5fad13a66c47742151cd6ff150b35e0c8ef8a92d07",
+    "test/browser-review/render-fixtures.mjs": "882e265e994eb9d80612415685f9b1a296a7c7d6af84e8d25e79f6a4ad0cb175",
+    "tools/build-site.mjs": "61957a4034a38d6d8ae00e0f7031cd4500570c6d54f1efefc8469fe82d3477ef",
+    "tools/static-server.mjs": "d9fe0d8deae62f355d852a773e5498966dd61a71649c449e70c4a2359e259c00",
+    "web/css/app.css": "67848fdc868428c5adb10f24658dd27f0bc02194cdf5096f5fecdeb1605a36a8",
+    "web/css/practice.css": "6afd68dc3ad0d4796d3b9667b031b36505729aecf079b1431a66cc1eeb79221c",
+    "web/index.html": "c3e305addedbe0ca292b9e77a66d58d876ddd64286e5e3e79103493cba03a6b2",
+    "web/js/app/catalog.mjs": "14ae0d6e2cb14bfa881c695fbcf2dda44df4768a1c5d0d920ec77e1ca1b29d4b",
+    "web/js/app/config.mjs": "9c1b48b0b99b2206d668703b49d057aff25e7528f045718bfcf37836861a6473",
+    "web/js/app/gate.mjs": "73843d422ce55a680792468fc35ead4e94b66ab1d22da8be8df126030e64c4f0",
+    "web/js/app/panels.mjs": "920066e96b038735218bd51ad7f81281ffe738e513b3a4176e6cd380724c331b",
+    "web/js/app/projections.mjs": "e1b823524be8ed6cadcfdeb07df2b375809ed65e8c1cc50b59a6b5cfd5bc087c",
+    "web/js/app/share.mjs": "098dd34231e59f6cd8db963d989e77050addff4d02cba914fe69f3106fcfc22c",
+    "web/js/app/ui.mjs": "9a25f5ebe96b7d0059ec9d82cf2d18a8f1e761cb59cc670ea080f29cd9b98b71",
+    "web/js/app/week.mjs": "324e73c7df14c3aa5c5068f4b8d84b57046d20c3a89544d2fbc0fcd92f7086be",
+    "web/js/audio.mjs": "c7a31e1dcb4c05b0ca2f6103497162482c508942305688441e4d66780e617c67",
+    "web/js/chain/abi.mjs": "ed7bd1190416fb5acec94458560d209c3767ad488d0931c84090c674ad1646ee",
+    "web/js/chain/api.mjs": "e5d6f2a7fa28301d1d17b746a0d7bff81cdf8c890fc9d7e7b20ad5cb76ff395f",
+    "web/js/chain/contract.mjs": "334b39e2f988cc686994fcbb5b91ea449c8c75f5da518d2b0d0a3b4a046d957b",
+    "web/js/chain/index.mjs": "8e40effba7f1cb0edeb1fcea80ae9b4a3339ceb59e72f681a1eb97a70f50e80d",
+    "web/js/chain/pinned.mjs": "6bee4311d5f9958e0b02abce6f2c864d80c6c4510e5f305df8c2d130e7497b3b",
+    "web/js/chain/provider.mjs": "cdeead6eb5a99de64cb96908803dbfd4cb3903daa4963e2e0e98b82def37fa3f",
+    "web/js/chain/purchase.mjs": "58b6d80c0a875bb882aa6c5c06f670e2b20be3d436783a5cc2b8e3545de06535",
+    "web/js/chain/runtime.mjs": "316e31f942649da4f584856b00503493cecbdd89b5a2a4aa3f2fd6c9d30fe096",
+    "web/js/chain/vendor/noble-hashes-1.8.0/LICENSE": "4f221aee6e072336700c408c68ab3b96a3fc09f6aebe6f48f1bd99e5ef13faec",
+    "web/js/chain/vendor/noble-hashes-1.8.0/_u64.js": "6689ae1660e03864120a4a084010cd546a9f40b573482debf0d9e6a436703938",
+    "web/js/chain/vendor/noble-hashes-1.8.0/sha3.js": "09d141f13fcf5156195cbab2624f8786ba1bccbbbb64dfa5f36b80bfbfbd628d",
+    "web/js/chain/vendor/noble-hashes-1.8.0/utils.js": "96f43317279a428eeb1575c432c7b086b2448d4136cebebe095157a54d8c3e7d",
+    "web/js/controls.mjs": "5161ad19a6ba1791a071cea8d46274a55488e272a70f9d7649af18042aaf125d",
+    "web/js/hud.mjs": "d10b32e48f073fbd501198f53c22fa083118964e54e93f7748ca34a74c1948b5",
+    "web/js/main.mjs": "b9e754665ff3495ffd6cff71fa151cb147545428891f0539c5e58fe912b64511",
+    "web/js/perf.mjs": "a01e0581315308ba6b9398ab16b1d55d0b31f69d52cb5bc5e184490d23ea2409",
+    "web/js/render.mjs": "daee890f277624348537df31ad62dda90cc46681f2e3029448abe39d5ced4725",
+    "web/js/session.mjs": "1a4016d6de6a2db693237a5272693e7631476c19533c4c090b934576dd4987fb",
+    "web/js/storage.mjs": "fda7552eb0624d51a84cd0e37f09c8fe341fe5d41e09872358f0010d5ea30a49",
+    "web/js/swap/encode.mjs": "d1d7e47b3cc8e20d278e12455d6a6ee42b1c64948e9bb412290353c3be6a7655",
+    "web/js/swap/index.mjs": "1d26dcd94f5383095d322e1c6e89dfb5b1425714b4025e35fddf10b72d1f7479",
+    "web/js/swap/policy.mjs": "0bb1659ca45a14b6f30cb695fc97100f93cfde4b52b717f11b77f2a9eb3a9249",
+    "web/js/swap/route.mjs": "858194423cc005c5ac48cd92cb9961b532f7f6518f5fc8c90e28896d4c1cfbbd",
+    "web/js/swap/swap.mjs": "fbfd1d94b378d643f69db19343d1f0c39939e48a253334da1e051bb9f0032526",
+    "web/tests/native/audio.mjs": "f6e6617568df96e0227cd3d056dad1787a97de8cf047a30efce5f30d2b0aa5e8",
+    "web/tests/native/media-clock.mjs": "d599a7759f12e8aa42d949bba0affcd20f92427093f9fbe6d85211dc629d2b92",
+    "web/tests/native/mounted.mjs": "523eb5f2f31d71516baab20dee95ebc4454c33f562bc836ba4b925ab9f68964c",
+    "web/tests/native/run.mjs": "807e6d396c1162718669b90fa3c9964a92cfffb37ca5f7cc87dda245d5fb360d",
+    "web/tests/native/source.mjs": "aea3cfe74d5e40ce4d5f33f527629cce5c133fa6e67fe512b791e793266fa1cb"
+  },
+  "buildManifest": "4f221aee6e072336700c408c68ab3b96a3fc09f6aebe6f48f1bd99e5ef13faec  backend/protocol/vendor/noble-hashes-1.8.0/LICENSE\n6689ae1660e03864120a4a084010cd546a9f40b573482debf0d9e6a436703938  backend/protocol/vendor/noble-hashes-1.8.0/_u64.js\n09d141f13fcf5156195cbab2624f8786ba1bccbbbb64dfa5f36b80bfbfbd628d  backend/protocol/vendor/noble-hashes-1.8.0/sha3.js\n96f43317279a428eeb1575c432c7b086b2448d4136cebebe095157a54d8c3e7d  backend/protocol/vendor/noble-hashes-1.8.0/utils.js\n308c74a0a2555153f40860fd0f20ac86e6bbd6bdc6240c2396ca246ab6fabcca  deployments/chain-1.json\n734e0d9f3d0e45fe239919562929895fd900a4a2c1e4eb0e90be82e45693d5b1  game/course-rng.mjs\nff86b317423b0a05dc7df6f7520ada3c3df4e1c001afc386d45e4692e171074f  game/engine.mjs\n5534ad2e44a3b0280d4b24e612e6c1d7c50315781ac94272dba3160e4aa73291  game/replay-codec.mjs\nb8d7fec00de98beefc608a432977245e5659bc1a33d66001a4ae975f45f67529  index.html\n1373a183e7bd7975b4384c2f4c4c41caf77917920d716f79e5ef78a07b4db38e  media/backgrounds/backgrounds.json\n590da2a9662ef9711aebe711dded7d7a7a4ac80380579e4daf6113712e44f783  media/backgrounds/backgrounds.png\ndccec00d21fbf8d385f3557667847511f4a162037aea2850e58eb19a0dfd2fec  media/characters/character-effects.png\nf229559104a364f9dfcccf0f8364cd85eece37e9cebcf9c48790e4c2f94362dc  media/characters/characters-shop.png\nac42f5498bdfb3f6357e5e5d3d82d9a052eae80e3f9cae8e9dad32b20106fe11  media/characters/characters.json\n9724d2db5417401b0c540550b8217294fbf4616a997ac8a31ab7068fec96b4a0  media/characters/characters.png\n3b5d6ae7f795f52f9441e234bc46d116190bdacb88868d869f66e897f986fd85  media/logo/apple-touch-icon.png\nefd55de2e3b503f243d974814367a412a945c9a4347ae9b2ee5f0059b14125fe  media/logo/favicon-32.png\n2183231db17951f243f5f5934d5ac248fe41675a1749e6d78410e1b8ebb73807  media/logo/icon-192.png\nc808c18280a674ba7ff541b3249275ef8723bf4ea44e270cc79ca1e4cd074104  media/logo/icon-512.png\n549834b7cc87d485681e3104c3ccbe526e8beac962a04f52096ce2ea092224a5  media/logo/logo.png\nc453de2cce0f4baa0f9a8727d1235d888fa065032da0551ab20d9ac0fc7d7172  media/logo/site.webmanifest\n390067a8f930c8cace096fe5435ceeeac22a1f7681c550d7916f3190249b3b57  media/logo/social-card.png\nfa9bee6a8c72cba9782c3d0c76e0607f4bba0add763de46b7cd51cc13c9043fe  media/music/game-over.ogg\n5bdf6ca20ea339c27d53f01dc96e6eb802366a801d1ccdfe6eb11f04583f0c96  media/music/jackpot.ogg\n13d906765c06cf5e4b7e3daec15ef0b61705eb2a5cbac6e6d0e9fb8920334027  media/music/manifest.json\n3d77e6bce1906fc81c37497d093ffb7d08dd564688995b4015cf3d53b2f73310  media/music/menu.ogg\n883465257d67f7e07f4db5dd946ba5b045e410c1fa1f92d12220e61fd1459534  media/music/neon-rooftops.ogg\n791752aef290d074a657ba8caea9b01f1fc399f130eb6a09cd801b2e2bfb0db5  media/music/ruined-observatory.ogg\n69087c346f8fd13ddc0015d4cc771d95ec138c2efe4580cbdcdb0bdf036d54ff  media/music/run.ogg\n5e24bae13faf61ffe05e436329a2969b193bfb3ffd3a492e923295487bfda1ce  media/obstacles/obstacles-atlas.png\n360a4dadfbd10ad3fd5109a42ff0446ad5020f1904a18308760d3af1922f1390  media/obstacles/obstacles.json\n8855ff088822342de9e29a48f93ca9772f59f34386b16a976f6b61e09ade777b  media/obstacles/obstacles.png\ne6fd54e12ece4f8f6571f24dd458df25f7c2e70447f5cc660188b575e53bb912  media/sfx/cues.json\n4c727460f058732703a0c5e262e86f42dcc6e10e86a8b59a9ca683d80a0d2f1d  media/sfx/cues.wav\n0747f8adf615f8e074bf78ff59d282b1eb90c1b2b836cad584193a021132c8c0  shared/achievements/index.mjs\n67848fdc868428c5adb10f24658dd27f0bc02194cdf5096f5fecdeb1605a36a8  web/css/app.css\n6afd68dc3ad0d4796d3b9667b031b36505729aecf079b1431a66cc1eeb79221c  web/css/practice.css\nc3e305addedbe0ca292b9e77a66d58d876ddd64286e5e3e79103493cba03a6b2  web/index.html\n14ae0d6e2cb14bfa881c695fbcf2dda44df4768a1c5d0d920ec77e1ca1b29d4b  web/js/app/catalog.mjs\n9c1b48b0b99b2206d668703b49d057aff25e7528f045718bfcf37836861a6473  web/js/app/config.mjs\n73843d422ce55a680792468fc35ead4e94b66ab1d22da8be8df126030e64c4f0  web/js/app/gate.mjs\n920066e96b038735218bd51ad7f81281ffe738e513b3a4176e6cd380724c331b  web/js/app/panels.mjs\ne1b823524be8ed6cadcfdeb07df2b375809ed65e8c1cc50b59a6b5cfd5bc087c  web/js/app/projections.mjs\n098dd34231e59f6cd8db963d989e77050addff4d02cba914fe69f3106fcfc22c  web/js/app/share.mjs\n9a25f5ebe96b7d0059ec9d82cf2d18a8f1e761cb59cc670ea080f29cd9b98b71  web/js/app/ui.mjs\n324e73c7df14c3aa5c5068f4b8d84b57046d20c3a89544d2fbc0fcd92f7086be  web/js/app/week.mjs\nc7a31e1dcb4c05b0ca2f6103497162482c508942305688441e4d66780e617c67  web/js/audio.mjs\ned7bd1190416fb5acec94458560d209c3767ad488d0931c84090c674ad1646ee  web/js/chain/abi.mjs\ne5d6f2a7fa28301d1d17b746a0d7bff81cdf8c890fc9d7e7b20ad5cb76ff395f  web/js/chain/api.mjs\n334b39e2f988cc686994fcbb5b91ea449c8c75f5da518d2b0d0a3b4a046d957b  web/js/chain/contract.mjs\n8e40effba7f1cb0edeb1fcea80ae9b4a3339ceb59e72f681a1eb97a70f50e80d  web/js/chain/index.mjs\n6bee4311d5f9958e0b02abce6f2c864d80c6c4510e5f305df8c2d130e7497b3b  web/js/chain/pinned.mjs\ncdeead6eb5a99de64cb96908803dbfd4cb3903daa4963e2e0e98b82def37fa3f  web/js/chain/provider.mjs\n58b6d80c0a875bb882aa6c5c06f670e2b20be3d436783a5cc2b8e3545de06535  web/js/chain/purchase.mjs\n316e31f942649da4f584856b00503493cecbdd89b5a2a4aa3f2fd6c9d30fe096  web/js/chain/runtime.mjs\n4f221aee6e072336700c408c68ab3b96a3fc09f6aebe6f48f1bd99e5ef13faec  web/js/chain/vendor/noble-hashes-1.8.0/LICENSE\n6689ae1660e03864120a4a084010cd546a9f40b573482debf0d9e6a436703938  web/js/chain/vendor/noble-hashes-1.8.0/_u64.js\n09d141f13fcf5156195cbab2624f8786ba1bccbbbb64dfa5f36b80bfbfbd628d  web/js/chain/vendor/noble-hashes-1.8.0/sha3.js\n96f43317279a428eeb1575c432c7b086b2448d4136cebebe095157a54d8c3e7d  web/js/chain/vendor/noble-hashes-1.8.0/utils.js\n5161ad19a6ba1791a071cea8d46274a55488e272a70f9d7649af18042aaf125d  web/js/controls.mjs\nd10b32e48f073fbd501198f53c22fa083118964e54e93f7748ca34a74c1948b5  web/js/hud.mjs\nb9e754665ff3495ffd6cff71fa151cb147545428891f0539c5e58fe912b64511  web/js/main.mjs\na01e0581315308ba6b9398ab16b1d55d0b31f69d52cb5bc5e184490d23ea2409  web/js/perf.mjs\ndaee890f277624348537df31ad62dda90cc46681f2e3029448abe39d5ced4725  web/js/render.mjs\n1a4016d6de6a2db693237a5272693e7631476c19533c4c090b934576dd4987fb  web/js/session.mjs\nfda7552eb0624d51a84cd0e37f09c8fe341fe5d41e09872358f0010d5ea30a49  web/js/storage.mjs\nd1d7e47b3cc8e20d278e12455d6a6ee42b1c64948e9bb412290353c3be6a7655  web/js/swap/encode.mjs\n1d26dcd94f5383095d322e1c6e89dfb5b1425714b4025e35fddf10b72d1f7479  web/js/swap/index.mjs\n0bb1659ca45a14b6f30cb695fc97100f93cfde4b52b717f11b77f2a9eb3a9249  web/js/swap/policy.mjs\n858194423cc005c5ac48cd92cb9961b532f7f6518f5fc8c90e28896d4c1cfbbd  web/js/swap/route.mjs\nfbfd1d94b378d643f69db19343d1f0c39939e48a253334da1e051bb9f0032526  web/js/swap/swap.mjs\n",
+  "buildSha256": "f30483fd0b9bfea8c13695f71b351200766b8cb1be7f1987438dfbbf2b6e531a",
+  "driverVersion": "1.58.2",
+  "physicalDevices": "not tested",
+  "engines": {
+    "chromium": {
+      "status": "executed",
+      "version": "145.0.7632.6"
+    },
+    "firefox": {
+      "status": "executed",
+      "version": "146.0.1",
+      "audioOutput": "Gecko mock Cubeb device"
+    },
+    "webkit": {
+      "status": "unavailable",
+      "reason": "║ Host system is missing dependencies to run browsers. ║\n║ Missing libraries:                                   ║\n║     libgtk-4.so.1                                    ║\n║     libgraphene-1.0.so.0                             ║\n║     libevent-2.1.so.7                                ║\n║     libgstgl-1.0.so.0                                ║\n║     libgstcodecparsers-1.0.so.0                      ║\n║     libavif.so.16                                    ║\n║     libharfbuzz-icu.so.0                             ║\n║     libwayland-server.so.0                           ║\n║     libmanette-0.2.so.0                              ║\n║     libenchant-2.so.2                                ║\n║     libhyphen.so.0                                   ║\n║     libsecret-1.so.0                                 ║\n║     libwoff2dec.so.1.0.2                             ║"
+    }
+  },
+  "checks": {
+    "chromium-mounted": {
+      "status": "pass",
+      "observed": {
+        "modes": {
+          "keyboard": [
+            {
+              "action": "jump",
+              "viewport": {
+                "width": 1366,
+                "height": 768
+              },
+              "native": [
+                {
+                  "type": "keydown",
+                  "code": "Space",
+                  "target": "",
+                  "trusted": true
+                },
+                {
+                  "type": "keyup",
+                  "code": "Space",
+                  "target": "",
+                  "trusted": true
+                }
+              ],
+              "input": [
+                {
+                  "seq": 1,
+                  "clientTick": 0,
+                  "action": "jump_start"
+                },
+                {
+                  "seq": 2,
+                  "clientTick": 0,
+                  "action": "jump_end"
+                }
+              ],
+              "ack": [
+                {
+                  "seq": 1,
+                  "tick": 1
+                },
+                {
+                  "seq": 2,
+                  "tick": 2
+                }
+              ],
+              "durable": [
+                {
+                  "seq": 1,
+                  "tick": 1,
+                  "action": "jump_start"
+                },
+                {
+                  "seq": 2,
+                  "tick": 2,
+                  "action": "jump_end"
+                }
+              ],
+              "witness": [
+                {
+                  "previousRoot": "0xf9b213dd804b332ee3115a807210e70958ce2bc4cbf0c9929e0b4730d61f1b07",
+                  "previousSeq": 0,
+                  "events": [
+                    {
+                      "action": "jump_start",
+                      "seq": 1,
+                      "tick": 1
+                    }
+                  ],
+                  "receipt": {
+                    "root": "0xd126e29549e29aa6da1693276e4651988d2697c4701b26a6cd40b1ce3d1fcc6a",
+                    "seq": 1,
+                    "tick": 1
+                  }
+                },
+                {
+                  "previousRoot": "0xd126e29549e29aa6da1693276e4651988d2697c4701b26a6cd40b1ce3d1fcc6a",
+                  "previousSeq": 1,
+                  "events": [
+                    {
+                      "action": "jump_end",
+                      "seq": 2,
+                      "tick": 2
+                    }
+                  ],
+                  "receipt": {
+                    "root": "0x7ff97aa043107ec2ef483b8a505b3c94cf8cad3a3db8f0a11ad87a48ec50d9b0",
+                    "seq": 2,
+                    "tick": 2
+                  }
+                }
+              ],
+              "before": {
+                "tick": 0,
+                "distanceMm": 0,
+                "heightPx": 0,
+                "ducking": false,
+                "lastSeq": 0,
+                "held": 0
+              },
+              "active": {
+                "tick": 2,
+                "distanceMm": 233,
+                "heightPx": 9,
+                "ducking": false,
+                "lastSeq": 2,
+                "held": 1
+              },
+              "recovered": {
+                "tick": 31,
+                "distanceMm": 3627,
+                "heightPx": 0,
+                "ducking": false,
+                "lastSeq": 2,
+                "held": 0
+              }
+            },
+            {
+              "action": "duck",
+              "viewport": {
+                "width": 1366,
+                "height": 768
+              },
+              "native": [
+                {
+                  "type": "keydown",
+                  "code": "Enter",
+                  "target": "btn-duck",
+                  "trusted": true
+                },
+                {
+                  "type": "keyup",
+                  "code": "Enter",
+                  "target": "btn-duck",
+                  "trusted": true
+                }
+              ],
+              "input": [
+                {
+                  "seq": 3,
+                  "clientTick": 31,
+                  "action": "duck_start"
+                },
+                {
+                  "seq": 4,
+                  "clientTick": 31,
+                  "action": "duck_end"
+                }
+              ],
+              "ack": [
+                {
+                  "seq": 3,
+                  "tick": 31
+                },
+                {
+                  "seq": 4,
+                  "tick": 32
+                }
+              ],
+              "durable": [
+                {
+                  "seq": 3,
+                  "tick": 31,
+                  "action": "duck_start"
+                },
+                {
+                  "seq": 4,
+                  "tick": 32,
+                  "action": "duck_end"
+                }
+              ],
+              "witness": [
+                {
+                  "previousRoot": "0x7ff97aa043107ec2ef483b8a505b3c94cf8cad3a3db8f0a11ad87a48ec50d9b0",
+                  "previousSeq": 2,
+                  "events": [
+                    {
+                      "action": "duck_start",
+                      "seq": 3,
+                      "tick": 31
+                    }
+                  ],
+                  "receipt": {
+                    "root": "0x0fafb935804a0f6b27677da58669b1dde7ed174b776b53f2e09e46185e2595d6",
+                    "seq": 3,
+                    "tick": 31
+                  }
+                },
+                {
+                  "previousRoot": "0x0fafb935804a0f6b27677da58669b1dde7ed174b776b53f2e09e46185e2595d6",
+                  "previousSeq": 3,
+                  "events": [
+                    {
+                      "action": "duck_end",
+                      "seq": 4,
+                      "tick": 32
+                    }
+                  ],
+                  "receipt": {
+                    "root": "0x54f8a001f74a825e605fefd05a4cfe5f9218841db706e664703092ea8a8bf35b",
+                    "seq": 4,
+                    "tick": 32
+                  }
+                }
+              ],
+              "before": {
+                "tick": 31,
+                "distanceMm": 3627,
+                "heightPx": 0,
+                "ducking": false,
+                "lastSeq": 2,
+                "held": 0
+              },
+              "active": {
+                "tick": 32,
+                "distanceMm": 3745,
+                "heightPx": 0,
+                "ducking": true,
+                "lastSeq": 4,
+                "held": 2
+              },
+              "recovered": {
+                "tick": 33,
+                "distanceMm": 3862,
+                "heightPx": 0,
+                "ducking": false,
+                "lastSeq": 4,
+                "held": 0
+              }
+            }
+          ],
+          "mouse": [
+            {
+              "action": "jump",
+              "viewport": {
+                "width": 1366,
+                "height": 768
+              },
+              "native": [
+                {
+                  "type": "pointerdown",
+                  "target": "btn-jump",
+                  "pointerType": "mouse",
+                  "trusted": true
+                },
+                {
+                  "type": "pointerup",
+                  "target": "btn-jump",
+                  "pointerType": "mouse",
+                  "trusted": true
+                },
+                {
+                  "type": "lostpointercapture",
+                  "target": "btn-jump",
+                  "pointerType": "mouse",
+                  "trusted": true
+                }
+              ],
+              "input": [
+                {
+                  "seq": 5,
+                  "clientTick": 33,
+                  "action": "jump_start"
+                },
+                {
+                  "seq": 6,
+                  "clientTick": 33,
+                  "action": "jump_end"
+                }
+              ],
+              "ack": [
+                {
+                  "seq": 5,
+                  "tick": 33
+                },
+                {
+                  "seq": 6,
+                  "tick": 34
+                }
+              ],
+              "durable": [
+                {
+                  "seq": 5,
+                  "tick": 33,
+                  "action": "jump_start"
+                },
+                {
+                  "seq": 6,
+                  "tick": 34,
+                  "action": "jump_end"
+                }
+              ],
+              "witness": [
+                {
+                  "previousRoot": "0x54f8a001f74a825e605fefd05a4cfe5f9218841db706e664703092ea8a8bf35b",
+                  "previousSeq": 4,
+                  "events": [
+                    {
+                      "action": "jump_start",
+                      "seq": 5,
+                      "tick": 33
+                    }
+                  ],
+                  "receipt": {
+                    "root": "0xda1488fed5df242c89c881259a7d73ffefdd11b167390c945b91c25de89bb0b5",
+                    "seq": 5,
+                    "tick": 33
+                  }
+                },
+                {
+                  "previousRoot": "0xda1488fed5df242c89c881259a7d73ffefdd11b167390c945b91c25de89bb0b5",
+                  "previousSeq": 5,
+                  "events": [
+                    {
+                      "action": "jump_end",
+                      "seq": 6,
+                      "tick": 34
+                    }
+                  ],
+                  "receipt": {
+                    "root": "0x283f4d55aa095f39d13895b9fb6e1c7e028ac2e5801a6862856c2c6695bc942e",
+                    "seq": 6,
+                    "tick": 34
+                  }
+                }
+              ],
+              "before": {
+                "tick": 33,
+                "distanceMm": 3862,
+                "heightPx": 0,
+                "ducking": false,
+                "lastSeq": 4,
+                "held": 0
+              },
+              "active": {
+                "tick": 34,
+                "distanceMm": 3980,
+                "heightPx": 9,
+                "ducking": false,
+                "lastSeq": 6,
+                "held": 1
+              },
+              "recovered": {
+                "tick": 63,
+                "distanceMm": 7397,
+                "heightPx": 0,
+                "ducking": false,
+                "lastSeq": 6,
+                "held": 0
+              }
+            },
+            {
+              "action": "duck",
+              "viewport": {
+                "width": 1366,
+                "height": 768
+              },
+              "native": [
+                {
+                  "type": "pointerdown",
+                  "target": "btn-duck",
+                  "pointerType": "mouse",
+                  "trusted": true
+                },
+                {
+                  "type": "pointerup",
+                  "target": "btn-duck",
+                  "pointerType": "mouse",
+                  "trusted": true
+                },
+                {
+                  "type": "lostpointercapture",
+                  "target": "btn-duck",
+                  "pointerType": "mouse",
+                  "trusted": true
+                }
+              ],
+              "input": [
+                {
+                  "seq": 7,
+                  "clientTick": 63,
+                  "action": "duck_start"
+                },
+                {
+                  "seq": 8,
+                  "clientTick": 63,
+                  "action": "duck_end"
+                }
+              ],
+              "ack": [
+                {
+                  "seq": 7,
+                  "tick": 63
+                },
+                {
+                  "seq": 8,
+                  "tick": 64
+                }
+              ],
+              "durable": [
+                {
+                  "seq": 7,
+                  "tick": 63,
+                  "action": "duck_start"
+                },
+                {
+                  "seq": 8,
+                  "tick": 64,
+                  "action": "duck_end"
+                }
+              ],
+              "witness": [
+                {
+                  "previousRoot": "0x283f4d55aa095f39d13895b9fb6e1c7e028ac2e5801a6862856c2c6695bc942e",
+                  "previousSeq": 6,
+                  "events": [
+                    {
+                      "action": "duck_start",
+                      "seq": 7,
+                      "tick": 63
+                    }
+                  ],
+                  "receipt": {
+                    "root": "0x833183e33c30bbb7a79acbe44f87a8108b6f388e7ac232595c0d5e2e8a02014f",
+                    "seq": 7,
+                    "tick": 63
+                  }
+                },
+                {
+                  "previousRoot": "0x833183e33c30bbb7a79acbe44f87a8108b6f388e7ac232595c0d5e2e8a02014f",
+                  "previousSeq": 7,
+                  "events": [
+                    {
+                      "action": "duck_end",
+                      "seq": 8,
+                      "tick": 64
+                    }
+                  ],
+                  "receipt": {
+                    "root": "0x6d5ed37fb380b7ad6a275f92fb1b64111c5fd04a9b36935f51c7548195463617",
+                    "seq": 8,
+                    "tick": 64
+                  }
+                }
+              ],
+              "before": {
+                "tick": 63,
+                "distanceMm": 7397,
+                "heightPx": 0,
+                "ducking": false,
+                "lastSeq": 6,
+                "held": 0
+              },
+              "active": {
+                "tick": 64,
+                "distanceMm": 7515,
+                "heightPx": 0,
+                "ducking": true,
+                "lastSeq": 8,
+                "held": 2
+              },
+              "recovered": {
+                "tick": 65,
+                "distanceMm": 7633,
+                "heightPx": 0,
+                "ducking": false,
+                "lastSeq": 8,
+                "held": 0
+              }
+            }
+          ],
+          "portrait": [
+            {
+              "action": "jump",
+              "viewport": {
+                "width": 393,
+                "height": 852
+              },
+              "native": [
+                {
+                  "type": "pointerdown",
+                  "target": "btn-jump",
+                  "pointerType": "touch",
+                  "trusted": true
+                },
+                {
+                  "type": "pointerup",
+                  "target": "btn-jump",
+                  "pointerType": "touch",
+                  "trusted": true
+                },
+                {
+                  "type": "lostpointercapture",
+                  "target": "btn-jump",
+                  "pointerType": "touch",
+                  "trusted": true
+                }
+              ],
+              "input": [
+                {
+                  "seq": 9,
+                  "clientTick": 65,
+                  "action": "jump_start"
+                },
+                {
+                  "seq": 10,
+                  "clientTick": 65,
+                  "action": "jump_end"
+                }
+              ],
+              "ack": [
+                {
+                  "seq": 9,
+                  "tick": 65
+                },
+                {
+                  "seq": 10,
+                  "tick": 66
+                }
+              ],
+              "durable": [
+                {
+                  "seq": 9,
+                  "tick": 65,
+                  "action": "jump_start"
+                },
+                {
+                  "seq": 10,
+                  "tick": 66,
+                  "action": "jump_end"
+                }
+              ],
+              "witness": [
+                {
+                  "previousRoot": "0x6d5ed37fb380b7ad6a275f92fb1b64111c5fd04a9b36935f51c7548195463617",
+                  "previousSeq": 8,
+                  "events": [
+                    {
+                      "action": "jump_start",
+                      "seq": 9,
+                      "tick": 65
+                    }
+                  ],
+                  "receipt": {
+                    "root": "0x44473495a454fde0414ce271c179a34b3c87a6e11e9bb519fc1e9dcc27e19e37",
+                    "seq": 9,
+                    "tick": 65
+                  }
+                },
+                {
+                  "previousRoot": "0x44473495a454fde0414ce271c179a34b3c87a6e11e9bb519fc1e9dcc27e19e37",
+                  "previousSeq": 9,
+                  "events": [
+                    {
+                      "action": "jump_end",
+                      "seq": 10,
+                      "tick": 66
+                    }
+                  ],
+                  "receipt": {
+                    "root": "0xf7277e90b4dee1107454fe666bb5a4f4dbf71c262ce3738a11906d8acd7bf541",
+                    "seq": 10,
+                    "tick": 66
+                  }
+                }
+              ],
+              "before": {
+                "tick": 65,
+                "distanceMm": 7633,
+                "heightPx": 0,
+                "ducking": false,
+                "lastSeq": 8,
+                "held": 0
+              },
+              "active": {
+                "tick": 66,
+                "distanceMm": 7751,
+                "heightPx": 9,
+                "ducking": false,
+                "lastSeq": 10,
+                "held": 1
+              },
+              "recovered": {
+                "tick": 95,
+                "distanceMm": 11191,
+                "heightPx": 0,
+                "ducking": false,
+                "lastSeq": 10,
+                "held": 0
+              }
+            },
+            {
+              "action": "duck",
+              "viewport": {
+                "width": 393,
+                "height": 852
+              },
+              "native": [
+                {
+                  "type": "pointerdown",
+                  "target": "btn-duck",
+                  "pointerType": "touch",
+                  "trusted": true
+                },
+                {
+                  "type": "pointerup",
+                  "target": "btn-duck",
+                  "pointerType": "touch",
+                  "trusted": true
+                },
+                {
+                  "type": "lostpointercapture",
+                  "target": "btn-duck",
+                  "pointerType": "touch",
+                  "trusted": true
+                }
+              ],
+              "input": [
+                {
+                  "seq": 11,
+                  "clientTick": 95,
+                  "action": "duck_start"
+                },
+                {
+                  "seq": 12,
+                  "clientTick": 95,
+                  "action": "duck_end"
+                }
+              ],
+              "ack": [
+                {
+                  "seq": 11,
+                  "tick": 95
+                },
+                {
+                  "seq": 12,
+                  "tick": 96
+                }
+              ],
+              "durable": [
+                {
+                  "seq": 11,
+                  "tick": 95,
+                  "action": "duck_start"
+                },
+                {
+                  "seq": 12,
+                  "tick": 96,
+                  "action": "duck_end"
+                }
+              ],
+              "witness": [
+                {
+                  "previousRoot": "0xf7277e90b4dee1107454fe666bb5a4f4dbf71c262ce3738a11906d8acd7bf541",
+                  "previousSeq": 10,
+                  "events": [
+                    {
+                      "action": "duck_start",
+                      "seq": 11,
+                      "tick": 95
+                    }
+                  ],
+                  "receipt": {
+                    "root": "0x07c87783f980b96f21eb686aab82f80d03d044c7b6aa0783363b21eb37241394",
+                    "seq": 11,
+                    "tick": 95
+                  }
+                },
+                {
+                  "previousRoot": "0x07c87783f980b96f21eb686aab82f80d03d044c7b6aa0783363b21eb37241394",
+                  "previousSeq": 11,
+                  "events": [
+                    {
+                      "action": "duck_end",
+                      "seq": 12,
+                      "tick": 96
+                    }
+                  ],
+                  "receipt": {
+                    "root": "0x8cc56b99a9d4f4cc54e3c51fe6e86bf1b94d41521914c6cf384c845450175b98",
+                    "seq": 12,
+                    "tick": 96
+                  }
+                }
+              ],
+              "before": {
+                "tick": 95,
+                "distanceMm": 11191,
+                "heightPx": 0,
+                "ducking": false,
+                "lastSeq": 10,
+                "held": 0
+              },
+              "active": {
+                "tick": 96,
+                "distanceMm": 11310,
+                "heightPx": 0,
+                "ducking": true,
+                "lastSeq": 12,
+                "held": 2
+              },
+              "recovered": {
+                "tick": 97,
+                "distanceMm": 11429,
+                "heightPx": 0,
+                "ducking": false,
+                "lastSeq": 12,
+                "held": 0
+              }
+            }
+          ],
+          "landscape": [
+            {
+              "action": "jump",
+              "viewport": {
+                "width": 852,
+                "height": 393
+              },
+              "native": [
+                {
+                  "type": "pointerdown",
+                  "target": "btn-jump",
+                  "pointerType": "touch",
+                  "trusted": true
+                },
+                {
+                  "type": "pointerup",
+                  "target": "btn-jump",
+                  "pointerType": "touch",
+                  "trusted": true
+                },
+                {
+                  "type": "lostpointercapture",
+                  "target": "btn-jump",
+                  "pointerType": "touch",
+                  "trusted": true
+                }
+              ],
+              "input": [
+                {
+                  "seq": 13,
+                  "clientTick": 97,
+                  "action": "jump_start"
+                },
+                {
+                  "seq": 14,
+                  "clientTick": 97,
+                  "action": "jump_end"
+                }
+              ],
+              "ack": [
+                {
+                  "seq": 13,
+                  "tick": 97
+                },
+                {
+                  "seq": 14,
+                  "tick": 98
+                }
+              ],
+              "durable": [
+                {
+                  "seq": 13,
+                  "tick": 97,
+                  "action": "jump_start"
+                },
+                {
+                  "seq": 14,
+                  "tick": 98,
+                  "action": "jump_end"
+                }
+              ],
+              "witness": [
+                {
+                  "previousRoot": "0x8cc56b99a9d4f4cc54e3c51fe6e86bf1b94d41521914c6cf384c845450175b98",
+                  "previousSeq": 12,
+                  "events": [
+                    {
+                      "action": "jump_start",
+                      "seq": 13,
+                      "tick": 97
+                    }
+                  ],
+                  "receipt": {
+                    "root": "0x52a3124bc07ccf9302299089ef0527216313c7ab930744e12d641ca1a24a68d3",
+                    "seq": 13,
+                    "tick": 97
+                  }
+                },
+                {
+                  "previousRoot": "0x52a3124bc07ccf9302299089ef0527216313c7ab930744e12d641ca1a24a68d3",
+                  "previousSeq": 13,
+                  "events": [
+                    {
+                      "action": "jump_end",
+                      "seq": 14,
+                      "tick": 98
+                    }
+                  ],
+                  "receipt": {
+                    "root": "0x8c2bb2e9d34650a2e0104456d9523ede6bcfb707fd9241dfdaff425bb440fba2",
+                    "seq": 14,
+                    "tick": 98
+                  }
+                }
+              ],
+              "before": {
+                "tick": 97,
+                "distanceMm": 11429,
+                "heightPx": 0,
+                "ducking": false,
+                "lastSeq": 12,
+                "held": 0
+              },
+              "active": {
+                "tick": 98,
+                "distanceMm": 11548,
+                "heightPx": 9,
+                "ducking": false,
+                "lastSeq": 14,
+                "held": 1
+              },
+              "recovered": {
+                "tick": 127,
+                "distanceMm": 15011,
+                "heightPx": 0,
+                "ducking": false,
+                "lastSeq": 14,
+                "held": 0
+              }
+            },
+            {
+              "action": "duck",
+              "viewport": {
+                "width": 852,
+                "height": 393
+              },
+              "native": [
+                {
+                  "type": "pointerdown",
+                  "target": "btn-duck",
+                  "pointerType": "touch",
+                  "trusted": true
+                },
+                {
+                  "type": "pointercancel",
+                  "target": "btn-duck",
+                  "pointerType": "touch",
+                  "trusted": true
+                },
+                {
+                  "type": "lostpointercapture",
+                  "target": "btn-duck",
+                  "pointerType": "touch",
+                  "trusted": true
+                }
+              ],
+              "input": [
+                {
+                  "seq": 15,
+                  "clientTick": 127,
+                  "action": "duck_start"
+                },
+                {
+                  "seq": 16,
+                  "clientTick": 127,
+                  "action": "duck_end"
+                }
+              ],
+              "ack": [
+                {
+                  "seq": 15,
+                  "tick": 127
+                },
+                {
+                  "seq": 16,
+                  "tick": 128
+                }
+              ],
+              "durable": [
+                {
+                  "seq": 15,
+                  "tick": 127,
+                  "action": "duck_start"
+                },
+                {
+                  "seq": 16,
+                  "tick": 128,
+                  "action": "duck_end"
+                }
+              ],
+              "witness": [
+                {
+                  "previousRoot": "0x8c2bb2e9d34650a2e0104456d9523ede6bcfb707fd9241dfdaff425bb440fba2",
+                  "previousSeq": 14,
+                  "events": [
+                    {
+                      "action": "duck_start",
+                      "seq": 15,
+                      "tick": 127
+                    }
+                  ],
+                  "receipt": {
+                    "root": "0x1d1637f0658b11faac7880a4869210dd8e3505f875369399b5cd0bee7e1c74b4",
+                    "seq": 15,
+                    "tick": 127
+                  }
+                },
+                {
+                  "previousRoot": "0x1d1637f0658b11faac7880a4869210dd8e3505f875369399b5cd0bee7e1c74b4",
+                  "previousSeq": 15,
+                  "events": [
+                    {
+                      "action": "duck_end",
+                      "seq": 16,
+                      "tick": 128
+                    }
+                  ],
+                  "receipt": {
+                    "root": "0x01d8c8eea2adfbba8202c8fa35d42b878dc78629edf4bcd4f143226185666a83",
+                    "seq": 16,
+                    "tick": 128
+                  }
+                }
+              ],
+              "before": {
+                "tick": 127,
+                "distanceMm": 15011,
+                "heightPx": 0,
+                "ducking": false,
+                "lastSeq": 14,
+                "held": 0
+              },
+              "active": {
+                "tick": 128,
+                "distanceMm": 15131,
+                "heightPx": 0,
+                "ducking": true,
+                "lastSeq": 16,
+                "held": 2
+              },
+              "recovered": {
+                "tick": 129,
+                "distanceMm": 15251,
+                "heightPx": 0,
+                "ducking": false,
+                "lastSeq": 16,
+                "held": 0
+              }
+            }
+          ]
+        },
+        "initialWitnessRoot": "0xf9b213dd804b332ee3115a807210e70958ce2bc4cbf0c9929e0b4730d61f1b07",
+        "rejected": {
+          "synthetic": false,
+          "originallyTrusted": true,
+          "redispatched": false
+        },
+        "framesAfterRejected": 16,
+        "framesAfterInvalidated": 16,
+        "stage": {
+          "owner": "paid",
+          "practiceRun": null,
+          "plays": "0"
+        },
+        "errors": []
+      }
+    },
+    "chromium-audio-lifecycle": {
+      "status": "pass",
+      "observed": {
+        "hidden": {
+          "muted": true,
+          "pending": true,
+          "active": false
+        },
+        "resumed": {
+          "track": "run",
+          "pending": true,
+          "muted": false
+        },
+        "native": {
+          "paused": true,
+          "sameElement": true,
+          "before": 0.128985
+        },
+        "time": 0.261302,
+        "requests": 1,
+        "diagnostics": {
+          "consoleWarnings": [],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "requestFailures": [],
+          "httpErrors": [],
+          "audioRequests": [
+            "200 /media/sfx/cues.json",
+            "200 /media/sfx/cues.wav",
+            "206 /media/music/menu.ogg",
+            "206 /media/music/game-over.ogg",
+            "206 /media/music/run.ogg"
+          ]
+        },
+        "navigation": {
+          "mainAudioHidden": true,
+          "trustedPageHide": true
+        },
+        "navigationDiagnostics": [],
+        "visibility": "Controlled GameAudio.setHidden while startup was pending, plus native pagehide on navigation",
+        "orientation": "Chromium touch emulation resized portrait to landscape"
+      }
+    },
+    "chromium-desktop-practice-terminal-animation": {
+      "status": "pass",
+      "observed": {
+        "draws": 32,
+        "atlasOffsets": [
+          0,
+          64,
+          128,
+          192
+        ],
+        "terminalTicks": [
+          251
+        ]
+      }
+    },
+    "chromium-desktop-practice-game-over-music": {
+      "status": "pass",
+      "observed": [
+        "/media/music/menu.ogg",
+        "/media/music/run.ogg",
+        "/media/music/game-over.ogg"
+      ]
+    },
+    "chromium-desktop-practice": {
+      "status": "pass",
+      "observed": {
+        "practice": {
+          "input": "keyboard",
+          "duck": "keyboard hold",
+          "run": {
+            "meters": 30.057,
+            "tick": 251,
+            "alive": false,
+            "newBest": true
+          },
+          "bestAfterReload": "30 m",
+          "paidControlsDisabled": 22
+        },
+        "metrics": [
+          {
+            "context": "chromium-desktop",
+            "diagnostics": {
+              "consoleWarnings": [],
+              "consoleErrors": [],
+              "pageErrors": [],
+              "requestFailures": [],
+              "httpErrors": [],
+              "audioRequests": [
+                "200 /media/sfx/cues.json",
+                "200 /media/sfx/cues.wav",
+                "206 /media/music/menu.ogg",
+                "206 /media/music/run.ogg",
+                "206 /media/music/game-over.ogg"
+              ]
+            },
+            "geometry": {
+              "css": [
+                1014,
+                393.359375
+              ],
+              "backing": [
+                1014,
+                393
+              ],
+              "clipRects": [
+                [
+                  51,
+                  92,
+                  912,
+                  208
+                ]
+              ],
+              "touchTargetsCss": [
+                [
+                  506,
+                  48
+                ],
+                [
+                  506,
+                  48
+                ]
+              ],
+              "expectedClip": [
+                51,
+                92,
+                912,
+                208
+              ],
+              "window": [
+                1366,
+                768
+              ],
+              "dpr": 1,
+              "points": 0,
+              "visible": [
+                912,
+                208
+              ],
+              "aheadPx": 800,
+              "contentCssWidth": 912,
+              "horizontalOverflow": 0
+            },
+            "progress": "reload",
+            "frameTimes": {
+              "frames": 251,
+              "fps": 60,
+              "avgMs": 16.67,
+              "p95Ms": 16.7,
+              "p99Ms": 16.8,
+              "longFrames": 0,
+              "ticksPerFrame": 1,
+              "droppedMs": 0
+            },
+            "inputTrace": {
+              "keys": [
+                {
+                  "type": "keydown",
+                  "code": "Enter",
+                  "target": "primary"
+                },
+                {
+                  "type": "keyup",
+                  "code": "Enter",
+                  "target": "primary"
+                },
+                {
+                  "type": "keydown",
+                  "code": "Space",
+                  "target": ""
+                },
+                {
+                  "type": "keyup",
+                  "code": "Space",
+                  "target": ""
+                },
+                {
+                  "type": "keydown",
+                  "code": "ArrowDown",
+                  "target": ""
+                },
+                {
+                  "type": "keyup",
+                  "code": "ArrowDown",
+                  "target": ""
+                }
+              ],
+              "pointers": [
+                {
+                  "type": "pointerdown",
+                  "target": "sound",
+                  "pointerType": "mouse"
+                },
+                {
+                  "type": "pointerdown",
+                  "target": "hud-distance",
+                  "pointerType": "mouse"
+                }
+              ]
+            },
+            "achievements": "★ First finish — Finish a run. · Practice (local, unverified, no reward)☆ 100 metres — Reach 100 metres in one run. · Practice (local, unverified, no reward)☆ 500 metres — Reach 500 metres in one run. · Practice (local, unverified, no reward)☆ 1,000 metres — Reach 1,000 metres in one run. · Practice (local, unverified, no reward)☆ Royal return — Use the Royal revive during a run. · Practice (local, unverified, no reward)",
+            "audio": {
+              "cues": [
+                "start",
+                "jump",
+                "landing",
+                "duck",
+                "death",
+                "best"
+              ],
+              "mediaEvents": [
+                {
+                  "event": "playing",
+                  "path": "/media/music/menu.ogg"
+                },
+                {
+                  "event": "pause",
+                  "path": "/media/music/menu.ogg"
+                },
+                {
+                  "event": "playing",
+                  "path": "/media/music/run.ogg"
+                },
+                {
+                  "event": "pause",
+                  "path": "/media/music/run.ogg"
+                },
+                {
+                  "event": "playing",
+                  "path": "/media/music/game-over.ogg"
+                }
+              ],
+              "deathBestGapMs": 120
+            },
+            "reloadMediaCancellations": 0,
+            "screenshotCspMessages": 0
+          }
+        ],
+        "runRequests": [
+          {
+            "kind": "request",
+            "range": "bytes=0-"
+          },
+          {
+            "kind": "response",
+            "range": "bytes=0-",
+            "detail": 206
+          },
+          {
+            "kind": "finished",
+            "range": "bytes=0-"
+          }
+        ],
+        "diagnostics": {
+          "consoleWarnings": [],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "requestFailures": [],
+          "httpErrors": [],
+          "audioRequests": [
+            "200 /media/sfx/cues.json",
+            "200 /media/sfx/cues.wav",
+            "206 /media/music/menu.ogg",
+            "206 /media/music/run.ogg",
+            "206 /media/music/game-over.ogg"
+          ]
+        }
+      }
+    },
+    "chromium-portrait-practice": {
+      "status": "pass",
+      "observed": {
+        "practice": {
+          "input": "touch",
+          "duck": "Chromium CDP touchStart/touchEnd hold",
+          "run": {
+            "meters": 30.057,
+            "tick": 251,
+            "alive": false,
+            "newBest": true
+          },
+          "bestAfterReload": "30 m",
+          "paidControlsDisabled": 22
+        },
+        "metrics": [
+          {
+            "context": "chromium-portrait",
+            "diagnostics": {
+              "consoleWarnings": [],
+              "consoleErrors": [],
+              "pageErrors": [],
+              "requestFailures": [],
+              "httpErrors": [],
+              "audioRequests": [
+                "200 /media/sfx/cues.json",
+                "200 /media/sfx/cues.wav",
+                "206 /media/music/menu.ogg",
+                "206 /media/music/run.ogg",
+                "206 /media/music/game-over.ogg"
+              ]
+            },
+            "geometry": {
+              "css": [
+                367,
+                198.359375
+              ],
+              "backing": [
+                367,
+                198
+              ],
+              "clipRects": [
+                [
+                  0,
+                  57,
+                  367,
+                  84
+                ]
+              ],
+              "touchTargetsCss": [
+                [
+                  182.5,
+                  72
+                ],
+                [
+                  182.5,
+                  72
+                ]
+              ],
+              "expectedClip": [
+                0,
+                57,
+                367,
+                84
+              ],
+              "window": [
+                393,
+                852
+              ],
+              "dpr": 1,
+              "points": 1,
+              "visible": [
+                912,
+                208
+              ],
+              "aheadPx": 800,
+              "contentCssWidth": 367,
+              "horizontalOverflow": 0
+            },
+            "progress": "reload",
+            "frameTimes": {
+              "frames": 250,
+              "fps": 60,
+              "avgMs": 16.67,
+              "p95Ms": 16.8,
+              "p99Ms": 16.8,
+              "longFrames": 0,
+              "ticksPerFrame": 1,
+              "droppedMs": 0
+            },
+            "inputTrace": {
+              "keys": [],
+              "pointers": [
+                {
+                  "type": "pointerdown",
+                  "target": "sound",
+                  "pointerType": "touch"
+                },
+                {
+                  "type": "touchstart",
+                  "target": "sound"
+                },
+                {
+                  "type": "pointerdown",
+                  "target": "primary",
+                  "pointerType": "touch"
+                },
+                {
+                  "type": "touchstart",
+                  "target": "primary"
+                },
+                {
+                  "type": "pointerdown",
+                  "target": "btn-jump",
+                  "pointerType": "touch"
+                },
+                {
+                  "type": "touchstart",
+                  "target": "btn-jump"
+                },
+                {
+                  "type": "pointerdown",
+                  "target": "btn-duck",
+                  "pointerType": "touch"
+                },
+                {
+                  "type": "touchstart",
+                  "target": "btn-duck"
+                }
+              ]
+            },
+            "achievements": "★ First finish — Finish a run. · Practice (local, unverified, no reward)☆ 100 metres — Reach 100 metres in one run. · Practice (local, unverified, no reward)☆ 500 metres — Reach 500 metres in one run. · Practice (local, unverified, no reward)☆ 1,000 metres — Reach 1,000 metres in one run. · Practice (local, unverified, no reward)☆ Royal return — Use the Royal revive during a run. · Practice (local, unverified, no reward)",
+            "nativeTouchInputs": [
+              {
+                "type": "pointerdown",
+                "target": "sound",
+                "pointerType": "touch"
+              },
+              {
+                "type": "touchstart",
+                "target": "sound"
+              },
+              {
+                "type": "pointerdown",
+                "target": "primary",
+                "pointerType": "touch"
+              },
+              {
+                "type": "touchstart",
+                "target": "primary"
+              },
+              {
+                "type": "pointerdown",
+                "target": "btn-jump",
+                "pointerType": "touch"
+              },
+              {
+                "type": "touchstart",
+                "target": "btn-jump"
+              },
+              {
+                "type": "pointerdown",
+                "target": "btn-duck",
+                "pointerType": "touch"
+              },
+              {
+                "type": "touchstart",
+                "target": "btn-duck"
+              }
+            ],
+            "audio": {
+              "cues": [
+                "start",
+                "jump",
+                "landing",
+                "duck",
+                "death",
+                "best"
+              ],
+              "mediaEvents": [
+                {
+                  "event": "playing",
+                  "path": "/media/music/menu.ogg"
+                },
+                {
+                  "event": "pause",
+                  "path": "/media/music/menu.ogg"
+                },
+                {
+                  "event": "playing",
+                  "path": "/media/music/run.ogg"
+                },
+                {
+                  "event": "pause",
+                  "path": "/media/music/run.ogg"
+                },
+                {
+                  "event": "playing",
+                  "path": "/media/music/game-over.ogg"
+                }
+              ],
+              "deathBestGapMs": 120
+            },
+            "reloadMediaCancellations": 0,
+            "screenshotCspMessages": 0
+          }
+        ],
+        "runRequests": [
+          {
+            "kind": "request",
+            "range": "bytes=0-",
+            "phase": "jump"
+          },
+          {
+            "kind": "response",
+            "range": "bytes=0-",
+            "phase": "jump",
+            "detail": 206
+          },
+          {
+            "kind": "finished",
+            "range": "bytes=0-",
+            "phase": "jump"
+          }
+        ],
+        "diagnostics": {
+          "consoleWarnings": [],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "requestFailures": [],
+          "httpErrors": [],
+          "audioRequests": [
+            "200 /media/sfx/cues.json",
+            "200 /media/sfx/cues.wav",
+            "206 /media/music/menu.ogg",
+            "206 /media/music/run.ogg",
+            "206 /media/music/game-over.ogg"
+          ]
+        }
+      }
+    },
+    "chromium-portrait-cancel": {
+      "status": "pass",
+      "observed": {
+        "trusted": true,
+        "input": "CDP touchStart -> duck held -> touchCancel -> released",
+        "pressed": false
+      }
+    },
+    "chromium-landscape-practice": {
+      "status": "pass",
+      "observed": {
+        "practice": {
+          "input": "touch",
+          "duck": "Chromium CDP touchStart/touchEnd hold",
+          "run": {
+            "meters": 30.057,
+            "tick": 251,
+            "alive": false,
+            "newBest": true
+          },
+          "bestAfterReload": "30 m",
+          "paidControlsDisabled": 22
+        },
+        "metrics": [
+          {
+            "context": "chromium-landscape",
+            "diagnostics": {
+              "consoleWarnings": [],
+              "consoleErrors": [],
+              "pageErrors": [],
+              "requestFailures": [],
+              "httpErrors": [],
+              "audioRequests": [
+                "200 /media/sfx/cues.json",
+                "200 /media/sfx/cues.wav",
+                "206 /media/music/menu.ogg",
+                "206 /media/music/run.ogg",
+                "206 /media/music/game-over.ogg"
+              ]
+            },
+            "geometry": {
+              "css": [
+                826,
+                221.9375
+              ],
+              "backing": [
+                826,
+                222
+              ],
+              "clipRects": [
+                [
+                  0,
+                  17,
+                  826,
+                  188
+                ]
+              ],
+              "touchTargetsCss": [
+                [
+                  412,
+                  52
+                ],
+                [
+                  412,
+                  52
+                ]
+              ],
+              "expectedClip": [
+                0,
+                17,
+                826,
+                188
+              ],
+              "window": [
+                852,
+                393
+              ],
+              "dpr": 1,
+              "points": 1,
+              "visible": [
+                912,
+                208
+              ],
+              "aheadPx": 800,
+              "contentCssWidth": 826,
+              "horizontalOverflow": 0
+            },
+            "progress": "reload",
+            "frameTimes": {
+              "frames": 250,
+              "fps": 60,
+              "avgMs": 16.67,
+              "p95Ms": 16.8,
+              "p99Ms": 16.8,
+              "longFrames": 0,
+              "ticksPerFrame": 1,
+              "droppedMs": 0
+            },
+            "inputTrace": {
+              "keys": [],
+              "pointers": [
+                {
+                  "type": "pointerdown",
+                  "target": "sound",
+                  "pointerType": "touch"
+                },
+                {
+                  "type": "touchstart",
+                  "target": "sound"
+                },
+                {
+                  "type": "pointerdown",
+                  "target": "primary",
+                  "pointerType": "touch"
+                },
+                {
+                  "type": "touchstart",
+                  "target": "primary"
+                },
+                {
+                  "type": "pointerdown",
+                  "target": "btn-jump",
+                  "pointerType": "touch"
+                },
+                {
+                  "type": "touchstart",
+                  "target": "btn-jump"
+                },
+                {
+                  "type": "pointerdown",
+                  "target": "btn-duck",
+                  "pointerType": "touch"
+                },
+                {
+                  "type": "touchstart",
+                  "target": "btn-duck"
+                }
+              ]
+            },
+            "achievements": "★ First finish — Finish a run. · Practice (local, unverified, no reward)☆ 100 metres — Reach 100 metres in one run. · Practice (local, unverified, no reward)☆ 500 metres — Reach 500 metres in one run. · Practice (local, unverified, no reward)☆ 1,000 metres — Reach 1,000 metres in one run. · Practice (local, unverified, no reward)☆ Royal return — Use the Royal revive during a run. · Practice (local, unverified, no reward)",
+            "nativeTouchInputs": [
+              {
+                "type": "pointerdown",
+                "target": "sound",
+                "pointerType": "touch"
+              },
+              {
+                "type": "touchstart",
+                "target": "sound"
+              },
+              {
+                "type": "pointerdown",
+                "target": "primary",
+                "pointerType": "touch"
+              },
+              {
+                "type": "touchstart",
+                "target": "primary"
+              },
+              {
+                "type": "pointerdown",
+                "target": "btn-jump",
+                "pointerType": "touch"
+              },
+              {
+                "type": "touchstart",
+                "target": "btn-jump"
+              },
+              {
+                "type": "pointerdown",
+                "target": "btn-duck",
+                "pointerType": "touch"
+              },
+              {
+                "type": "touchstart",
+                "target": "btn-duck"
+              }
+            ],
+            "audio": {
+              "cues": [
+                "start",
+                "jump",
+                "landing",
+                "duck",
+                "death",
+                "best"
+              ],
+              "mediaEvents": [
+                {
+                  "event": "playing",
+                  "path": "/media/music/menu.ogg"
+                },
+                {
+                  "event": "pause",
+                  "path": "/media/music/menu.ogg"
+                },
+                {
+                  "event": "playing",
+                  "path": "/media/music/run.ogg"
+                },
+                {
+                  "event": "pause",
+                  "path": "/media/music/run.ogg"
+                },
+                {
+                  "event": "playing",
+                  "path": "/media/music/game-over.ogg"
+                }
+              ],
+              "deathBestGapMs": 120
+            },
+            "reloadMediaCancellations": 0,
+            "screenshotCspMessages": 0
+          }
+        ],
+        "runRequests": [
+          {
+            "kind": "request",
+            "range": "bytes=0-",
+            "phase": "jump"
+          },
+          {
+            "kind": "response",
+            "range": "bytes=0-",
+            "phase": "jump",
+            "detail": 206
+          },
+          {
+            "kind": "finished",
+            "range": "bytes=0-",
+            "phase": "jump"
+          }
+        ],
+        "diagnostics": {
+          "consoleWarnings": [],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "requestFailures": [],
+          "httpErrors": [],
+          "audioRequests": [
+            "200 /media/sfx/cues.json",
+            "200 /media/sfx/cues.wav",
+            "206 /media/music/menu.ogg",
+            "206 /media/music/run.ogg",
+            "206 /media/music/game-over.ogg"
+          ]
+        }
+      }
+    },
+    "chromium-landscape-cancel": {
+      "status": "pass",
+      "observed": {
+        "trusted": true,
+        "input": "CDP touchStart -> duck held -> touchCancel -> released",
+        "pressed": false
+      }
+    },
+    "chromium-worlds": {
+      "status": "pass",
+      "observed": {
+        "skinRows": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "royalOverlayPreservesRow": true,
+        "sharedHitbox": true,
+        "worlds": [
+          [
+            0,
+            "lily-marsh",
+            0
+          ],
+          [
+            399999,
+            "lily-marsh",
+            0
+          ],
+          [
+            400000,
+            "neon-rooftops",
+            128
+          ],
+          [
+            999999,
+            "neon-rooftops",
+            128
+          ],
+          [
+            1000000,
+            "ruined-observatory",
+            256
+          ],
+          [
+            1200000,
+            "ruined-observatory",
+            256
+          ]
+        ],
+        "groundSeams": [
+          true,
+          true
+        ],
+        "poseColumns": {
+          "run": 0,
+          "duck": 4,
+          "rise": 6,
+          "fall": 7
+        },
+        "obstacleRectangles": [
+          [
+            227,
+            154,
+            24,
+            30
+          ],
+          [
+            407,
+            138,
+            22,
+            46
+          ],
+          [
+            587,
+            156,
+            56,
+            28
+          ],
+          [
+            767,
+            34,
+            64,
+            120
+          ]
+        ],
+        "reducedMotion": true,
+        "royalCollision": {
+          "revivedAt": 251,
+          "terminalCollision": 359,
+          "remainingLives": 0,
+          "effectDraws": 1
+        }
+      }
+    },
+    "chromium-revive": {
+      "status": "pass",
+      "observed": {
+        "scheduled": [
+          "revive"
+        ],
+        "state": "running",
+        "sampleRate": 44100,
+        "cue": "revive",
+        "savedAtTick": 251
+      }
+    },
+    "chromium-media": {
+      "status": "pass",
+      "observed": {
+        "packs": [
+          "logo",
+          "characters",
+          "backgrounds",
+          "obstacles",
+          "sfx",
+          "music"
+        ],
+        "tracks": [
+          {
+            "name": "menu",
+            "path": "/media/music/menu.ogg",
+            "readyState": 4,
+            "advanced": true,
+            "paused": false,
+            "loop": true,
+            "duration": 8.727279
+          },
+          {
+            "name": "run",
+            "path": "/media/music/run.ogg",
+            "readyState": 4,
+            "advanced": true,
+            "paused": false,
+            "loop": true,
+            "duration": 38.4
+          },
+          {
+            "name": "neon-rooftops",
+            "path": "/media/music/neon-rooftops.ogg",
+            "readyState": 4,
+            "advanced": true,
+            "paused": false,
+            "loop": true,
+            "duration": 11.636372
+          },
+          {
+            "name": "resume-neon",
+            "path": "/media/music/neon-rooftops.ogg",
+            "readyState": 4,
+            "advanced": true,
+            "paused": false,
+            "loop": true,
+            "duration": 11.636372
+          },
+          {
+            "name": "ruined-observatory",
+            "path": "/media/music/ruined-observatory.ogg",
+            "readyState": 4,
+            "advanced": true,
+            "paused": false,
+            "loop": true,
+            "duration": 13.913039
+          },
+          {
+            "name": "gameOver",
+            "path": "/media/music/game-over.ogg",
+            "readyState": 4,
+            "advanced": true,
+            "paused": false,
+            "loop": false,
+            "duration": 1.625011
+          },
+          {
+            "name": "menu-return",
+            "path": "/media/music/menu.ogg",
+            "readyState": 4,
+            "advanced": true,
+            "paused": false,
+            "loop": true,
+            "duration": 8.727279
+          },
+          {
+            "name": "jackpot",
+            "path": "/media/music/jackpot.ogg",
+            "readyState": 4,
+            "advanced": true,
+            "paused": false,
+            "loop": false,
+            "duration": 2.156259
+          },
+          {
+            "name": "cancellation-recovered",
+            "path": "/media/music/run.ogg",
+            "readyState": 4,
+            "advanced": true,
+            "paused": false,
+            "loop": true,
+            "duration": 38.4
+          }
+        ],
+        "events": [
+          "menu",
+          "start",
+          "jump",
+          "duck",
+          "landing",
+          "milestone",
+          "revive",
+          "death",
+          "best",
+          "pause",
+          "resume",
+          "countdown",
+          "click",
+          "purchase",
+          "royal",
+          "jackpot"
+        ],
+        "sameWorldElement": true,
+        "sfx": {
+          "sampleRate": 44100,
+          "duration": 7.4,
+          "cues": [
+            "menu",
+            "jump",
+            "duck",
+            "landing",
+            "milestone",
+            "revive",
+            "death",
+            "start",
+            "best",
+            "pause",
+            "resume",
+            "countdown",
+            "click",
+            "purchase",
+            "royal",
+            "jackpot"
+          ],
+          "scheduled": [
+            {
+              "event": "menu",
+              "cues": [
+                "menu"
+              ]
+            },
+            {
+              "event": "start",
+              "cues": [
+                "start"
+              ]
+            },
+            {
+              "event": "jump",
+              "cues": [
+                "jump"
+              ]
+            },
+            {
+              "event": "duck",
+              "cues": [
+                "duck"
+              ]
+            },
+            {
+              "event": "landing",
+              "cues": [
+                "landing"
+              ]
+            },
+            {
+              "event": "milestone",
+              "cues": [
+                "milestone"
+              ]
+            },
+            {
+              "event": "revive",
+              "cues": [
+                "revive"
+              ]
+            },
+            {
+              "event": "death",
+              "cues": [
+                "death"
+              ]
+            },
+            {
+              "event": "best",
+              "cues": [
+                "death",
+                "best"
+              ]
+            },
+            {
+              "event": "pause",
+              "cues": [
+                "pause"
+              ]
+            },
+            {
+              "event": "resume",
+              "cues": [
+                "resume"
+              ]
+            },
+            {
+              "event": "countdown",
+              "cues": [
+                "countdown"
+              ]
+            },
+            {
+              "event": "click",
+              "cues": [
+                "click"
+              ]
+            },
+            {
+              "event": "purchase",
+              "cues": [
+                "purchase"
+              ]
+            },
+            {
+              "event": "royal",
+              "cues": [
+                "royal"
+              ]
+            },
+            {
+              "event": "jackpot",
+              "cues": [
+                "jackpot"
+              ]
+            }
+          ]
+        },
+        "silenced": true,
+        "sfxRemaining": 0,
+        "images": [
+          {
+            "path": "logo/logo.png",
+            "width": 512,
+            "height": 512
+          },
+          {
+            "path": "logo/favicon-32.png",
+            "width": 32,
+            "height": 32
+          },
+          {
+            "path": "logo/apple-touch-icon.png",
+            "width": 180,
+            "height": 180
+          },
+          {
+            "path": "logo/icon-192.png",
+            "width": 192,
+            "height": 192
+          },
+          {
+            "path": "logo/icon-512.png",
+            "width": 512,
+            "height": 512
+          },
+          {
+            "path": "logo/social-card.png",
+            "width": 1200,
+            "height": 630
+          },
+          {
+            "path": "characters/characters.png",
+            "width": 512,
+            "height": 1408
+          },
+          {
+            "path": "characters/character-effects.png",
+            "width": 384,
+            "height": 64
+          },
+          {
+            "path": "characters/characters-shop.png",
+            "width": 64,
+            "height": 704
+          },
+          {
+            "path": "backgrounds/backgrounds.png",
+            "width": 1280,
+            "height": 384
+          },
+          {
+            "path": "obstacles/obstacles.png",
+            "width": 256,
+            "height": 128
+          },
+          {
+            "path": "obstacles/obstacles-atlas.png",
+            "width": 698,
+            "height": 368
+          }
+        ],
+        "limits": "Browser decode and native playback/time advancement only. No human listening or IP approval; world/long-distance scenes explicitly driven through real GameAudio and Renderer fixtures."
+      }
+    },
+    "firefox-desktop-practice-terminal-animation": {
+      "status": "pass",
+      "observed": {
+        "draws": 31,
+        "atlasOffsets": [
+          0,
+          64,
+          128,
+          192
+        ],
+        "terminalTicks": [
+          251
+        ]
+      }
+    },
+    "firefox-desktop-practice-game-over-music": {
+      "status": "pass",
+      "observed": [
+        "/media/music/menu.ogg",
+        "/media/music/run.ogg",
+        "/media/music/game-over.ogg"
+      ]
+    },
+    "firefox-desktop-practice": {
+      "status": "pass",
+      "observed": {
+        "practice": {
+          "input": "keyboard",
+          "duck": "keyboard hold",
+          "run": {
+            "meters": 30.057,
+            "tick": 251,
+            "alive": false,
+            "newBest": true
+          },
+          "bestAfterReload": "30 m",
+          "paidControlsDisabled": 22
+        },
+        "metrics": [
+          {
+            "context": "firefox-desktop",
+            "diagnostics": {
+              "consoleWarnings": [],
+              "consoleErrors": [],
+              "pageErrors": [],
+              "requestFailures": [],
+              "httpErrors": [],
+              "audioRequests": [
+                "200 /media/sfx/cues.json",
+                "200 /media/sfx/cues.wav",
+                "206 /media/music/menu.ogg",
+                "206 /media/music/run.ogg",
+                "206 /media/music/game-over.ogg"
+              ]
+            },
+            "geometry": {
+              "css": [
+                1014,
+                393.3500061035156
+              ],
+              "backing": [
+                1014,
+                393
+              ],
+              "clipRects": [
+                [
+                  51,
+                  92,
+                  912,
+                  208
+                ]
+              ],
+              "touchTargetsCss": [
+                [
+                  506,
+                  72
+                ],
+                [
+                  506,
+                  72
+                ]
+              ],
+              "expectedClip": [
+                51,
+                92,
+                912,
+                208
+              ],
+              "window": [
+                1366,
+                768
+              ],
+              "dpr": 1,
+              "points": 0,
+              "visible": [
+                912,
+                208
+              ],
+              "aheadPx": 800,
+              "contentCssWidth": 912,
+              "horizontalOverflow": 0
+            },
+            "progress": "reload",
+            "frameTimes": {
+              "frames": 249,
+              "fps": 59.75,
+              "avgMs": 16.74,
+              "p95Ms": 17.3,
+              "p99Ms": 17.42,
+              "longFrames": 1,
+              "ticksPerFrame": 1,
+              "droppedMs": 0
+            },
+            "inputTrace": {
+              "keys": [
+                {
+                  "type": "keydown",
+                  "code": "Enter",
+                  "target": "primary"
+                },
+                {
+                  "type": "keyup",
+                  "code": "Enter",
+                  "target": ""
+                },
+                {
+                  "type": "keydown",
+                  "code": "Space",
+                  "target": ""
+                },
+                {
+                  "type": "keyup",
+                  "code": "Space",
+                  "target": ""
+                },
+                {
+                  "type": "keydown",
+                  "code": "ArrowDown",
+                  "target": ""
+                },
+                {
+                  "type": "keyup",
+                  "code": "ArrowDown",
+                  "target": ""
+                }
+              ],
+              "pointers": [
+                {
+                  "type": "pointerdown",
+                  "target": "sound",
+                  "pointerType": "mouse"
+                },
+                {
+                  "type": "pointerdown",
+                  "target": "hud-distance",
+                  "pointerType": "mouse"
+                }
+              ]
+            },
+            "achievements": "★ First finish — Finish a run. · Practice (local, unverified, no reward)☆ 100 metres — Reach 100 metres in one run. · Practice (local, unverified, no reward)☆ 500 metres — Reach 500 metres in one run. · Practice (local, unverified, no reward)☆ 1,000 metres — Reach 1,000 metres in one run. · Practice (local, unverified, no reward)☆ Royal return — Use the Royal revive during a run. · Practice (local, unverified, no reward)",
+            "audio": {
+              "cues": [
+                "start",
+                "jump",
+                "landing",
+                "duck",
+                "death",
+                "best"
+              ],
+              "mediaEvents": [
+                {
+                  "event": "playing",
+                  "path": "/media/music/menu.ogg"
+                },
+                {
+                  "event": "pause",
+                  "path": "/media/music/menu.ogg"
+                },
+                {
+                  "event": "playing",
+                  "path": "/media/music/run.ogg"
+                },
+                {
+                  "event": "pause",
+                  "path": "/media/music/run.ogg"
+                },
+                {
+                  "event": "playing",
+                  "path": "/media/music/game-over.ogg"
+                }
+              ],
+              "deathBestGapMs": 120
+            },
+            "reloadMediaCancellations": 0,
+            "screenshotCspMessages": 0
+          }
+        ],
+        "runRequests": [
+          {
+            "kind": "request",
+            "range": "bytes=0-"
+          },
+          {
+            "kind": "response",
+            "range": "bytes=0-",
+            "detail": 206
+          },
+          {
+            "kind": "finished",
+            "range": "bytes=0-"
+          }
+        ],
+        "diagnostics": {
+          "consoleWarnings": [],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "requestFailures": [],
+          "httpErrors": [],
+          "audioRequests": [
+            "200 /media/sfx/cues.json",
+            "200 /media/sfx/cues.wav",
+            "206 /media/music/menu.ogg",
+            "206 /media/music/run.ogg",
+            "206 /media/music/game-over.ogg"
+          ]
+        }
+      }
+    },
+    "firefox-portrait-practice": {
+      "status": "pass",
+      "observed": {
+        "practice": {
+          "input": "touch",
+          "duck": "browser touchscreen tap (duck cue confirms latched duck)",
+          "run": {
+            "meters": 30.057,
+            "tick": 251,
+            "alive": false,
+            "newBest": true
+          },
+          "bestAfterReload": "30 m",
+          "paidControlsDisabled": 22
+        },
+        "metrics": [
+          {
+            "context": "firefox-portrait",
+            "diagnostics": {
+              "consoleWarnings": [],
+              "consoleErrors": [],
+              "pageErrors": [],
+              "requestFailures": [],
+              "httpErrors": [],
+              "audioRequests": [
+                "200 /media/sfx/cues.json",
+                "200 /media/sfx/cues.wav",
+                "206 /media/music/menu.ogg",
+                "206 /media/music/run.ogg",
+                "206 /media/music/game-over.ogg"
+              ]
+            },
+            "geometry": {
+              "css": [
+                367,
+                198.35000610351562
+              ],
+              "backing": [
+                367,
+                198
+              ],
+              "clipRects": [
+                [
+                  0,
+                  57,
+                  367,
+                  84
+                ]
+              ],
+              "touchTargetsCss": [
+                [
+                  182.5,
+                  72
+                ],
+                [
+                  182.5,
+                  72
+                ]
+              ],
+              "expectedClip": [
+                0,
+                57,
+                367,
+                84
+              ],
+              "window": [
+                393,
+                852
+              ],
+              "dpr": 1,
+              "points": 0,
+              "visible": [
+                912,
+                208
+              ],
+              "aheadPx": 800,
+              "contentCssWidth": 367,
+              "horizontalOverflow": 0
+            },
+            "progress": "reload",
+            "frameTimes": {
+              "frames": 250,
+              "fps": 59.99,
+              "avgMs": 16.67,
+              "p95Ms": 17.32,
+              "p99Ms": 17.46,
+              "longFrames": 0,
+              "ticksPerFrame": 1,
+              "droppedMs": 0
+            },
+            "inputTrace": {
+              "keys": [],
+              "pointers": [
+                {
+                  "type": "pointerdown",
+                  "target": "sound",
+                  "pointerType": "touch"
+                },
+                {
+                  "type": "touchstart",
+                  "target": "sound"
+                },
+                {
+                  "type": "pointerdown",
+                  "target": "primary",
+                  "pointerType": "touch"
+                },
+                {
+                  "type": "touchstart",
+                  "target": "primary"
+                },
+                {
+                  "type": "pointerdown",
+                  "target": "btn-jump",
+                  "pointerType": "touch"
+                },
+                {
+                  "type": "touchstart",
+                  "target": "btn-jump"
+                },
+                {
+                  "type": "pointerdown",
+                  "target": "btn-duck",
+                  "pointerType": "touch"
+                },
+                {
+                  "type": "touchstart",
+                  "target": "btn-duck"
+                }
+              ]
+            },
+            "achievements": "★ First finish — Finish a run. · Practice (local, unverified, no reward)☆ 100 metres — Reach 100 metres in one run. · Practice (local, unverified, no reward)☆ 500 metres — Reach 500 metres in one run. · Practice (local, unverified, no reward)☆ 1,000 metres — Reach 1,000 metres in one run. · Practice (local, unverified, no reward)☆ Royal return — Use the Royal revive during a run. · Practice (local, unverified, no reward)",
+            "nativeTouchInputs": [
+              {
+                "type": "pointerdown",
+                "target": "sound",
+                "pointerType": "touch"
+              },
+              {
+                "type": "touchstart",
+                "target": "sound"
+              },
+              {
+                "type": "pointerdown",
+                "target": "primary",
+                "pointerType": "touch"
+              },
+              {
+                "type": "touchstart",
+                "target": "primary"
+              },
+              {
+                "type": "pointerdown",
+                "target": "btn-jump",
+                "pointerType": "touch"
+              },
+              {
+                "type": "touchstart",
+                "target": "btn-jump"
+              },
+              {
+                "type": "pointerdown",
+                "target": "btn-duck",
+                "pointerType": "touch"
+              },
+              {
+                "type": "touchstart",
+                "target": "btn-duck"
+              }
+            ],
+            "audio": {
+              "cues": [
+                "start",
+                "jump",
+                "landing",
+                "duck",
+                "death",
+                "best"
+              ],
+              "mediaEvents": [
+                {
+                  "event": "playing",
+                  "path": "/media/music/menu.ogg"
+                },
+                {
+                  "event": "pause",
+                  "path": "/media/music/menu.ogg"
+                },
+                {
+                  "event": "playing",
+                  "path": "/media/music/run.ogg"
+                },
+                {
+                  "event": "pause",
+                  "path": "/media/music/run.ogg"
+                },
+                {
+                  "event": "playing",
+                  "path": "/media/music/game-over.ogg"
+                }
+              ],
+              "deathBestGapMs": 120
+            },
+            "reloadMediaCancellations": 0,
+            "screenshotCspMessages": 0
+          }
+        ],
+        "runRequests": [
+          {
+            "kind": "request",
+            "range": "bytes=0-"
+          },
+          {
+            "kind": "response",
+            "range": "bytes=0-",
+            "detail": 206
+          },
+          {
+            "kind": "finished",
+            "range": "bytes=0-"
+          }
+        ],
+        "diagnostics": {
+          "consoleWarnings": [],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "requestFailures": [],
+          "httpErrors": [],
+          "audioRequests": [
+            "200 /media/sfx/cues.json",
+            "200 /media/sfx/cues.wav",
+            "206 /media/music/menu.ogg",
+            "206 /media/music/run.ogg",
+            "206 /media/music/game-over.ogg"
+          ]
+        }
+      }
+    },
+    "firefox-portrait-cancel": {
+      "status": "limited",
+      "observed": {
+        "status": "limited",
+        "reason": "Trusted tap tested in gameplay; this driver has no native touchCancel/hold API. Synthetic dispatch is not device evidence."
+      }
+    },
+    "firefox-landscape-practice": {
+      "status": "pass",
+      "observed": {
+        "practice": {
+          "input": "touch",
+          "duck": "browser touchscreen tap (duck cue confirms latched duck)",
+          "run": {
+            "meters": 30.057,
+            "tick": 251,
+            "alive": false,
+            "newBest": true
+          },
+          "bestAfterReload": "30 m",
+          "paidControlsDisabled": 22
+        },
+        "metrics": [
+          {
+            "context": "firefox-landscape",
+            "diagnostics": {
+              "consoleWarnings": [],
+              "consoleErrors": [],
+              "pageErrors": [],
+              "requestFailures": [],
+              "httpErrors": [],
+              "audioRequests": [
+                "200 /media/sfx/cues.json",
+                "200 /media/sfx/cues.wav",
+                "206 /media/music/menu.ogg",
+                "206 /media/music/run.ogg",
+                "206 /media/music/game-over.ogg"
+              ]
+            },
+            "geometry": {
+              "css": [
+                826,
+                221.93333435058594
+              ],
+              "backing": [
+                826,
+                222
+              ],
+              "clipRects": [
+                [
+                  0,
+                  17,
+                  826,
+                  188
+                ]
+              ],
+              "touchTargetsCss": [
+                [
+                  412,
+                  52
+                ],
+                [
+                  412,
+                  52
+                ]
+              ],
+              "expectedClip": [
+                0,
+                17,
+                826,
+                188
+              ],
+              "window": [
+                852,
+                393
+              ],
+              "dpr": 1,
+              "points": 0,
+              "visible": [
+                912,
+                208
+              ],
+              "aheadPx": 800,
+              "contentCssWidth": 826,
+              "horizontalOverflow": 0
+            },
+            "progress": "reload",
+            "frameTimes": {
+              "frames": 250,
+              "fps": 60,
+              "avgMs": 16.67,
+              "p95Ms": 17.32,
+              "p99Ms": 17.38,
+              "longFrames": 0,
+              "ticksPerFrame": 1,
+              "droppedMs": 0
+            },
+            "inputTrace": {
+              "keys": [],
+              "pointers": [
+                {
+                  "type": "pointerdown",
+                  "target": "sound",
+                  "pointerType": "touch"
+                },
+                {
+                  "type": "touchstart",
+                  "target": "sound"
+                },
+                {
+                  "type": "pointerdown",
+                  "target": "primary",
+                  "pointerType": "touch"
+                },
+                {
+                  "type": "touchstart",
+                  "target": "primary"
+                },
+                {
+                  "type": "pointerdown",
+                  "target": "btn-jump",
+                  "pointerType": "touch"
+                },
+                {
+                  "type": "touchstart",
+                  "target": "btn-jump"
+                },
+                {
+                  "type": "pointerdown",
+                  "target": "btn-duck",
+                  "pointerType": "touch"
+                },
+                {
+                  "type": "touchstart",
+                  "target": "btn-duck"
+                }
+              ]
+            },
+            "achievements": "★ First finish — Finish a run. · Practice (local, unverified, no reward)☆ 100 metres — Reach 100 metres in one run. · Practice (local, unverified, no reward)☆ 500 metres — Reach 500 metres in one run. · Practice (local, unverified, no reward)☆ 1,000 metres — Reach 1,000 metres in one run. · Practice (local, unverified, no reward)☆ Royal return — Use the Royal revive during a run. · Practice (local, unverified, no reward)",
+            "nativeTouchInputs": [
+              {
+                "type": "pointerdown",
+                "target": "sound",
+                "pointerType": "touch"
+              },
+              {
+                "type": "touchstart",
+                "target": "sound"
+              },
+              {
+                "type": "pointerdown",
+                "target": "primary",
+                "pointerType": "touch"
+              },
+              {
+                "type": "touchstart",
+                "target": "primary"
+              },
+              {
+                "type": "pointerdown",
+                "target": "btn-jump",
+                "pointerType": "touch"
+              },
+              {
+                "type": "touchstart",
+                "target": "btn-jump"
+              },
+              {
+                "type": "pointerdown",
+                "target": "btn-duck",
+                "pointerType": "touch"
+              },
+              {
+                "type": "touchstart",
+                "target": "btn-duck"
+              }
+            ],
+            "audio": {
+              "cues": [
+                "start",
+                "jump",
+                "landing",
+                "duck",
+                "death",
+                "best"
+              ],
+              "mediaEvents": [
+                {
+                  "event": "playing",
+                  "path": "/media/music/menu.ogg"
+                },
+                {
+                  "event": "pause",
+                  "path": "/media/music/menu.ogg"
+                },
+                {
+                  "event": "playing",
+                  "path": "/media/music/run.ogg"
+                },
+                {
+                  "event": "pause",
+                  "path": "/media/music/run.ogg"
+                },
+                {
+                  "event": "playing",
+                  "path": "/media/music/game-over.ogg"
+                }
+              ],
+              "deathBestGapMs": 120
+            },
+            "reloadMediaCancellations": 0,
+            "screenshotCspMessages": 0
+          }
+        ],
+        "runRequests": [
+          {
+            "kind": "request",
+            "range": "bytes=0-"
+          },
+          {
+            "kind": "response",
+            "range": "bytes=0-",
+            "detail": 206
+          },
+          {
+            "kind": "finished",
+            "range": "bytes=0-"
+          }
+        ],
+        "diagnostics": {
+          "consoleWarnings": [],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "requestFailures": [],
+          "httpErrors": [],
+          "audioRequests": [
+            "200 /media/sfx/cues.json",
+            "200 /media/sfx/cues.wav",
+            "206 /media/music/menu.ogg",
+            "206 /media/music/run.ogg",
+            "206 /media/music/game-over.ogg"
+          ]
+        }
+      }
+    },
+    "firefox-landscape-cancel": {
+      "status": "limited",
+      "observed": {
+        "status": "limited",
+        "reason": "Trusted tap tested in gameplay; this driver has no native touchCancel/hold API. Synthetic dispatch is not device evidence."
+      }
+    },
+    "firefox-worlds": {
+      "status": "pass",
+      "observed": {
+        "skinRows": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "royalOverlayPreservesRow": true,
+        "sharedHitbox": true,
+        "worlds": [
+          [
+            0,
+            "lily-marsh",
+            0
+          ],
+          [
+            399999,
+            "lily-marsh",
+            0
+          ],
+          [
+            400000,
+            "neon-rooftops",
+            128
+          ],
+          [
+            999999,
+            "neon-rooftops",
+            128
+          ],
+          [
+            1000000,
+            "ruined-observatory",
+            256
+          ],
+          [
+            1200000,
+            "ruined-observatory",
+            256
+          ]
+        ],
+        "groundSeams": [
+          true,
+          true
+        ],
+        "poseColumns": {
+          "run": 0,
+          "duck": 4,
+          "rise": 6,
+          "fall": 7
+        },
+        "obstacleRectangles": [
+          [
+            227,
+            154,
+            24,
+            30
+          ],
+          [
+            407,
+            138,
+            22,
+            46
+          ],
+          [
+            587,
+            156,
+            56,
+            28
+          ],
+          [
+            767,
+            34,
+            64,
+            120
+          ]
+        ],
+        "reducedMotion": true,
+        "royalCollision": {
+          "revivedAt": 251,
+          "terminalCollision": 359,
+          "remainingLives": 0,
+          "effectDraws": 1
+        }
+      }
+    },
+    "firefox-revive": {
+      "status": "pass",
+      "observed": {
+        "scheduled": [
+          "revive"
+        ],
+        "state": "running",
+        "sampleRate": 44100,
+        "cue": "revive",
+        "savedAtTick": 251
+      }
+    },
+    "firefox-media": {
+      "status": "fail",
+      "detail": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(result.tracks.every(t=>t.advanced&&!t.paused&&Number.isFinite(t.duration)&&t.duration>0))\n\n    at mediaPlayback (file://test/browser-review/media.mjs:44:10)\n    at async record (file://web/tests/native/run.mjs:36:22)\n    at async file://web/tests/native/run.mjs:112:9",
+      "diagnostics": {
+        "tracks": [
+          {
+            "name": "menu",
+            "path": "/media/music/menu.ogg",
+            "readyState": 4,
+            "advanced": true,
+            "paused": false,
+            "loop": true,
+            "duration": 8.727278
+          },
+          {
+            "name": "run",
+            "path": "/media/music/run.ogg",
+            "readyState": 4,
+            "advanced": false,
+            "paused": false,
+            "loop": true,
+            "duration": 38.4
+          },
+          {
+            "name": "neon-rooftops",
+            "path": "/media/music/neon-rooftops.ogg",
+            "readyState": 4,
+            "advanced": false,
+            "paused": false,
+            "loop": true,
+            "duration": 11.636371
+          },
+          {
+            "name": "resume-neon",
+            "path": "/media/music/neon-rooftops.ogg",
+            "readyState": 4,
+            "advanced": true,
+            "paused": false,
+            "loop": true,
+            "duration": 11.636371
+          },
+          {
+            "name": "ruined-observatory",
+            "path": "/media/music/ruined-observatory.ogg",
+            "readyState": 4,
+            "advanced": false,
+            "paused": false,
+            "loop": true,
+            "duration": 13.913038
+          },
+          {
+            "name": "gameOver",
+            "path": "/media/music/game-over.ogg",
+            "readyState": 4,
+            "advanced": false,
+            "paused": false,
+            "loop": false,
+            "duration": 1.625011
+          },
+          {
+            "name": "menu-return",
+            "path": "/media/music/menu.ogg",
+            "readyState": 4,
+            "advanced": true,
+            "paused": false,
+            "loop": true,
+            "duration": 8.727278
+          },
+          {
+            "name": "jackpot",
+            "path": "/media/music/jackpot.ogg",
+            "readyState": 4,
+            "advanced": false,
+            "paused": false,
+            "loop": false,
+            "duration": 2.156258
+          },
+          {
+            "name": "cancellation-recovered",
+            "path": "/media/music/run.ogg",
+            "readyState": 4,
+            "advanced": true,
+            "paused": false,
+            "loop": true,
+            "duration": 38.4
+          }
+        ],
+        "events": [
+          "menu",
+          "start",
+          "jump",
+          "duck",
+          "landing",
+          "milestone",
+          "revive",
+          "death",
+          "best",
+          "pause",
+          "resume",
+          "countdown",
+          "click",
+          "purchase",
+          "royal",
+          "jackpot"
+        ],
+        "sameWorldElement": true,
+        "sfx": {
+          "sampleRate": 44100,
+          "duration": 7.4,
+          "cues": [
+            "menu",
+            "jump",
+            "duck",
+            "landing",
+            "milestone",
+            "revive",
+            "death",
+            "start",
+            "best",
+            "pause",
+            "resume",
+            "countdown",
+            "click",
+            "purchase",
+            "royal",
+            "jackpot"
+          ],
+          "scheduled": [
+            {
+              "event": "menu",
+              "cues": [
+                "menu"
+              ]
+            },
+            {
+              "event": "start",
+              "cues": [
+                "start"
+              ]
+            },
+            {
+              "event": "jump",
+              "cues": [
+                "jump"
+              ]
+            },
+            {
+              "event": "duck",
+              "cues": [
+                "duck"
+              ]
+            },
+            {
+              "event": "landing",
+              "cues": [
+                "landing"
+              ]
+            },
+            {
+              "event": "milestone",
+              "cues": [
+                "milestone"
+              ]
+            },
+            {
+              "event": "revive",
+              "cues": [
+                "revive"
+              ]
+            },
+            {
+              "event": "death",
+              "cues": [
+                "death"
+              ]
+            },
+            {
+              "event": "best",
+              "cues": [
+                "death",
+                "best"
+              ]
+            },
+            {
+              "event": "pause",
+              "cues": [
+                "pause"
+              ]
+            },
+            {
+              "event": "resume",
+              "cues": [
+                "resume"
+              ]
+            },
+            {
+              "event": "countdown",
+              "cues": [
+                "countdown"
+              ]
+            },
+            {
+              "event": "click",
+              "cues": [
+                "click"
+              ]
+            },
+            {
+              "event": "purchase",
+              "cues": [
+                "purchase"
+              ]
+            },
+            {
+              "event": "royal",
+              "cues": [
+                "royal"
+              ]
+            },
+            {
+              "event": "jackpot",
+              "cues": [
+                "jackpot"
+              ]
+            }
+          ]
+        },
+        "silenced": true,
+        "sfxRemaining": 0,
+        "images": [
+          {
+            "path": "logo/logo.png",
+            "width": 512,
+            "height": 512
+          },
+          {
+            "path": "logo/favicon-32.png",
+            "width": 32,
+            "height": 32
+          },
+          {
+            "path": "logo/apple-touch-icon.png",
+            "width": 180,
+            "height": 180
+          },
+          {
+            "path": "logo/icon-192.png",
+            "width": 192,
+            "height": 192
+          },
+          {
+            "path": "logo/icon-512.png",
+            "width": 512,
+            "height": 512
+          },
+          {
+            "path": "logo/social-card.png",
+            "width": 1200,
+            "height": 630
+          },
+          {
+            "path": "characters/characters.png",
+            "width": 512,
+            "height": 1408
+          },
+          {
+            "path": "characters/character-effects.png",
+            "width": 384,
+            "height": 64
+          },
+          {
+            "path": "characters/characters-shop.png",
+            "width": 64,
+            "height": 704
+          },
+          {
+            "path": "backgrounds/backgrounds.png",
+            "width": 1280,
+            "height": 384
+          },
+          {
+            "path": "obstacles/obstacles.png",
+            "width": 256,
+            "height": 128
+          },
+          {
+            "path": "obstacles/obstacles-atlas.png",
+            "width": 698,
+            "height": 368
+          }
+        ]
+      }
+    },
+    "firefox-media-clock": {
+      "status": "pass",
+      "observed": {
+        "results": [
+          {
+            "track": "menu",
+            "before": 0,
+            "path": "/media/music/menu.ogg",
+            "time": 0.08,
+            "duration": 8.727278
+          },
+          {
+            "track": "run",
+            "before": 0,
+            "path": "/media/music/run.ogg",
+            "time": 0.04,
+            "duration": 38.4
+          },
+          {
+            "track": "neon-rooftops",
+            "before": 0,
+            "path": "/media/music/neon-rooftops.ogg",
+            "time": 0.04,
+            "duration": 11.636371
+          },
+          {
+            "track": "ruined-observatory",
+            "before": 0,
+            "path": "/media/music/ruined-observatory.ogg",
+            "time": 0.04,
+            "duration": 13.913038
+          },
+          {
+            "track": "gameOver",
+            "before": 0,
+            "path": "/media/music/game-over.ogg",
+            "time": 0.08,
+            "duration": 1.625011
+          },
+          {
+            "track": "menu",
+            "before": 0.08,
+            "path": "/media/music/menu.ogg",
+            "time": 0.110143,
+            "duration": 8.727278
+          },
+          {
+            "track": "jackpot",
+            "before": 0,
+            "path": "/media/music/jackpot.ogg",
+            "time": 0.03,
+            "duration": 2.156258
+          }
+        ],
+        "diagnostics": {
+          "consoleWarnings": [],
+          "consoleErrors": [],
+          "pageErrors": [],
+          "requestFailures": [],
+          "httpErrors": [],
+          "audioRequests": [
+            "200 /media/sfx/cues.json",
+            "200 /media/sfx/cues.wav"
+          ]
+        }
+      }
+    }
+  }
+}

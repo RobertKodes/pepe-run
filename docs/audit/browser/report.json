@@ -1,0 +1,2377 @@
+{
+  "schema": "peperun.browser-review/2",
+  "reviewedAt": "2026-11-28T19:14:47.321Z",
+  "sourceCommit": "4afe05a390d33395f58137fe9bba8ced7786dec2",
+  "manifestSha256": "8b04fa297cf3c610c331710b1cd9332f85b1f5d0fd3da425512a95b17c27bb36",
+  "independence": "Separate browser-review contributor. Reviewed the landed checkout without authoring or modifying the application, integration, contracts, media or deployment. This review did not use any production operator access.",
+  "releaseApproved": false,
+  "engines": [
+    {
+      "name": "chromium",
+      "status": "PASS",
+      "version": "145.0.7632.6",
+      "driverVersion": "1.58.2"
+    },
+    {
+      "name": "firefox",
+      "status": "NOT TESTED",
+      "reason": "Playwright reported missing system libraries.",
+      "driverVersion": "1.58.2",
+      "launchAttempted": true,
+      "launchDetail": "║ Host system is missing dependencies to run browsers. ║"
+    },
+    {
+      "name": "webkit",
+      "status": "NOT TESTED",
+      "reason": "Playwright reported missing system libraries.",
+      "driverVersion": "1.58.2",
+      "launchAttempted": true,
+      "launchDetail": "║ Host system is missing dependencies to run browsers. ║\n║ Missing libraries:                                   ║\n║     libgtk-4.so.1                                    ║\n║     libcairo-gobject.so.2                            ║\n║     libatomic.so.1                                   ║\n║     libxslt.so.1                                     ║\n║     liblcms2.so.2                                    ║\n║     libopus.so.0                                     ║\n║     libflite.so.1                                    ║\n║     libflite_usenglish.so.1                          ║\n║     libflite_cmu_grapheme_lang.so.1                  ║\n║     libflite_cmu_grapheme_lex.so.1                   ║\n║     libflite_cmu_indic_lang.so.1                     ║\n║     libflite_cmu_indic_lex.so.1                      ║\n║     libflite_cmulex.so.1                             ║"
+    }
+  ],
+  "checks": [
+    {
+      "id": "practice-terminal-animation",
+      "context": "chromium-desktop",
+      "status": "PASS",
+      "observed": {
+        "draws": 32,
+        "atlasOffsets": [
+          0,
+          64,
+          128,
+          192
+        ],
+        "terminalTicks": [
+          251
+        ]
+      }
+    },
+    {
+      "id": "practice-game-over-music",
+      "context": "chromium-desktop",
+      "status": "PASS",
+      "observed": [
+        "/media/music/menu.ogg",
+        "/media/music/run.ogg",
+        "/media/music/game-over.ogg"
+      ]
+    },
+    {
+      "id": "practice",
+      "context": "chromium-desktop",
+      "status": "PASS",
+      "observed": {
+        "input": "keyboard",
+        "duck": "keyboard hold",
+        "run": {
+          "meters": 30.057,
+          "tick": 251,
+          "alive": false,
+          "newBest": true
+        },
+        "bestAfterReload": "30 m",
+        "paidControlsDisabled": 22
+      }
+    },
+    {
+      "id": "keyboard-accessibility",
+      "context": "chromium-desktop",
+      "status": "PASS",
+      "observed": {
+        "order": [
+          "sound",
+          "Skip to game"
+        ],
+        "controls": "Accessible names and live status roles present. Enter activated the focused Sound button."
+      }
+    },
+    {
+      "id": "csp",
+      "context": "chromium-desktop",
+      "status": "PASS",
+      "observed": {
+        "violation": {
+          "uri": "inline",
+          "directive": "script-src-elem"
+        },
+        "frameOptions": "DENY",
+        "nosniff": true
+      }
+    },
+    {
+      "id": "practice",
+      "context": "chromium-portrait",
+      "status": "PASS",
+      "observed": {
+        "input": "touch",
+        "duck": "Chromium CDP touchStart/touchEnd hold",
+        "run": {
+          "meters": 30.057,
+          "tick": 251,
+          "alive": false,
+          "newBest": true
+        },
+        "bestAfterReload": "30 m",
+        "paidControlsDisabled": 22
+      }
+    },
+    {
+      "id": "touch-cancellation",
+      "context": "chromium-portrait",
+      "status": "PASS",
+      "observed": {
+        "trusted": true,
+        "input": "CDP touchStart -> duck held -> touchCancel -> released",
+        "pressed": false
+      }
+    },
+    {
+      "id": "practice",
+      "context": "chromium-landscape",
+      "status": "FAIL",
+      "observed": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   '[exercise] <local>/media/music/run.ogg net::ERR_ABORTED',\n+   '[exercise] <local>/media/music/run.ogg net::ERR_ABORTED'\n+ ]\n- []\n\n    at gameplay (file://test/browser-review/gameplay.mjs:263:10)\n    at async record (file://test/browser-review/run.mjs:36:22)\n    at async file://test/browser-review/run.mjs:103:17"
+    },
+    {
+      "id": "touch-cancellation",
+      "context": "chromium-landscape",
+      "status": "PASS",
+      "observed": {
+        "trusted": true,
+        "input": "CDP touchStart -> duck held -> touchCancel -> released",
+        "pressed": false
+      }
+    },
+    {
+      "id": "renderer-fixtures",
+      "context": "chromium",
+      "status": "PASS",
+      "observed": {
+        "skinRows": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "royalOverlayPreservesRow": true,
+        "sharedHitbox": true,
+        "worlds": [
+          [
+            0,
+            "lily-marsh",
+            0
+          ],
+          [
+            399999,
+            "lily-marsh",
+            0
+          ],
+          [
+            400000,
+            "neon-rooftops",
+            128
+          ],
+          [
+            999999,
+            "neon-rooftops",
+            128
+          ],
+          [
+            1000000,
+            "ruined-observatory",
+            256
+          ],
+          [
+            1200000,
+            "ruined-observatory",
+            256
+          ]
+        ],
+        "groundSeams": [
+          true,
+          true
+        ],
+        "poseColumns": {
+          "run": 0,
+          "duck": 4,
+          "rise": 6,
+          "fall": 7
+        },
+        "obstacleRectangles": [
+          [
+            227,
+            154,
+            24,
+            30
+          ],
+          [
+            407,
+            138,
+            22,
+            46
+          ],
+          [
+            587,
+            156,
+            56,
+            28
+          ],
+          [
+            767,
+            34,
+            64,
+            120
+          ]
+        ],
+        "reducedMotion": true,
+        "royalCollision": {
+          "revivedAt": 251,
+          "terminalCollision": 359,
+          "remainingLives": 0,
+          "effectDraws": 1
+        }
+      }
+    },
+    {
+      "id": "royal-revive-audio",
+      "context": "chromium",
+      "status": "PASS",
+      "observed": {
+        "scheduled": [
+          "revive"
+        ],
+        "state": "running",
+        "sampleRate": 44100,
+        "cue": "revive",
+        "savedAtTick": 251
+      }
+    },
+    {
+      "id": "six-media-packs",
+      "context": "chromium",
+      "status": "PASS",
+      "observed": {
+        "packs": [
+          "logo",
+          "characters",
+          "backgrounds",
+          "obstacles",
+          "sfx",
+          "music"
+        ],
+        "tracks": [
+          {
+            "name": "menu",
+            "path": "/media/music/menu.ogg",
+            "readyState": 4,
+            "advanced": true,
+            "paused": false,
+            "loop": true,
+            "duration": 8.727279
+          },
+          {
+            "name": "run",
+            "path": "/media/music/run.ogg",
+            "readyState": 4,
+            "advanced": true,
+            "paused": false,
+            "loop": true,
+            "duration": 38.4
+          },
+          {
+            "name": "neon-rooftops",
+            "path": "/media/music/neon-rooftops.ogg",
+            "readyState": 4,
+            "advanced": true,
+            "paused": false,
+            "loop": true,
+            "duration": 11.636372
+          },
+          {
+            "name": "resume-neon",
+            "path": "/media/music/neon-rooftops.ogg",
+            "readyState": 4,
+            "advanced": true,
+            "paused": false,
+            "loop": true,
+            "duration": 11.636372
+          },
+          {
+            "name": "ruined-observatory",
+            "path": "/media/music/ruined-observatory.ogg",
+            "readyState": 4,
+            "advanced": true,
+            "paused": false,
+            "loop": true,
+            "duration": 13.913039
+          },
+          {
+            "name": "gameOver",
+            "path": "/media/music/game-over.ogg",
+            "readyState": 4,
+            "advanced": true,
+            "paused": false,
+            "loop": false,
+            "duration": 1.625011
+          },
+          {
+            "name": "menu-return",
+            "path": "/media/music/menu.ogg",
+            "readyState": 4,
+            "advanced": true,
+            "paused": false,
+            "loop": true,
+            "duration": 8.727279
+          },
+          {
+            "name": "jackpot",
+            "path": "/media/music/jackpot.ogg",
+            "readyState": 4,
+            "advanced": true,
+            "paused": false,
+            "loop": false,
+            "duration": 2.156259
+          },
+          {
+            "name": "cancellation-recovered",
+            "path": "/media/music/run.ogg",
+            "readyState": 4,
+            "advanced": true,
+            "paused": false,
+            "loop": true,
+            "duration": 38.4
+          }
+        ],
+        "events": [
+          "menu",
+          "start",
+          "jump",
+          "duck",
+          "landing",
+          "milestone",
+          "revive",
+          "death",
+          "best",
+          "pause",
+          "resume",
+          "countdown",
+          "click",
+          "purchase",
+          "royal",
+          "jackpot"
+        ],
+        "sameWorldElement": true,
+        "sfx": {
+          "sampleRate": 44100,
+          "duration": 7.4,
+          "cues": [
+            "menu",
+            "jump",
+            "duck",
+            "landing",
+            "milestone",
+            "revive",
+            "death",
+            "start",
+            "best",
+            "pause",
+            "resume",
+            "countdown",
+            "click",
+            "purchase",
+            "royal",
+            "jackpot"
+          ],
+          "scheduled": [
+            {
+              "event": "menu",
+              "cues": [
+                "menu"
+              ]
+            },
+            {
+              "event": "start",
+              "cues": [
+                "start"
+              ]
+            },
+            {
+              "event": "jump",
+              "cues": [
+                "jump"
+              ]
+            },
+            {
+              "event": "duck",
+              "cues": [
+                "duck"
+              ]
+            },
+            {
+              "event": "landing",
+              "cues": [
+                "landing"
+              ]
+            },
+            {
+              "event": "milestone",
+              "cues": [
+                "milestone"
+              ]
+            },
+            {
+              "event": "revive",
+              "cues": [
+                "revive"
+              ]
+            },
+            {
+              "event": "death",
+              "cues": [
+                "death"
+              ]
+            },
+            {
+              "event": "best",
+              "cues": [
+                "death",
+                "best"
+              ]
+            },
+            {
+              "event": "pause",
+              "cues": [
+                "pause"
+              ]
+            },
+            {
+              "event": "resume",
+              "cues": [
+                "resume"
+              ]
+            },
+            {
+              "event": "countdown",
+              "cues": [
+                "countdown"
+              ]
+            },
+            {
+              "event": "click",
+              "cues": [
+                "click"
+              ]
+            },
+            {
+              "event": "purchase",
+              "cues": [
+                "purchase"
+              ]
+            },
+            {
+              "event": "royal",
+              "cues": [
+                "royal"
+              ]
+            },
+            {
+              "event": "jackpot",
+              "cues": [
+                "jackpot"
+              ]
+            }
+          ]
+        },
+        "silenced": true,
+        "sfxRemaining": 0,
+        "images": [
+          {
+            "path": "logo/logo.png",
+            "width": 512,
+            "height": 512
+          },
+          {
+            "path": "logo/favicon-32.png",
+            "width": 32,
+            "height": 32
+          },
+          {
+            "path": "logo/apple-touch-icon.png",
+            "width": 180,
+            "height": 180
+          },
+          {
+            "path": "logo/icon-192.png",
+            "width": 192,
+            "height": 192
+          },
+          {
+            "path": "logo/icon-512.png",
+            "width": 512,
+            "height": 512
+          },
+          {
+            "path": "logo/social-card.png",
+            "width": 1200,
+            "height": 630
+          },
+          {
+            "path": "characters/characters.png",
+            "width": 512,
+            "height": 1408
+          },
+          {
+            "path": "characters/character-effects.png",
+            "width": 384,
+            "height": 64
+          },
+          {
+            "path": "characters/characters-shop.png",
+            "width": 64,
+            "height": 704
+          },
+          {
+            "path": "backgrounds/backgrounds.png",
+            "width": 1280,
+            "height": 384
+          },
+          {
+            "path": "obstacles/obstacles.png",
+            "width": 256,
+            "height": 128
+          },
+          {
+            "path": "obstacles/obstacles-atlas.png",
+            "width": 698,
+            "height": 368
+          }
+        ],
+        "limits": "Browser decode and native playback/time advancement only. No human listening or IP approval; world/long-distance scenes explicitly driven through real GameAudio and Renderer fixtures."
+      }
+    },
+    {
+      "id": "configured-projections",
+      "context": "chromium-fixture",
+      "status": "PASS",
+      "observed": {
+        "fixturePot": "42.00 IMD",
+        "fixtureVerifiedEntry": 7,
+        "adapter": "No body rewriting; real mounted projection API with scripted read models (fixture only)",
+        "outage": "Explicit unavailable copy and empty lists"
+      }
+    },
+    {
+      "id": "wallet-reject-switch-gate",
+      "context": "chromium-fixture",
+      "status": "PASS",
+      "observed": {
+        "rejection": "USER_REJECTED",
+        "wrongChain": 11155111,
+        "switchedTo": 1,
+        "gateClosedOn": "LEGAL_NOT_APPROVED"
+      }
+    },
+    {
+      "id": "configured-shop-royal",
+      "context": "chromium-fixture",
+      "status": "PASS",
+      "observed": {
+        "equipped": [
+          "Ninja",
+          "Cyber",
+          "Illuminati",
+          "Dragon",
+          "Pirate",
+          "Astronaut",
+          "Viking",
+          "Wizard",
+          "Punk",
+          "Zombie",
+          "Pharaoh",
+          "Knight",
+          "Robot",
+          "Skater",
+          "Magma",
+          "Frost",
+          "Phantom",
+          "Diamond",
+          "Tycoon",
+          "Samurai"
+        ],
+        "royal": "Current-week entitlement displayed, expired entitlement inactive on reread"
+      }
+    },
+    {
+      "id": "swap-client-policy",
+      "context": "chromium-fixture",
+      "status": "PASS",
+      "observed": {
+        "missing": {
+          "available": false,
+          "reasons": [
+            "SWAP_POLICY_MISSING"
+          ]
+        },
+        "configured": {
+          "available": true,
+          "reasons": []
+        }
+      }
+    },
+    {
+      "id": "configured-swap",
+      "context": "chromium-fixture",
+      "status": "PASS",
+      "observed": "Swap unavailable: Swap not enabled: no published swap policy."
+    },
+    {
+      "id": "paid-fixture-start",
+      "context": "chromium-fixture",
+      "status": "PASS",
+      "observed": {
+        "entryId": 1,
+        "debitedImd": 1,
+        "walletSends": 2,
+        "webSocketOps": [
+          "auth",
+          "start"
+        ],
+        "unexpectedErrors": []
+      }
+    },
+    {
+      "id": "paid-fixture-gameplay",
+      "context": "chromium-fixture",
+      "status": "FAIL",
+      "observed": "Error: {\"wallet-state\":\"Connected 0x0157…1cea · Ethereum mainnet\",\"paid-state\":\"Paid play available (verified deployment, server gates open).\",\"paid-reasons\":\"\",\"app-live\":\"Paid run started on the server. Inputs are timestamped by the server.\",\"swap-state\":\"Swap unavailable: Swap not enabled: no published swap policy.\"} Paid status running, received WS ops auth, start; trusted Space/ArrowDown produced no accepted server input; stage=running\n    at file://test/browser-review/configured.mjs:17:278\n    at async record (file://test/browser-review/run.mjs:36:22)\n    at async configured (file://test/browser-review/configured.mjs:265:5)\n    at async"
+    },
+    {
+      "id": "wallet-account-change",
+      "context": "chromium-fixture",
+      "status": "PASS",
+      "observed": {
+        "accountChanged": true,
+        "newAccountPermanentSkins": 0
+      }
+    },
+    {
+      "id": "configured-shop-purchases",
+      "context": "chromium-fixture",
+      "status": "PASS",
+      "observed": {
+        "skinImd": 5,
+        "royalImd": 10,
+        "finalizedInventory": true,
+        "paidDisabledOnDisconnect": true
+      }
+    },
+    {
+      "id": "wallet-disconnect-inventory",
+      "context": "chromium-fixture",
+      "status": "PASS",
+      "observed": {
+        "enabledEntry": false,
+        "inventory": "Inventory: Not connected (Classic only).",
+        "equipped": "Equipped: Classic",
+        "royal": "Royal: Not connected"
+      }
+    },
+    {
+      "id": "wallet-cancellation-race",
+      "context": "chromium-fixture",
+      "status": "PASS",
+      "observed": {
+        "sequence": "Connect -> deployment response held -> disconnect -> release late response",
+        "lateResponseRestoredPaid": false
+      }
+    },
+    {
+      "id": "configured-transport",
+      "context": "chromium-fixture",
+      "status": "PASS",
+      "observed": {
+        "requestFailures": 0,
+        "httpErrors": 0,
+        "pageErrors": 0,
+        "consoleErrors": 0,
+        "consoleWarnings": []
+      }
+    },
+    {
+      "id": "projection-staleness",
+      "context": "chromium-fixture",
+      "status": "PASS",
+      "observed": {
+        "pot": "Pot: 42.00 IMD — Stale as of block 100 (PROJECTION_BEHIND): jackpot may be behind the chain.",
+        "rows": 1
+      }
+    },
+    {
+      "id": "leaderboard-api-contract",
+      "context": "chromium-fixture",
+      "status": "PASS",
+      "observed": {
+        "epochType": "string",
+        "httpStatus": 200
+      }
+    },
+    {
+      "id": "full-configured-swap",
+      "context": "chromium-swap-fixture",
+      "status": "PASS",
+      "observed": {
+        "validated": [
+          "max ETH",
+          "amount",
+          "slippage",
+          "deadline",
+          "live quote",
+          "confirmation refusal",
+          "block staleness",
+          "simulation refusal",
+          "receipt output mismatch",
+          "capped successful receipt",
+          "account cancellation",
+          "eligibility refusal"
+        ],
+        "success": "Swap verified from receipt in block 26515069: received 10 IMD, paid 0.009929962338091322 ETH, refunded 0.000049649811690457 ETH. Tx 0x0000000000000000000000000000000000000000000000000000000000000abc",
+        "walletSends": 2,
+        "trace": [
+          {
+            "path": "/v1/swap/eligibility",
+            "body": {
+              "wallet": "0x0000000000000000000000000000000000003333"
+            }
+          },
+          {
+            "path": "/v1/swap/eligibility",
+            "body": {
+              "wallet": "0x0000000000000000000000000000000000003333"
+            }
+          },
+          {
+            "path": "/v1/swap/eligibility",
+            "body": {
+              "wallet": "0x0000000000000000000000000000000000003333"
+            }
+          },
+          {
+            "path": "/v1/swap/eligibility",
+            "body": {
+              "wallet": "0x0000000000000000000000000000000000003333"
+            }
+          },
+          {
+            "dialog": "Confirm swap on Uniswap v4?\n\nReceive exactly 10 IMD at 0x0000…3333\nPay at most 0.009979612149781779 ETH (quoted 0.009929962338091322 ETH, 50 bps); unused ETH refunded to 0x0000…3333\nDeadline 2026-11-28T15:38:20.000Z · quote block 26515065\n\nSwaps execute on Uniswap v4 (third-party contracts) at the live pool price. ETH you send above the final cost is refunded in the same transaction. PEPE RUN does not custody funds, set the price, or guarantee execution."
+          },
+          {
+            "path": "/v1/swap/eligibility",
+            "body": {
+              "wallet": "0x0000000000000000000000000000000000003333"
+            }
+          },
+          {
+            "path": "/v1/swap/eligibility",
+            "body": {
+              "wallet": "0x0000000000000000000000000000000000003333"
+            }
+          },
+          {
+            "path": "/v1/swap/eligibility",
+            "body": {
+              "wallet": "0x0000000000000000000000000000000000003333"
+            }
+          },
+          {
+            "path": "/v1/swap/eligibility",
+            "body": {
+              "wallet": "0x0000000000000000000000000000000000003333"
+            }
+          },
+          {
+            "path": "/v1/swap/eligibility",
+            "body": {
+              "wallet": "0x0000000000000000000000000000000000003333"
+            }
+          },
+          {
+            "dialog": "Confirm swap on Uniswap v4?\n\nReceive exactly 10 IMD at 0x0000…3333\nPay at most 0.009979612149781779 ETH (quoted 0.009929962338091322 ETH, 50 bps); unused ETH refunded to 0x0000…3333\nDeadline 2026-11-28T15:38:23.000Z · quote block 26515068\n\nSwaps execute on Uniswap v4 (third-party contracts) at the live pool price. ETH you send above the final cost is refunded in the same transaction. PEPE RUN does not custody funds, set the price, or guarantee execution."
+          },
+          {
+            "path": "/v1/swap/eligibility",
+            "body": {
+              "wallet": "0x0000000000000000000000000000000000003333"
+            }
+          },
+          {
+            "path": "/v1/swap/eligibility",
+            "body": {
+              "wallet": "0x0000000000000000000000000000000000003333"
+            }
+          },
+          {
+            "path": "/v1/swap/eligibility",
+            "body": {
+              "wallet": "0x0000000000000000000000000000000000003333"
+            }
+          },
+          {
+            "dialog": "Confirm swap on Uniswap v4?\n\nReceive exactly 10 IMD at 0x0000…3333\nPay at most 0.009979612149781779 ETH (quoted 0.009929962338091322 ETH, 50 bps); unused ETH refunded to 0x0000…3333\nDeadline 2026-11-28T15:38:23.000Z · quote block 26515068\n\nSwaps execute on Uniswap v4 (third-party contracts) at the live pool price. ETH you send above the final cost is refunded in the same transaction. PEPE RUN does not custody funds, set the price, or guarantee execution."
+          },
+          {
+            "path": "/v1/swap/eligibility",
+            "body": {
+              "wallet": "0x0000000000000000000000000000000000003333"
+            }
+          },
+          {
+            "path": "/v1/swap/eligibility",
+            "body": {
+              "wallet": "0x0000000000000000000000000000000000003333"
+            }
+          },
+          {
+            "path": "/v1/swap/eligibility",
+            "body": {
+              "wallet": "0x0000000000000000000000000000000000004444"
+            }
+          },
+          {
+            "path": "/v1/swap/eligibility",
+            "body": {
+              "wallet": "0x0000000000000000000000000000000000004444"
+            }
+          }
+        ],
+        "errors": [],
+        "limits": "Scripted mainnet RPC/code/receipt fixture; real shipped swap UI and client, no real swap, extension, fork or approval."
+      }
+    },
+    {
+      "id": "mounted-api-projections",
+      "context": "chromium-mounted",
+      "status": "PASS",
+      "observed": {
+        "transport": "Actual assembled createApplication.api, including mounted SQLite Projections; unchanged request bodies",
+        "epoch": {
+          "epoch": "2968",
+          "finality": "finalized",
+          "limit": 10
+        },
+        "trace": [
+          {
+            "path": "/v1/projections/jackpot",
+            "method": "POST",
+            "body": {},
+            "status": 200
+          },
+          {
+            "path": "/v1/projections/leaderboard",
+            "method": "POST",
+            "body": {
+              "epoch": "2968",
+              "finality": "finalized",
+              "limit": 10
+            },
+            "status": 200
+          },
+          {
+            "path": "/v1/projections/hall-of-fame",
+            "method": "POST",
+            "body": {
+              "limit": 10
+            },
+            "status": 200
+          },
+          {
+            "path": "/v1/projections/history",
+            "method": "POST",
+            "body": {
+              "limit": 10
+            },
+            "status": 200
+          },
+          {
+            "path": "/v1/projections/inventory",
+            "method": "POST",
+            "body": {
+              "wallet": "0xc95f52143d1ca68a93d69bbe0dee3a4946f5f326"
+            },
+            "status": 200
+          },
+          {
+            "path": "/v1/projections/entries",
+            "method": "POST",
+            "body": {
+              "wallet": "0xc95f52143d1ca68a93d69bbe0dee3a4946f5f326",
+              "limit": 20
+            },
+            "status": 200
+          },
+          {
+            "path": "/v1/projections/achievements",
+            "method": "POST",
+            "body": {
+              "wallet": "0xc95f52143d1ca68a93d69bbe0dee3a4946f5f326"
+            },
+            "status": 200
+          },
+          {
+            "path": "/v1/ready",
+            "method": "GET",
+            "status": 200
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "id": "mounted-purchase-runtime-input",
+      "context": "chromium-mounted",
+      "status": "FAIL",
+      "observed": "Error: {\"jackpot\":\"Pot: 8.00 IMD · week open\",\"verified\":\"#1 0xc95f…f326 · 40 m · Royal · finalized\",\"verified-empty\":\"\",\"paid-state\":\"Paid play available (verified deployment, server gates open).\",\"paid-reasons\":\"\",\"app-live\":\"Paid run started on the server. Inputs are timestamped by the server.\",\"royal-state\":\"Royal active this week.\",\"paid-run\":\"Paid run #2: running · server distance 0 m · Royal life available · inputs acknowledged 0/0 — Paid run live. Inputs are timestamped by the server; the score is the server’s.\"} AssertionError [ERR_ASSERTION]: Trusted keyboard and pad events generated 0 authoritative input frames; {\"order\":[{\"phase\":"
+    },
+    {
+      "id": "mounted-paid-touch-portrait",
+      "context": "chromium-mounted",
+      "status": "FAIL",
+      "observed": "Error: {\"jackpot\":\"Pot: 8.00 IMD · week open\",\"verified\":\"#1 0xc95f…f326 · 40 m · Royal · finalized\",\"verified-empty\":\"\",\"paid-state\":\"Paid play available (verified deployment, server gates open).\",\"paid-reasons\":\"\",\"app-live\":\"Paid run started on the server. Inputs are timestamped by the server.\",\"royal-state\":\"Royal active this week.\",\"paid-run\":\"Paid run #2: running · server distance 0 m · Royal life available · inputs acknowledged 0/0 — Paid run live. Inputs are timestamped by the server; the score is the server’s.\"} AssertionError [ERR_ASSERTION]: Trusted portrait touchscreen jump/duck generated 4 native pointer events but 0 authoritativ"
+    },
+    {
+      "id": "mounted-paid-touch-landscape",
+      "context": "chromium-mounted",
+      "status": "FAIL",
+      "observed": "Error: {\"jackpot\":\"Pot: 8.00 IMD · week open\",\"verified\":\"#1 0xc95f…f326 · 40 m · Royal · finalized\",\"verified-empty\":\"\",\"paid-state\":\"Paid play available (verified deployment, server gates open).\",\"paid-reasons\":\"\",\"app-live\":\"Paid run started on the server. Inputs are timestamped by the server.\",\"royal-state\":\"Royal active this week.\",\"paid-run\":\"Paid run #2: running · server distance 0 m · Royal life available · inputs acknowledged 0/0 — Paid run live. Inputs are timestamped by the server; the score is the server’s.\"} AssertionError [ERR_ASSERTION]: Trusted landscape touchscreen jump/duck generated 8 native pointer events but 0 authoritati"
+    },
+    {
+      "id": "mounted-disconnect-inventory",
+      "context": "chromium-mounted",
+      "status": "PASS",
+      "observed": {
+        "inventory": "Inventory: Not connected (Classic only).",
+        "royal": "Royal: Not connected"
+      }
+    },
+    {
+      "id": "mounted-projection-staleness",
+      "context": "chromium-mounted",
+      "status": "PASS",
+      "observed": {
+        "jackpot": "Pot: 8.50 IMD · week open — Stale as of block 27 (INDEXER_STALE): jackpot may be behind the chain.",
+        "leaderboard": "Stale as of block 27 (INDEXER_STALE): ranking may be behind the chain.",
+        "trace": {
+          "path": "/v1/projections/leaderboard",
+          "method": "POST",
+          "body": {
+            "epoch": "2968",
+            "finality": "finalized",
+            "limit": 10
+          },
+          "status": 200
+        }
+      }
+    },
+    {
+      "id": "mounted-royal-expiry",
+      "context": "chromium-mounted",
+      "status": "PASS",
+      "observed": {
+        "royal": {
+          "sku": 21,
+          "active": false,
+          "epoch": "2969",
+          "expiresAt": 1796587200,
+          "extraLivesPerRun": 0,
+          "label": "Royal · expires weekly",
+          "purchase": null
+        },
+        "permanentSkins": [
+          0,
+          7
+        ],
+        "ui": "No Royal this week."
+      }
+    },
+    {
+      "id": "mounted-application-lifecycle",
+      "context": "chromium-mounted",
+      "status": "PASS",
+      "observed": {
+        "implementation": "createApplication + SQLite + local EVM + separate signer/witness processes",
+        "synthetic": [
+          "RPC block production/finality",
+          "operator approvals",
+          "generated signers",
+          "wallet provider",
+          "clock"
+        ],
+        "productionApproval": false
+      }
+    },
+    {
+      "id": "practice",
+      "context": "firefox-desktop",
+      "status": "NOT TESTED",
+      "observed": "Playwright reported missing system libraries."
+    },
+    {
+      "id": "practice",
+      "context": "firefox-portrait",
+      "status": "NOT TESTED",
+      "observed": "Playwright reported missing system libraries."
+    },
+    {
+      "id": "practice",
+      "context": "firefox-landscape",
+      "status": "NOT TESTED",
+      "observed": "Playwright reported missing system libraries."
+    },
+    {
+      "id": "practice",
+      "context": "webkit-desktop",
+      "status": "NOT TESTED",
+      "observed": "Playwright reported missing system libraries."
+    },
+    {
+      "id": "practice",
+      "context": "webkit-portrait",
+      "status": "NOT TESTED",
+      "observed": "Playwright reported missing system libraries."
+    },
+    {
+      "id": "practice",
+      "context": "webkit-landscape",
+      "status": "NOT TESTED",
+      "observed": "Playwright reported missing system libraries."
+    }
+  ],
+  "metrics": [
+    {
+      "context": "chromium-desktop",
+      "diagnostics": {
+        "consoleWarnings": [],
+        "consoleErrors": [],
+        "pageErrors": [],
+        "requestFailures": [],
+        "httpErrors": [],
+        "audioRequests": [
+          "200 /media/sfx/cues.json",
+          "200 /media/sfx/cues.wav",
+          "206 /media/music/menu.ogg",
+          "206 /media/music/run.ogg",
+          "206 /media/music/game-over.ogg"
+        ]
+      },
+      "geometry": {
+        "css": [
+          1014,
+          393.359375
+        ],
+        "backing": [
+          1014,
+          393
+        ],
+        "clipRects": [
+          [
+            51,
+            92,
+            912,
+            208
+          ]
+        ],
+        "touchTargetsCss": [
+          [
+            506,
+            48
+          ],
+          [
+            506,
+            48
+          ]
+        ],
+        "expectedClip": [
+          51,
+          92,
+          912,
+          208
+        ],
+        "window": [
+          1366,
+          768
+        ],
+        "dpr": 1,
+        "points": 0,
+        "visible": [
+          912,
+          208
+        ],
+        "aheadPx": 800,
+        "contentCssWidth": 912,
+        "horizontalOverflow": 0
+      },
+      "progress": "reload",
+      "frameTimes": {
+        "frames": 250,
+        "fps": 60,
+        "avgMs": 16.67,
+        "p95Ms": 16.8,
+        "p99Ms": 16.8,
+        "longFrames": 0,
+        "ticksPerFrame": 1,
+        "droppedMs": 0
+      },
+      "inputTrace": {
+        "keys": [
+          {
+            "type": "keydown",
+            "code": "Enter",
+            "target": "primary"
+          },
+          {
+            "type": "keyup",
+            "code": "Enter",
+            "target": "primary"
+          },
+          {
+            "type": "keydown",
+            "code": "Space",
+            "target": ""
+          },
+          {
+            "type": "keyup",
+            "code": "Space",
+            "target": ""
+          },
+          {
+            "type": "keydown",
+            "code": "ArrowDown",
+            "target": ""
+          },
+          {
+            "type": "keyup",
+            "code": "ArrowDown",
+            "target": ""
+          }
+        ],
+        "pointers": [
+          {
+            "type": "pointerdown",
+            "target": "sound",
+            "pointerType": "mouse"
+          },
+          {
+            "type": "pointerdown",
+            "target": "hud-distance",
+            "pointerType": "mouse"
+          }
+        ]
+      },
+      "achievements": "★ First finish — Finish a run. · Practice (local, unverified, no reward)☆ 100 metres — Reach 100 metres in one run. · Practice (local, unverified, no reward)☆ 500 metres — Reach 500 metres in one run. · Practice (local, unverified, no reward)☆ 1,000 metres — Reach 1,000 metres in one run. · Practice (local, unverified, no reward)☆ Royal return — Use the Royal revive during a run. · Practice (local, unverified, no reward)",
+      "audio": {
+        "cues": [
+          "start",
+          "jump",
+          "landing",
+          "duck",
+          "death",
+          "best"
+        ],
+        "mediaEvents": [
+          {
+            "event": "playing",
+            "path": "/media/music/menu.ogg"
+          },
+          {
+            "event": "pause",
+            "path": "/media/music/menu.ogg"
+          },
+          {
+            "event": "playing",
+            "path": "/media/music/run.ogg"
+          },
+          {
+            "event": "pause",
+            "path": "/media/music/run.ogg"
+          },
+          {
+            "event": "playing",
+            "path": "/media/music/game-over.ogg"
+          }
+        ],
+        "deathBestGapMs": 120
+      },
+      "reloadMediaCancellations": 0,
+      "screenshotCspMessages": 0
+    },
+    {
+      "context": "chromium-portrait",
+      "diagnostics": {
+        "consoleWarnings": [],
+        "consoleErrors": [],
+        "pageErrors": [],
+        "requestFailures": [],
+        "httpErrors": [],
+        "audioRequests": [
+          "200 /media/sfx/cues.wav",
+          "200 /media/sfx/cues.json",
+          "206 /media/music/menu.ogg",
+          "206 /media/music/run.ogg",
+          "206 /media/music/game-over.ogg"
+        ]
+      },
+      "geometry": {
+        "css": [
+          367,
+          198.359375
+        ],
+        "backing": [
+          734,
+          397
+        ],
+        "clipRects": [
+          [
+            0,
+            115,
+            734,
+            167
+          ]
+        ],
+        "touchTargetsCss": [
+          [
+            182.5,
+            72
+          ],
+          [
+            182.5,
+            72
+          ]
+        ],
+        "expectedClip": [
+          0,
+          115,
+          734,
+          167
+        ],
+        "window": [
+          393,
+          852
+        ],
+        "dpr": 2,
+        "points": 1,
+        "visible": [
+          912,
+          208
+        ],
+        "aheadPx": 800,
+        "contentCssWidth": 367,
+        "horizontalOverflow": 0
+      },
+      "progress": "reload",
+      "frameTimes": {
+        "frames": 250,
+        "fps": 60,
+        "avgMs": 16.67,
+        "p95Ms": 16.8,
+        "p99Ms": 16.8,
+        "longFrames": 0,
+        "ticksPerFrame": 1,
+        "droppedMs": 0
+      },
+      "inputTrace": {
+        "keys": [],
+        "pointers": [
+          {
+            "type": "pointerdown",
+            "target": "sound",
+            "pointerType": "touch"
+          },
+          {
+            "type": "touchstart",
+            "target": "sound"
+          },
+          {
+            "type": "pointerdown",
+            "target": "primary",
+            "pointerType": "touch"
+          },
+          {
+            "type": "touchstart",
+            "target": "primary"
+          },
+          {
+            "type": "pointerdown",
+            "target": "btn-jump",
+            "pointerType": "touch"
+          },
+          {
+            "type": "touchstart",
+            "target": "btn-jump"
+          },
+          {
+            "type": "pointerdown",
+            "target": "btn-duck",
+            "pointerType": "touch"
+          },
+          {
+            "type": "touchstart",
+            "target": "btn-duck"
+          }
+        ]
+      },
+      "achievements": "★ First finish — Finish a run. · Practice (local, unverified, no reward)☆ 100 metres — Reach 100 metres in one run. · Practice (local, unverified, no reward)☆ 500 metres — Reach 500 metres in one run. · Practice (local, unverified, no reward)☆ 1,000 metres — Reach 1,000 metres in one run. · Practice (local, unverified, no reward)☆ Royal return — Use the Royal revive during a run. · Practice (local, unverified, no reward)",
+      "nativeTouchInputs": [
+        {
+          "type": "pointerdown",
+          "target": "sound",
+          "pointerType": "touch"
+        },
+        {
+          "type": "touchstart",
+          "target": "sound"
+        },
+        {
+          "type": "pointerdown",
+          "target": "primary",
+          "pointerType": "touch"
+        },
+        {
+          "type": "touchstart",
+          "target": "primary"
+        },
+        {
+          "type": "pointerdown",
+          "target": "btn-jump",
+          "pointerType": "touch"
+        },
+        {
+          "type": "touchstart",
+          "target": "btn-jump"
+        },
+        {
+          "type": "pointerdown",
+          "target": "btn-duck",
+          "pointerType": "touch"
+        },
+        {
+          "type": "touchstart",
+          "target": "btn-duck"
+        }
+      ],
+      "audio": {
+        "cues": [
+          "start",
+          "jump",
+          "landing",
+          "duck",
+          "death",
+          "best"
+        ],
+        "mediaEvents": [
+          {
+            "event": "playing",
+            "path": "/media/music/menu.ogg"
+          },
+          {
+            "event": "pause",
+            "path": "/media/music/menu.ogg"
+          },
+          {
+            "event": "playing",
+            "path": "/media/music/run.ogg"
+          },
+          {
+            "event": "pause",
+            "path": "/media/music/run.ogg"
+          },
+          {
+            "event": "playing",
+            "path": "/media/music/game-over.ogg"
+          }
+        ],
+        "deathBestGapMs": 120
+      },
+      "reloadMediaCancellations": 0,
+      "screenshotCspMessages": 0
+    },
+    {
+      "context": "chromium-landscape",
+      "diagnostics": {
+        "consoleWarnings": [],
+        "consoleErrors": [],
+        "pageErrors": [],
+        "requestFailures": [
+          "[exercise] <local>/media/music/run.ogg net::ERR_ABORTED",
+          "[exercise] <local>/media/music/run.ogg net::ERR_ABORTED"
+        ],
+        "httpErrors": [],
+        "audioRequests": [
+          "200 /media/sfx/cues.json",
+          "200 /media/sfx/cues.wav",
+          "206 /media/music/menu.ogg",
+          "206 /media/music/run.ogg",
+          "206 /media/music/run.ogg",
+          "206 /media/music/run.ogg",
+          "206 /media/music/game-over.ogg"
+        ]
+      },
+      "geometry": {
+        "css": [
+          826,
+          221.9375
+        ],
+        "backing": [
+          1652,
+          444
+        ],
+        "clipRects": [
+          [
+            370,
+            118,
+            912,
+            208
+          ]
+        ],
+        "touchTargetsCss": [
+          [
+            412,
+            52
+          ],
+          [
+            412,
+            52
+          ]
+        ],
+        "expectedClip": [
+          370,
+          118,
+          912,
+          208
+        ],
+        "window": [
+          852,
+          393
+        ],
+        "dpr": 2,
+        "points": 1,
+        "visible": [
+          912,
+          208
+        ],
+        "aheadPx": 800,
+        "contentCssWidth": 456,
+        "horizontalOverflow": 0
+      },
+      "progress": "reload",
+      "frameTimes": {
+        "frames": 250,
+        "fps": 60,
+        "avgMs": 16.67,
+        "p95Ms": 16.7,
+        "p99Ms": 16.8,
+        "longFrames": 0,
+        "ticksPerFrame": 1,
+        "droppedMs": 0
+      },
+      "inputTrace": {
+        "keys": [],
+        "pointers": [
+          {
+            "type": "pointerdown",
+            "target": "sound",
+            "pointerType": "touch"
+          },
+          {
+            "type": "touchstart",
+            "target": "sound"
+          },
+          {
+            "type": "pointerdown",
+            "target": "primary",
+            "pointerType": "touch"
+          },
+          {
+            "type": "touchstart",
+            "target": "primary"
+          },
+          {
+            "type": "pointerdown",
+            "target": "btn-jump",
+            "pointerType": "touch"
+          },
+          {
+            "type": "touchstart",
+            "target": "btn-jump"
+          },
+          {
+            "type": "pointerdown",
+            "target": "btn-duck",
+            "pointerType": "touch"
+          },
+          {
+            "type": "touchstart",
+            "target": "btn-duck"
+          }
+        ]
+      },
+      "achievements": "★ First finish — Finish a run. · Practice (local, unverified, no reward)☆ 100 metres — Reach 100 metres in one run. · Practice (local, unverified, no reward)☆ 500 metres — Reach 500 metres in one run. · Practice (local, unverified, no reward)☆ 1,000 metres — Reach 1,000 metres in one run. · Practice (local, unverified, no reward)☆ Royal return — Use the Royal revive during a run. · Practice (local, unverified, no reward)",
+      "nativeTouchInputs": [
+        {
+          "type": "pointerdown",
+          "target": "sound",
+          "pointerType": "touch"
+        },
+        {
+          "type": "touchstart",
+          "target": "sound"
+        },
+        {
+          "type": "pointerdown",
+          "target": "primary",
+          "pointerType": "touch"
+        },
+        {
+          "type": "touchstart",
+          "target": "primary"
+        },
+        {
+          "type": "pointerdown",
+          "target": "btn-jump",
+          "pointerType": "touch"
+        },
+        {
+          "type": "touchstart",
+          "target": "btn-jump"
+        },
+        {
+          "type": "pointerdown",
+          "target": "btn-duck",
+          "pointerType": "touch"
+        },
+        {
+          "type": "touchstart",
+          "target": "btn-duck"
+        }
+      ],
+      "audio": {
+        "cues": [
+          "start",
+          "jump",
+          "landing",
+          "duck",
+          "death",
+          "best"
+        ],
+        "mediaEvents": [
+          {
+            "event": "playing",
+            "path": "/media/music/menu.ogg"
+          },
+          {
+            "event": "pause",
+            "path": "/media/music/menu.ogg"
+          },
+          {
+            "event": "playing",
+            "path": "/media/music/run.ogg"
+          },
+          {
+            "event": "pause",
+            "path": "/media/music/run.ogg"
+          },
+          {
+            "event": "playing",
+            "path": "/media/music/game-over.ogg"
+          }
+        ],
+        "deathBestGapMs": 120
+      }
+    },
+    {
+      "context": "chromium-mounted",
+      "fixtureLimits": [
+        "virtual HTTPS/WS transport to actual mounted API",
+        "local EVM and generated wallet",
+        "synthetic operator approvals",
+        "FixtureIMD display metadata adapter",
+        "controlled clock"
+      ],
+      "traces": [
+        {
+          "path": "/v1/projections/jackpot",
+          "method": "POST",
+          "body": {},
+          "status": 200
+        },
+        {
+          "path": "/v1/projections/leaderboard",
+          "method": "POST",
+          "body": {
+            "epoch": "2968",
+            "finality": "finalized",
+            "limit": 10
+          },
+          "status": 200
+        },
+        {
+          "path": "/v1/projections/hall-of-fame",
+          "method": "POST",
+          "body": {
+            "limit": 10
+          },
+          "status": 200
+        },
+        {
+          "path": "/v1/projections/history",
+          "method": "POST",
+          "body": {
+            "limit": 10
+          },
+          "status": 200
+        },
+        {
+          "path": "/v1/projections/inventory",
+          "method": "POST",
+          "body": {
+            "wallet": "0xc95f52143d1ca68a93d69bbe0dee3a4946f5f326"
+          },
+          "status": 200
+        },
+        {
+          "path": "/v1/projections/entries",
+          "method": "POST",
+          "body": {
+            "wallet": "0xc95f52143d1ca68a93d69bbe0dee3a4946f5f326",
+            "limit": 20
+          },
+          "status": 200
+        },
+        {
+          "path": "/v1/projections/achievements",
+          "method": "POST",
+          "body": {
+            "wallet": "0xc95f52143d1ca68a93d69bbe0dee3a4946f5f326"
+          },
+          "status": 200
+        },
+        {
+          "path": "/v1/ready",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/v1/ready",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/v1/auth/challenge",
+          "method": "POST",
+          "status": 200
+        },
+        {
+          "path": "/v1/ready",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/v1/auth/challenge",
+          "method": "POST",
+          "status": 200
+        },
+        {
+          "path": "/v1/auth/login",
+          "method": "POST",
+          "status": 200
+        },
+        {
+          "path": "/v1/ready",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/v1/admission/quote",
+          "method": "POST",
+          "status": 200
+        },
+        {
+          "path": "/v1/ready",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/v1/read/entry",
+          "method": "POST",
+          "status": 200
+        },
+        {
+          "path": "/v1/ready",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/v1/ready",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/v1/projections/jackpot",
+          "method": "POST",
+          "body": {},
+          "status": 200
+        },
+        {
+          "path": "/v1/projections/leaderboard",
+          "method": "POST",
+          "body": {
+            "epoch": "2968",
+            "finality": "finalized",
+            "limit": 10
+          },
+          "status": 200
+        },
+        {
+          "path": "/v1/projections/hall-of-fame",
+          "method": "POST",
+          "body": {
+            "limit": 10
+          },
+          "status": 200
+        },
+        {
+          "path": "/v1/projections/history",
+          "method": "POST",
+          "body": {
+            "limit": 10
+          },
+          "status": 200
+        },
+        {
+          "path": "/v1/projections/jackpot",
+          "method": "POST",
+          "body": {},
+          "status": 200
+        },
+        {
+          "path": "/v1/projections/leaderboard",
+          "method": "POST",
+          "body": {
+            "epoch": "2968",
+            "finality": "finalized",
+            "limit": 10
+          },
+          "status": 200
+        },
+        {
+          "path": "/v1/projections/hall-of-fame",
+          "method": "POST",
+          "body": {
+            "limit": 10
+          },
+          "status": 200
+        },
+        {
+          "path": "/v1/projections/history",
+          "method": "POST",
+          "body": {
+            "limit": 10
+          },
+          "status": 200
+        },
+        {
+          "path": "/v1/projections/inventory",
+          "method": "POST",
+          "body": {
+            "wallet": "0xc95f52143d1ca68a93d69bbe0dee3a4946f5f326"
+          },
+          "status": 200
+        },
+        {
+          "path": "/v1/projections/entries",
+          "method": "POST",
+          "body": {
+            "wallet": "0xc95f52143d1ca68a93d69bbe0dee3a4946f5f326",
+            "limit": 20
+          },
+          "status": 200
+        },
+        {
+          "path": "/v1/projections/achievements",
+          "method": "POST",
+          "body": {
+            "wallet": "0xc95f52143d1ca68a93d69bbe0dee3a4946f5f326"
+          },
+          "status": 200
+        },
+        {
+          "path": "/v1/ready",
+          "method": "GET",
+          "status": 200
+        }
+      ],
+      "frames": [
+        {
+          "op": "auth"
+        },
+        {
+          "op": "start"
+        }
+      ],
+      "replies": [
+        {
+          "op": "auth",
+          "ok": true
+        },
+        {
+          "op": "start",
+          "ok": true
+        }
+      ],
+      "errors": [],
+      "inputEvidence": [
+        {
+          "inputs": [
+            {
+              "type": "pointerdown",
+              "target": "",
+              "pointerType": "mouse"
+            },
+            {
+              "type": "pointerup",
+              "target": "",
+              "pointerType": "mouse"
+            },
+            {
+              "type": "pointerdown",
+              "target": "buy-entry",
+              "pointerType": "mouse"
+            },
+            {
+              "type": "pointerup",
+              "target": "buy-entry",
+              "pointerType": "mouse"
+            },
+            {
+              "type": "pointerdown",
+              "target": "buy-entry",
+              "pointerType": "mouse"
+            },
+            {
+              "type": "pointerup",
+              "target": "buy-entry",
+              "pointerType": "mouse"
+            },
+            {
+              "type": "pointerdown",
+              "target": "hud-distance",
+              "pointerType": "mouse"
+            },
+            {
+              "type": "pointerup",
+              "target": "hud-distance",
+              "pointerType": "mouse"
+            },
+            {
+              "type": "keydown",
+              "code": "Space",
+              "target": ""
+            },
+            {
+              "type": "keyup",
+              "code": "Space",
+              "target": ""
+            },
+            {
+              "type": "keydown",
+              "code": "ArrowDown",
+              "target": ""
+            },
+            {
+              "type": "keyup",
+              "code": "ArrowDown",
+              "target": ""
+            },
+            {
+              "type": "pointerdown",
+              "target": "btn-jump",
+              "pointerType": "mouse"
+            },
+            {
+              "type": "pointerup",
+              "target": "btn-jump",
+              "pointerType": "mouse"
+            },
+            {
+              "type": "pointerdown",
+              "target": "btn-duck",
+              "pointerType": "mouse"
+            },
+            {
+              "type": "pointerup",
+              "target": "btn-duck",
+              "pointerType": "mouse"
+            },
+            {
+              "type": "pointerdown",
+              "target": "btn-jump",
+              "pointerType": "touch"
+            },
+            {
+              "type": "pointerup",
+              "target": "btn-jump",
+              "pointerType": "touch"
+            },
+            {
+              "type": "pointerdown",
+              "target": "btn-duck",
+              "pointerType": "touch"
+            },
+            {
+              "type": "pointerup",
+              "target": "btn-duck",
+              "pointerType": "touch"
+            },
+            {
+              "type": "pointerdown",
+              "target": "btn-jump",
+              "pointerType": "touch"
+            },
+            {
+              "type": "pointerup",
+              "target": "btn-jump",
+              "pointerType": "touch"
+            },
+            {
+              "type": "pointerdown",
+              "target": "btn-duck",
+              "pointerType": "touch"
+            },
+            {
+              "type": "pointerup",
+              "target": "btn-duck",
+              "pointerType": "touch"
+            }
+          ],
+          "order": [
+            {
+              "phase": "capture",
+              "trusted": true,
+              "code": "Space"
+            },
+            {
+              "phase": "microtask",
+              "code": "Space"
+            },
+            {
+              "phase": "bubble",
+              "trusted": true,
+              "code": "Space"
+            },
+            {
+              "phase": "capture",
+              "trusted": true,
+              "code": "ArrowDown"
+            },
+            {
+              "phase": "microtask",
+              "code": "ArrowDown"
+            },
+            {
+              "phase": "bubble",
+              "trusted": true,
+              "code": "ArrowDown"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "file": "chromium-desktop.png",
+      "bytes": 17761,
+      "sha256": "02e4f863ad19f843ca9ca8ebee0b42ef7af6d66c3ce38c69d02103fbe650b924"
+    },
+    {
+      "file": "chromium-portrait.png",
+      "bytes": 27679,
+      "sha256": "57f274f827c74b7b83cc2c23cdcf97f62fd588cda7e03c389f35ace96c5f3638"
+    },
+    {
+      "file": "chromium-landscape.png",
+      "bytes": 29889,
+      "sha256": "f9adfee486e95e5deede2f4ca4f091ae6af23b1e57b231529ba47bca6732fde0"
+    },
+    {
+      "file": "chromium-renderer.png",
+      "bytes": 65530,
+      "sha256": "9fb1c883afbb34af36c9350bb16ebf2b13a92d2971b9ef33370071fa7284c916"
+    },
+    {
+      "file": "chromium-swap.png",
+      "bytes": 40570,
+      "sha256": "8cc41e857cdc29ecde9808cb093ff6d05090f6533870096e487f873b47ec3e83"
+    },
+    {
+      "file": "chromium-mounted.png",
+      "bytes": 143486,
+      "sha256": "57da074e13476abf1b7d31c4b96b4202f80a5eff98c1302402fd3082e073dc3e"
+    }
+  ],
+  "publication": {
+    "url": "https://peperun.imd.site/",
+    "checkedAt": "2026-11-28T19:14:47.321Z",
+    "status": "FAIL",
+    "resources": [
+      {
+        "path": "/",
+        "httpStatus": 404,
+        "bytes": 331,
+        "sha256": "9f5bdf08734a6beb74e9e73fad6383e3f1988959ae9e430027c89278f1ecc353",
+        "match": false,
+        "title": "No such site"
+      },
+      {
+        "path": "/SHA256SUMS",
+        "httpStatus": 404,
+        "bytes": 331,
+        "sha256": "9f5bdf08734a6beb74e9e73fad6383e3f1988959ae9e430027c89278f1ecc353",
+        "match": false
+      },
+      {
+        "path": "/web/js/main.mjs",
+        "httpStatus": 404,
+        "bytes": 331,
+        "sha256": "9f5bdf08734a6beb74e9e73fad6383e3f1988959ae9e430027c89278f1ecc353",
+        "match": false
+      }
+    ]
+  },
+  "outstanding": [
+    {
+      "id": "physical-ios",
+      "status": "NOT TESTED",
+      "needs": "An iPhone running Safari and a tester. Repeat touch jump/hold duck/cancel, pause on app switch, PB reload, portrait/landscape rotation, safe-area and audio-interruption checks on the published candidate. Record device, OS and Safari version."
+    },
+    {
+      "id": "physical-android",
+      "status": "NOT TESTED",
+      "needs": "An Android phone running Chrome and a tester. Repeat touch jump/hold duck/cancel, pause on app switch, PB reload, portrait/landscape rotation and audio checks on the published candidate. Record device, OS and Chrome version."
+    },
+    {
+      "id": "listening",
+      "status": "NOT TESTED",
+      "needs": "A listener with speakers/headphones on desktop and both phones. Verify opt-in, mute, music and cue audibility, landing, impact followed by best, Royal revive, volume balance and discontinuities at loop points and app interruptions."
+    },
+    {
+      "id": "hosted-build",
+      "status": "FAIL",
+      "needs": "A domain/hosting operator, published candidate URL with the expected CSP, and a release manifest identifying the exact deployed build. Re-run byte comparison and smoke tests after publication."
+    },
+    {
+      "id": "production-wallet-paid",
+      "status": "NOT TESTED",
+      "needs": "Real supported wallets and Sepolia rehearsal evidence, signed deployment descriptors, independent signer and witness operators, finalized RPC quorum, approved funded settlement and swap routing, live API and storage, eligibility, security, infrastructure and media/IP/legal approvals. See docs/operations/readiness.json."
+    }
+  ],
+  "probeExitCode": 1,
+  "probeSha256": "2ce65d01ee97e0482f724e5ac74647b92d39664a8eeb2231d769b3ec414fe3f7",
+  "episode": "repair-e3",
+  "previousEpisode": {
+    "path": "docs/audit/browser/episode-2",
+    "sourceCommit": "5acf65cc641bbc1f5951f361d6c7a6027a8990c9",
+    "preservedVerbatim": true
+  },
+  "sourceManifestSha256": "bf9e31a8e775132c15fbeec32c3814d44f97d997155ad0db9139e8fcce343c15",
+  "freeBuildReady": false,
+  "paidRelease": false,
+  "verdicts": {
+    "freeBuildReady": {
+      "ready": false,
+      "meaning": "Conservative readiness for the complete free build, separate from successful Chromium gameplay and from publication.",
+      "reasons": [
+        "Native media request cancellations persist during landscape gameplay; recovery probe passes but transport churn remains open.",
+        "Firefox and WebKit could not launch; physical mobile and human listening evidence are absent.",
+        "The public URL is not the reviewed build (HTTP 404)."
+      ]
+    },
+    "paidRelease": {
+      "ready": false,
+      "reasons": [
+        "Trusted browser keyboard and pad/touch events do not reach the authoritative runtime despite a successful entry purchase and run start.",
+        "All configured approvals, wallets, RPC and signer services in this review are explicit isolated fixtures.",
+        "Real MetaMask/Rabby, physical iOS/Android, Sepolia, operator infrastructure, eligibility, security, IP/legal approvals and publication remain unvalidated."
+      ]
+    }
+  },
+  "findings": [
+    {
+      "id": "BR-01",
+      "state": "fixed",
+      "severity": "medium",
+      "title": "Focused Enter preserves native Sound activation",
+      "evidence": [
+        "chromium-desktop/keyboard-accessibility"
+      ],
+      "detail": "Focused Sound activates without starting practice; gameplay explicitly focuses Play, then leaves button focus before game keys."
+    },
+    {
+      "id": "BR-02",
+      "state": "fixed",
+      "severity": "medium",
+      "title": "Terminal effect animates with frozen physics",
+      "evidence": [
+        "chromium-desktop/practice-terminal-animation"
+      ],
+      "detail": "Capture begins before collision; effect atlas offsets advance while terminal simulation tick stays fixed."
+    },
+    {
+      "id": "BR-03",
+      "state": "fixed",
+      "severity": "medium",
+      "title": "Game-over and world audio are wired",
+      "evidence": [
+        "chromium-desktop/practice-game-over-music",
+        "chromium/six-media-packs"
+      ],
+      "detail": "Native playback/time advancement of menu, all three worlds, game-over and jackpot; 16 cues decoded/scheduled. Resume reuses world element. Browser evidence is not human listening."
+    },
+    {
+      "id": "BR-04",
+      "state": "open",
+      "severity": "low",
+      "title": "Landscape music request cancellation churn",
+      "evidence": [
+        "chromium-landscape/practice",
+        "chromium/six-media-packs"
+      ],
+      "detail": "run.ogg requests can be aborted during exercise rather than deliberate reload. No page exception or audio silence established; focused rapid cancel/re-enable recovered native playback. Transport diagnostic remains visible."
+    },
+    {
+      "id": "BR-05",
+      "state": "open",
+      "severity": "critical",
+      "title": "Paid native inputs rejected before server transport",
+      "evidence": [
+        "chromium-fixture/paid-fixture-gameplay",
+        "chromium-mounted/mounted-purchase-runtime-input",
+        "chromium-mounted/mounted-paid-touch-portrait",
+        "chromium-mounted/mounted-paid-touch-landscape"
+      ],
+      "detail": "An entry executes and the real mounted API starts a paid runtime. Trusted keyboard, mouse pad and portrait/landscape touch input produce zero input frames. web/js/app/ui.mjs:704 noteEvent queues trust reset between native capture/bubble callbacks, before controls consume it. Browser microtask ordering is recorded in metrics; practice remains frozen. Synthetic unit dispatch misses this boundary. Keep paid play closed; replace transient trust flag with trust bound to the actual event, then rerun real browser input and malicious-event tests."
+    },
+    {
+      "id": "BR-06",
+      "state": "fixed",
+      "severity": "medium",
+      "title": "Leaderboard epoch request reaches real API unchanged",
+      "evidence": [
+        "chromium-fixture/leaderboard-api-contract",
+        "chromium-mounted/mounted-api-projections"
+      ],
+      "detail": "Decimal-string epoch from the shipped client, HTTP 200. No body cast in test transport. Mounted SQLite indexer/projections return a finalized independently attested score."
+    },
+    {
+      "id": "BR-07",
+      "state": "fixed",
+      "severity": "medium",
+      "title": "Projection staleness is visible",
+      "evidence": [
+        "chromium-fixture/projection-staleness",
+        "chromium-mounted/mounted-projection-staleness"
+      ],
+      "detail": "Scripted stale envelope and real aged indexer/projection show freshness warnings rather than unlabelled current values."
+    },
+    {
+      "id": "BR-08",
+      "state": "fixed",
+      "severity": "medium",
+      "title": "Disconnect clears inventory and late readiness cannot restore it",
+      "evidence": [
+        "chromium-fixture/wallet-disconnect-inventory",
+        "chromium-fixture/wallet-cancellation-race",
+        "chromium-mounted/mounted-disconnect-inventory"
+      ],
+      "detail": "Immediate Classic-only disconnected view, Royal cleared, paid controls disabled. A held deployment response released after disconnect cannot restore the old account."
+    },
+    {
+      "id": "BR-09",
+      "state": "fixed",
+      "severity": "medium",
+      "title": "Full configured swap UI is mounted",
+      "evidence": [
+        "chromium-swap-fixture/full-configured-swap",
+        "chromium-fixture/configured-swap"
+      ],
+      "detail": "Explicit test policy and scripted RPC exercise inputs, live quote, cap, slippage, deadline, refusal, stale block, failed simulation, bad receipt, successful capped receipt, account cancellation and ineligibility. Default page without a real published policy stays unavailable. No live swap/fork/eligibility approval is inferred."
+    },
+    {
+      "id": "BR-10",
+      "state": "open",
+      "severity": "high",
+      "title": "Public site is not published candidate",
+      "evidence": [
+        "chromium-desktop/csp"
+      ],
+      "detail": "Separate network probe of https://peperun.imd.site/, /SHA256SUMS and /web/js/main.mjs returns 404 No such site. Local HTTP security headers do not establish hosted headers."
+    },
+    {
+      "id": "BR-11",
+      "state": "open",
+      "severity": "medium",
+      "title": "Cross-engine and physical-device evidence incomplete",
+      "evidence": [
+        "firefox-desktop/practice",
+        "webkit-desktop/practice"
+      ],
+      "detail": "Both installed engine launches were attempted; missing system runtime dependencies prevented execution. Chromium touchscreen emulation is not physical Safari/iOS or Android, and an injected provider is not a wallet extension."
+    }
+  ],
+  "missingInputs": [
+    "Domain/hosting operator and an exact published manifest",
+    "Real supported wallet extensions and testers with iOS/Android devices and speakers/headphones",
+    "Sepolia deployment/token/RPC and funded rehearsal wallets",
+    "Independently operated admission/score/replay/witness/custody signers, encrypted storage, finality quorum, durable API/database/runtime and settlement operators",
+    "Valid published swap policy and eligibility service plus mainnet-fork evidence",
+    "Legal eligibility, media/IP rights and release approvals; values remain unset in shipped deployment descriptor"
+  ],
+  "explicitUntested": [
+    "Physical iOS Safari",
+    "Physical Android Chrome",
+    "Human listening, volume mix, acoustic loop quality and real interruption behavior",
+    "Real MetaMask and Rabby extension flows",
+    "Live Sepolia purchases/score/weekly settlement",
+    "Ethereum mainnet-fork purchases or swaps in this browser run",
+    "Production operators, TLS ingress, credentials, storage, latency, load, sanctions/age/location/terms decisions",
+    "Long manual survival to world boundaries (renderer/audio fixtures cover the boundaries)",
+    "Production full weekly lifecycle and wall-clock rollover (controlled-clock local EVM/SQLite fixture only)",
+    "Complete successful paid gameplay (native inputs fail before transport)"
+  ],
+  "changedPaths": [
+    "artifacts/goal/batches/repair-e3/items/browser-retest/result.json",
+    "docs/audit/browser/SHA256SUMS",
+    "docs/audit/browser/check.mjs",
+    "docs/audit/browser/episode-2/check.mjs",
+    "docs/audit/browser/episode-2/evidence/chromium-desktop.png",
+    "docs/audit/browser/episode-2/evidence/chromium-landscape.png",
+    "docs/audit/browser/episode-2/evidence/chromium-portrait.png",
+    "docs/audit/browser/episode-2/evidence/chromium-renderer.png",
+    "docs/audit/browser/episode-2/evidence/webkit-desktop.png",
+    "docs/audit/browser/episode-2/evidence/webkit-landscape.png",
+    "docs/audit/browser/episode-2/evidence/webkit-portrait.png",
+    "docs/audit/browser/episode-2/evidence/webkit-renderer.png",
+    "docs/audit/browser/episode-2/report.json",
+    "docs/audit/browser/episode-2/report.md",
+    "docs/audit/browser/evidence/chromium-desktop.png",
+    "docs/audit/browser/evidence/chromium-landscape.png",
+    "docs/audit/browser/evidence/chromium-mounted.png",
+    "docs/audit/browser/evidence/chromium-portrait.png",
+    "docs/audit/browser/evidence/chromium-renderer.png",
+    "docs/audit/browser/evidence/chromium-swap.png",
+    "docs/audit/browser/evidence/webkit-desktop.png",
+    "docs/audit/browser/evidence/webkit-landscape.png",
+    "docs/audit/browser/evidence/webkit-portrait.png",
+    "docs/audit/browser/evidence/webkit-renderer.png",
+    "docs/audit/browser/probe.json",
+    "docs/audit/browser/report.json",
+    "docs/audit/browser/report.md",
+    "docs/audit/browser/source-manifest.json",
+    "test/browser-review/assembled-fixture.mjs",
+    "test/browser-review/checker-negative.mjs",
+    "test/browser-review/configured.mjs",
+    "test/browser-review/gameplay.mjs",
+    "test/browser-review/media.mjs",
+    "test/browser-review/mounted.mjs",
+    "test/browser-review/pins.mjs",
+    "test/browser-review/run.mjs",
+    "test/browser-review/seal.mjs",
+    "test/browser-review/swap-fixture.mjs",
+    "test/browser-review/swap-ui.mjs"
+  ],
+  "commands": [
+    {
+      "command": "curl -fsSL https://api.imd.fun/goals/582d0148-a191-42cb-ae23-f37e2fed15fe/board?batch=repair-e3",
+      "exitCode": 0,
+      "outcome": "All eight prerequisites landed; assembled trunk 4afe05a390d33395f58137fe9bba8ced7786dec2."
+    },
+    {
+      "command": "npm install --prefix test/scratch/browser-deps --no-package-lock --no-save playwright@1.58.2",
+      "exitCode": 0,
+      "outcome": "Only scratch dependencies. Browser driver 1.58.2 installed; no package or lockfile change."
+    },
+    {
+      "command": "TMPDIR=<scratch> PLAYWRIGHT_BROWSERS_PATH=<scratch> node test/scratch/browser-deps/node_modules/playwright/cli.js install chromium firefox webkit",
+      "exitCode": 0,
+      "outcome": "Downloaded all three engines; host dependency warning. Initial default /tmp download attempt failed ENOENT; retried successfully with scratch TMPDIR."
+    },
+    {
+      "command": "node tools/build-site.mjs",
+      "exitCode": 0,
+      "outcome": "71 public files; 1,710,089 bytes including manifest. Null deployment and disabled paid mode preserved."
+    },
+    {
+      "command": "TMPDIR=<scratch> PLAYWRIGHT_BROWSERS_PATH=<scratch> node test/browser-review/run.mjs --driver test/scratch/browser-deps/node_modules/playwright-core/index.mjs --output test/scratch/final-browser-retest",
+      "exitCode": 1,
+      "outcome": "Actual Chromium gameplay and trusted touch, renderer/media, configured shop/panels/swap, real mounted application EVM lifecycle; unavailable engines NOT TESTED; public site checked separately. FAIL and NOT TESTED retained."
+    },
+    {
+      "command": "node test/browser-review/seal.mjs test/scratch/final-browser-retest",
+      "exitCode": 0,
+      "outcome": "Copied original probe screenshots; sealed source files, static SHA256SUMS and episode-2 evidence. No production source edits."
+    },
+    {
+      "command": "node docs/audit/browser/check.mjs",
+      "exitCode": 0,
+      "outcome": "385 pinned source files, 71 static outputs, 11 unchanged episode-2 files and 6 fresh PNGs verified. Six failed observations and 12 untested items retained; release approved false."
+    },
+    {
+      "command": "node test/browser-review/checker-negative.mjs",
+      "exitCode": 0,
+      "outcome": "Pristine copied evidence passes; all 9 source/manifest/required-case/screenshot/archive/release-claim mutations rejected, including rehashed missing cases and rewritten manifest digests."
+    },
+    {
+      "command": "node docs/audit/browser/episode-2/check.mjs",
+      "exitCode": 0,
+      "outcome": "Original eight PNGs and original report still satisfy their original evidence checker; 13 historical failures and 5 untested items preserved."
+    },
+    {
+      "command": "git diff --check",
+      "exitCode": 0,
+      "outcome": "No whitespace errors."
+    }
+  ],
+  "validation": {
+    "evidenceChecker": {
+      "exitCode": 0,
+      "releaseAuthority": false
+    },
+    "negativeChecker": {
+      "exitCode": 0,
+      "rejections": 9
+    },
+    "historicalEvidenceChecker": {
+      "exitCode": 0
+    },
+    "productionEdits": false,
+    "defaultPaidConfiguration": "Unset/disabled",
+    "sourceManifest": "docs/audit/browser/source-manifest.json",
+    "staticManifest": "docs/audit/browser/SHA256SUMS",
+    "rawProbe": "docs/audit/browser/probe.json"
+  }
+}

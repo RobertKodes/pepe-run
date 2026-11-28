@@ -1,0 +1,209 @@
+{
+  "component": "score-security-path",
+  "observedCommit": "46706eebe9d2944f96e9b9457e4f7c33f20457e1",
+  "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+  "feasibility": "native validity check only; production prerequisites unresolved",
+  "paidEligible": false,
+  "sourceSha256": {
+    "game/engine.mjs": "ff86b317423b0a05dc7df6f7520ada3c3df4e1c001afc386d45e4692e171074f",
+    "game/course-rng.mjs": "734e0d9f3d0e45fe239919562929895fd900a4a2c1e4eb0e90be82e45693d5b1",
+    "game/replay-codec.mjs": "5534ad2e44a3b0280d4b24e612e6c1d7c50315781ac94272dba3160e4aa73291",
+    "game/rules-manifest.json": "86a61d5a3634b3554724500679aad58a35be9b73c5db2196a2831ad83625ee92",
+    "game/fixtures/replays.json": "a4317330d0a90aafacf3924aa91371cf60bc85f4feb4766047c872a86b92409e",
+    "backend/protocol/vectors.json": "01e2935ec8e89be81c8c058a38c311a3d278188160a33d491f639dbee65ea5d0",
+    "backend/protocol/vectors.mjs": "fc6b4b6b1c3ca1da7872dea8c37d2d1ca67b48426520ff72989ce4c014b42b5e",
+    "backend/protocol/evidence.mjs": "cb13324798f33f726ce450ef22112c5605b2dfaaef5582dcbd9a960a9a75307a",
+    "backend/protocol/hashing.mjs": "0a91daf5abc8f357ff711febeff54208c55d849375e60859515517f96079f083",
+    "backend/protocol/inputs.mjs": "80459407d5a219f7d267dbde96c0609fe1a46b63011e996f4d3fe66fc0ea17d2",
+    "backend/protocol/schedule.mjs": "9f975608272963fb845083dba87c23051269ed36745d1b8951a74e19209b1766",
+    "backend/protocol/witness.mjs": "ab3aa845138b9a4d76667d50a39e2a35c57dda652690e951a771d9de90ff99f3",
+    "services/verifier/replay.mjs": "e6851f78cd375128940775a9dd9ff296134ae90cf5db4e34cd7b68671ebfc54e",
+    "services/verifier/witness.mjs": "29cf6d2907a1f218b4df1b2d45e2791c3683c9fc82c959d0803112b29cd6febf",
+    "src/RunArcade.sol": "b345572c61ed69b836b34f6eb0a19fa4f2fe84490c6136f81bb0fb45bd3288b3",
+    "src/RunVerifier.sol": "39ca7f88291f27d2c8394248be158248c2b2b27cba5eea1b9d09fc7a92adcd7d",
+    "test/score-security/experiment.mjs": "d8c626900be23a30ec92974321221e7b53efe50bb689226fd2f17ffdc48ab468",
+    "docs/audit/score-security/check.mjs": "efe485df49f4bb104a26a8b6ac97aae3e808b293999441c20a38ce160728b7a9",
+    "docs/audit/score-security/report.md": "43fc4264fcf61212d4925ed66e0a9a158694e219f0ce4abc31ca225f40c6567e"
+  },
+  "changedPaths": [
+    "docs/audit/score-security/check.mjs",
+    "docs/audit/score-security/report.json",
+    "docs/audit/score-security/report.md",
+    "test/score-security/experiment.mjs",
+    "artifacts/goal/batches/repair-e3/items/score-security-path/result.json"
+  ],
+  "commands": [
+    {
+      "command": "node --test game/test/*.test.mjs backend/protocol/test/*.test.mjs",
+      "exitCode": 0,
+      "outcome": "54 passed, zero skipped or failed"
+    },
+    {
+      "command": "node docs/audit/score-security/check.mjs",
+      "exitCode": 0,
+      "outcome": "Eight v2 vectors, production witness/terminal checks and timing/availability/deadline counterexamples"
+    }
+  ],
+  "fixedFindings": [],
+  "openFindings": [
+    {
+      "id": "F-01",
+      "evidence": "Existing ledger checks signatures; proposed validity path checks actual v2 execution. Prototype runs native only."
+    },
+    {
+      "id": "F-02",
+      "evidence": "Zero score signatures allows native checking with evidence. Existing ledger remains gated. Lack of evidence or inclusion still blocks proposed scoring."
+    },
+    {
+      "id": "F-03",
+      "evidence": "Actual commitment, entryBlock+2 finality and substituted-hash checks pass fixture tests. Consensus proof and contract binding remain open."
+    },
+    {
+      "id": "SR-01",
+      "evidence": "Validity proof should remove signer score discretion. No contract changes in this item."
+    },
+    {
+      "id": "SR-02",
+      "evidence": "Autopilot physics vector passes. Identical timely bot and human inputs are indistinguishable to the relation."
+    },
+    {
+      "id": "SR-03",
+      "evidence": "Data unavailability and receipt at close prevent ranking independently of signer availability."
+    },
+    {
+      "id": "SR-04",
+      "evidence": "Seed opening and finalized hash predict the vector course. Validity does not prove secrecy or release timing."
+    }
+  ],
+  "missingInputs": {
+    "experiment": [],
+    "implementationDecision": "Authorize an independently operated canonical timing and data log with explicit trust/liveness bounds, or permit coarse chain-anchored batch timing. If late recovery is required, decide whether to allow fixed post-close finalization; current hard close precludes it."
+  },
+  "untested": [
+    "Full 432,000-tick surviving play and maximal timed receipt log",
+    "Proof circuit, recursive aggregation, on-chain verifier gas and runtime bytecode size",
+    "Ethereum finalized ancestry and root retention under real reorgs, stalled finality and missed slots",
+    "Actual proof submission, late inclusion, on-chain unsigned rejection and settlement",
+    "Secret release, data availability and witness quorum failure under live service faults",
+    "Sepolia/mainnet fork and paid end-to-end integration",
+    "Human/bot classification, deployment, legal eligibility and release prerequisites"
+  ],
+  "sampleRun": {
+    "node": "v24.21.0",
+    "warmSamplesPerVector": 21,
+    "vectors": [
+      {
+        "name": "full-entropy-seed",
+        "mode": "paid-event replay kernel",
+        "ticks": 375,
+        "distanceMm": 45496,
+        "events": 0,
+        "packedMaskBytes": 94,
+        "medianMs": 0.875,
+        "p95Ms": 2.97
+      },
+      {
+        "name": "idle-death",
+        "mode": "paid-event replay kernel",
+        "ticks": 251,
+        "distanceMm": 30057,
+        "events": 0,
+        "packedMaskBytes": 63,
+        "medianMs": 0.849,
+        "p95Ms": 4.778
+      },
+      {
+        "name": "royal-two-collisions",
+        "mode": "paid-event replay kernel",
+        "ticks": 349,
+        "distanceMm": 42225,
+        "events": 0,
+        "packedMaskBytes": 88,
+        "medianMs": 0.975,
+        "p95Ms": 5.328
+      },
+      {
+        "name": "autopilot-600m-then-idle",
+        "mode": "paid-event replay kernel",
+        "ticks": 3581,
+        "distanceMm": 620700,
+        "events": 86,
+        "packedMaskBytes": 896,
+        "medianMs": 7.689,
+        "p95Ms": 11.329
+      },
+      {
+        "name": "autopilot-1200m-max-speed",
+        "mode": "paid-event replay kernel",
+        "ticks": 5601,
+        "distanceMm": 1200070,
+        "events": 156,
+        "packedMaskBytes": 1401,
+        "medianMs": 11.945,
+        "p95Ms": 14.637
+      },
+      {
+        "name": "royal-autopilot-then-idle",
+        "mode": "paid-event replay kernel",
+        "ticks": 2174,
+        "distanceMm": 320755,
+        "events": 44,
+        "packedMaskBytes": 544,
+        "medianMs": 4.73,
+        "p95Ms": 6.995
+      },
+      {
+        "name": "random-masks",
+        "mode": "paid-event replay kernel",
+        "ticks": 465,
+        "distanceMm": 56954,
+        "events": 62,
+        "packedMaskBytes": 117,
+        "medianMs": 0.622,
+        "p95Ms": 1.65
+      },
+      {
+        "name": "duck-forever",
+        "mode": "paid-event replay kernel",
+        "ticks": 2151,
+        "distanceMm": 316546,
+        "events": 35,
+        "packedMaskBytes": 538,
+        "medianMs": 4.25,
+        "p95Ms": 6.417
+      }
+    ],
+    "evidence": {
+      "ticks": 339,
+      "distanceMm": 40972,
+      "checkMs": 6.93,
+      "scoreSignatures": 0,
+      "payloadReady": true,
+      "currentLedgerAcceptsUnsigned": false,
+      "rejected": [
+        "DISTANCE_MISMATCH",
+        "COMMITMENT_MISMATCH",
+        "SEED_REORGED",
+        "SEED_NOT_FINAL",
+        "INPUT_SUBSTITUTED",
+        "TERMINAL_UNSEALED",
+        "WITNESS_MISSING",
+        "WITNESS_TIMING"
+      ],
+      "timingProjectionEqual": true,
+      "seedHolderCoursePredictable": true
+    },
+    "envelope": {
+      "maxTicks": 432000,
+      "fullRunSeconds": 7200,
+      "latestEntryToCheckpointSeconds": 1500,
+      "packedMaskBytes": 108000,
+      "availableSeconds": 300,
+      "acceptedWithoutDelay": true,
+      "acceptedAfterFullMargin": false,
+      "challengeFitsAllCurrentlyTimelyClaims": false
+    },
+    "feasibility": "native validity check only; production prerequisites unresolved",
+    "paidEligible": false
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "schema": "peperun.contracts-retest-result/1",
+  "target": "repair-e3/contracts-retest",
+  "baseCommit": "4afe05a390d33395f58137fe9bba8ced7786dec2",
+  "auditedSources": {
+    "src/RunVerifier.sol": "39ca7f88291f27d2c8394248be158248c2b2b27cba5eea1b9d09fc7a92adcd7d",
+    "src/RunArcade.sol": "b345572c61ed69b836b34f6eb0a19fa4f2fe84490c6136f81bb0fb45bd3288b3",
+    "src/arcade/IArcadeToken.sol": "db9816ec090ebd26d154b4478e6d2489ca00882f88f286277b56f10b054f2c35"
+  },
+  "changedPaths": {
+    "docs/audit/contracts/check.mjs": "74111957b5148ce7f34c209751d680af4a3ada5774b2ee7b9d922152bf9c5dbe",
+    "docs/audit/contracts/report.json": "78cb8f3e036fe4230d1d6297a436651ef2caeafc419bbaa82c3b2b81e415cdd2",
+    "docs/audit/contracts/report.md": "672ebc533089aae59f4698dbd8640dd3e489573e9f9ee4d9d795441e41fa2533",
+    "test/audit-contracts/ContractAudit.t.sol": "e396347c832e7a1d8824d046789263704c7a26cabf0ebd1d9fdfd133dec56eee",
+    "docs/audit/contracts/history/episode-2/report.json": "024292e20ca38782296e28929aa2043e759dea8790e04c7c3281482552427f23",
+    "docs/audit/contracts/history/episode-2/report.md": "17da49bd109316a8cda0d4ceb62b86bb92e54f8d17e7e766ecc0c222c39d33ba",
+    "docs/audit/contracts/history/episode-2/check.mjs.txt": "ded96afc3402cd4f8845f182f3468b6c4f2772362795aeeebda740ed2b263a9e",
+    "docs/audit/contracts/history/episode-2/ContractAudit.t.sol.txt": "868eadb29d5c4ba483ea6426fadbf03cd5084e6c91750db5b5cd60febe6e0fe2",
+    "docs/audit/contracts/evidence/episode-3/fork-audit-run.txt": "6f512fef86905dc225fda2ce5b58164cebe150cc154e2088302f503bd0dcef30",
+    "docs/audit/contracts/evidence/episode-3/fork-landed-test-run.txt": "87a5efde4cbfe48efd31f15fab5615d4ed8a756f0f580f5a923fe89c1e58cf35",
+    "docs/audit/contracts/evidence/episode-3/chain-reads.txt": "45c8de923f598ffa73d929cdce3c80a9bb024b081eb0137baa3c038ebbf6d47a",
+    "docs/audit/contracts/evidence/episode-3/bytecode-verification.txt": "2980b5fd7d802c925f8eb63e0ce421798613eed4bfbd28b7ccc720dec9efc6fb"
+  },
+  "commands": [
+    {
+      "command": "node docs/audit/contracts/check.mjs",
+      "result": "exit 0 means evidence valid; the release verdict is printed separately (FAIL)"
+    },
+    {
+      "command": "forge test --offline --match-path test/audit-contracts/ContractAudit.t.sol --match-contract '^ContractAuditPoC$'",
+      "result": "24 passed, 0 failed, 0 skipped (fuzz 256 runs)"
+    },
+    {
+      "command": "forge test --offline --match-path test/audit-contracts/ContractAudit.t.sol --match-contract '^ContractAuditInvariant$'",
+      "result": "2 invariants held (48 runs x depth 40)"
+    },
+    {
+      "command": "forge test --offline --match-path test/arcade/RunArcade.t.sol --no-match-contract Fork",
+      "result": "all passed (cross-check of the authors' suite)"
+    },
+    {
+      "command": "IMD_FORK_RPC=https://eth.drpc.org forge test --match-path test/audit-contracts/ContractAudit.t.sol --match-contract '^ContractAuditForkTest$' -vv",
+      "result": "1 passed at block 26511406 (docs/audit/contracts/evidence/episode-3/fork-audit-run.txt)"
+    },
+    {
+      "command": "IMD_FORK_RPC=https://eth.drpc.org forge test --match-path test/arcade/RunArcade.t.sol --match-contract '^RunArcadeForkTest$' -vv",
+      "result": "1 passed (docs/audit/contracts/evidence/episode-3/fork-landed-test-run.txt); was InvalidRoles in episode 2"
+    },
+    {
+      "command": "node script/build.mjs --check",
+      "result": "exit 1, all four prepared outputs STALE (docs/audit/contracts/evidence/episode-3/bytecode-verification.txt)"
+    }
+  ],
+  "fixedFindings": [
+    "F-00",
+    "F-04",
+    "F-05",
+    "F-06",
+    "F-07",
+    "F-08",
+    "F-09",
+    "F-10",
+    "F-11",
+    "F-12",
+    "F-13",
+    "F-14",
+    "F-15",
+    "CR-01",
+    "CR-02",
+    "CR-04"
+  ],
+  "openFindings": [
+    "F-01 high open",
+    "F-02 high open",
+    "F-03 medium partially-fixed",
+    "CR-03 low open-mitigated-offchain",
+    "CR-05 low open",
+    "CR-10 medium open"
+  ],
+  "disclosures": [
+    "CR-06",
+    "CR-07",
+    "CR-08",
+    "CR-09"
+  ],
+  "releaseVerdict": "FAIL",
+  "paidPlayEnabled": false,
+  "missingInputs": [
+    "Independent production operators and EOAs for ADMISSION_AUTHORITY, SCORE_AUTHORITY and REPLAY_VERIFIER, with custody evidence (none exist; none substituted)",
+    "A requester decision and contract change for F-01/F-02/F-03 (permissionless replay/fraud-proof window or k-of-n bonded signers, plus on-chain seed opening)",
+    "Rebuilt deployment artifacts and wallet pins for the current RunArcade (CR-10; owned by deployments/assemble)",
+    "A requester-designated Sepolia ERC-20, a Sepolia deployment of both contracts and its receipts",
+    "An approved archive RPC for repeatable fork evidence (this review used the public https://eth.drpc.org)",
+    "An independent third-party security audit",
+    "Legal eligibility, terms, jurisdiction and IP approvals for paid play"
+  ],
+  "untested": [
+    "Live mainnet or Sepolia deployment, constructor arguments and deployed code hashes with immutables filled in",
+    "Correctness of the off-chain replay verifier, witness and score authority (the contract trusts their signatures)",
+    "MEV, censorship and proposer withholding near the 19:30 and 20:00 UTC boundaries",
+    "Gas of catching up settlement after long dormancy",
+    "Formal verification. Fuzz/invariant depth is limited: 256 fuzz runs, 48x40 invariant calls",
+    "IMD owner actions (OFT configuration, mint/burn by bridge) during a live week; only a static fork state was used",
+    "Sepolia tokens other than the honest test double and the landed fault modes"
+  ],
+  "note": "Self-hashes of this file are not included. check.mjs exit 0 is evidence validity, not release approval."
+}

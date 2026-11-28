@@ -1,0 +1,224 @@
+{
+  "status": "done",
+  "check": {
+    "exitCode": 0,
+    "tail": "mpered cache pin fails closed (39.463524ms)\n\u2714 identical event redelivery is a no-op; conflicting duplicate rolls back the whole bounded batch (66.311159ms)\n\u2714 independent terminal replay, dual signatures, pending/finalized labels and achievement idempotency (153.599502ms)\n\u2714 unsigned public metadata, forged signature, missing peer and substituted runtime evidence cannot earn awards (77.980872ms)\n\u2714 seed-only reorg withdraws paid awards even when the canonical purchase survives (58.560124ms)\n\u2714 conflicting canonical score cannot promote a pending terminal achievement (64.456789ms)\n\u2714 bounded terminal discovery keeps incomplete evidence in a durable retry queue (90.062756ms)\n\u2714 actual engine death awards once; identical retries and local import are idempotent (5.407839ms)\n\u2714 metre thresholds use actual millimetres, Royal use needs entitlement, no economic grants exist (0.334654ms)\n\u2139 tests 19\n\u2139 suites 0\n\u2139 pass 19\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 734.647784\n\n$ node services/settlement/check.mjs\nok canonical replay, zero-score attestation, signer/contract/eligibility refusals, permissionless relay and terminal sweep\nok write-before-send, lost ACK, restart, fee replacement, unfinalized reorg, external relay, lower-ID ties and 1s observed inclusion margin\nok exact close boundary, public censorship/late evidence and finalized full-pot zero-score payout\nok sequential finalized catch-up and no-winner rollover including carried pot\nok permissionless same-block settlement race reconciled from parent state and ordered logs\nok wrong pot rejection and finalized reorg quarantine\nok wrong external signing key and unknown pending nonce rejected before send\nok authenticated external signer, expired nonce cancellation and subsequent settlement\ndeadline margin: checkpoint to close 300s configured, inclusion 1s minimum in shortened offline cases; suite 967ms\ncanonical-recovery: PASS; real SQLite sinks, simulated adversarial RPC chain. No live-chain or release approval.\n"
+  },
+  "notes": "Implemented canonical recovery journals and durable revoke/complete ACKs across admission, SessionStore, projections and settlement. Re-mined unexposed uses/purchases reconcile; exposed seeds and orphaned sessions remain permanently ineligible. Historical logs, signatures, purchases and settlement outcomes survive rollback. Global delivery order and a mandatory retention guard prevent orphaned settlement archival. Whole-block transaction/receipt agreement plus finalized inventory/week/liability views detect omitted non-game transactions. Seed exposure is reserved before custody opens. Deep reorg/unknown legacy history stays closed. Required check passed: 86 node subtests plus the settlement scenario suite. The same complete check passed with scoped sources overlaid on landed trunk 77da2497eef457779d856c4a98cb1bfa44cefb4c. Assembly must bind all four sink APIs, extend the operation-scoped proof wrapper and use canonicalStatus().ready for paid/broadcast/retention prerequisites; see docs/canonical-recovery/README.md. No deployment, publication or paid release approval; all chain/reorg evidence in this item is simulated.",
+  "baseCommit": "0f3f6562d6fc451fbea1659667f1047419022f7c",
+  "compatibilityCommit": "77da2497eef457779d856c4a98cb1bfa44cefb4c",
+  "changedPaths": [
+    "artifacts/goal/batches/repair-e3/items/canonical-recovery/result.json",
+    "backend/admission/README.md",
+    "backend/admission/index.mjs",
+    "backend/admission/store.mjs",
+    "backend/store/README.md",
+    "backend/store/canonical.mjs",
+    "backend/store/index.mjs",
+    "backend/store/migrations/004.sql",
+    "backend/store/test/fixtures.mjs",
+    "backend/store/test/migration.test.mjs",
+    "docs/canonical-recovery/README.md",
+    "services/indexer/README.md",
+    "services/indexer/abi.mjs",
+    "services/indexer/index.mjs",
+    "services/indexer/migrations/003_canonical_recovery.sql",
+    "services/indexer/rpc.mjs",
+    "services/indexer/test/fake-chain.mjs",
+    "services/indexer/test/indexer.test.mjs",
+    "services/indexer/test/store-integration.test.mjs",
+    "services/projections/README.md",
+    "services/projections/index.mjs",
+    "services/settlement/README.md",
+    "services/settlement/chain.mjs",
+    "services/settlement/check-chain.mjs",
+    "services/settlement/index.mjs",
+    "test/canonical-recovery/check.mjs",
+    "test/canonical-recovery/fixture.mjs",
+    "test/canonical-recovery/recovery.test.mjs",
+    "docs/canonical-recovery/evidence.json"
+  ],
+  "sourceHashAlgorithm": "sha256",
+  "sourceHashes": {
+    "backend/admission/README.md": "60504a7e602e334bab5d4ab7ecf00d8b23e53655a7690e1107bbef30c2b06184",
+    "backend/admission/index.mjs": "f7e34ca65cce92fa9f7b36ab5e66fef7a9be91e1a2034b623e104d422002f671",
+    "backend/admission/store.mjs": "e79c0211ba652e701090027c11e3b7926c6dc736108518a6b5069c76d8ef012c",
+    "backend/store/README.md": "37d0dac20b19e08b0943d80847bb7fea0651e38651f5fd9f7e1b1be344356107",
+    "backend/store/canonical.mjs": "09281a79189d60591de805f673f15c4b999af8e07100634860d598d460918c3e",
+    "backend/store/index.mjs": "580ecb5ab1a8cc6270c7b7bc779a6641fd22b730b15eb5551a3d7fd312cdb0a1",
+    "backend/store/migrations/004.sql": "2e8838cc8c724d50385ea64cc7a7cf203b00edd8a1d9dfbbd820a5da711ce7fd",
+    "backend/store/test/fixtures.mjs": "9b4437cbb4e9d88d5b0bd07b4e1e9c889587c1b98bf5ba013406be66586daa9a",
+    "backend/store/test/migration.test.mjs": "967ced9ea37f1af75e8b848ecb85ad150e77ba32b6ad29c5450b2c559326d785",
+    "docs/canonical-recovery/README.md": "1c62c6ca42072f05ed545f13707b6ea16b53eb7de5019646236df5bb39024e64",
+    "services/indexer/README.md": "0487c09969483a46cf7b118d870e214d66fe5cec7b9524d661827c5240ea09d1",
+    "services/indexer/abi.mjs": "696beaddff214513abdf5aa03e96261ebabf0127cc5112d758ba5d90fbc31622",
+    "services/indexer/index.mjs": "4a1c070623d8a2c713b632e62c3e6fc712a1b35fefc11384686ed2918319b904",
+    "services/indexer/migrations/003_canonical_recovery.sql": "894b414ffe4e4b41a30313ecb6b4baaba30c3e016e77193c1f51c9b243b98f1b",
+    "services/indexer/rpc.mjs": "6eb1e971b65e66c4642abf081255c0892dc0b13352b26fbc564a2b4bdeb2a751",
+    "services/indexer/test/fake-chain.mjs": "c8eea37bfa7d3d3e889cd8765b23f69bebfdfb6acbe654e8670878e836baea14",
+    "services/indexer/test/indexer.test.mjs": "2b4788270a7f4df53f5754bc7da6b2c16aa2d28afc395291746de635af29db44",
+    "services/indexer/test/store-integration.test.mjs": "dd26c9a804646e8acf312ee474db1cde9362b0bae4c9f882d6ab5bb55b61a52c",
+    "services/projections/README.md": "e936fd1c76aa062e653d09e19639d0f1216cc0c48b7ceb3a6c6311df6135f167",
+    "services/projections/index.mjs": "08292eec7a019c8b12b78fa9e72e6b7116389c2a98a8eeb33588d267cf189e79",
+    "services/settlement/README.md": "023969a8dc322d0d814d49c2d638d9b3fa1aac402349c638f537787a649070f7",
+    "services/settlement/chain.mjs": "5dfb58ff313452acf5d2571689662241630460ffdea6205215a970a9ba1db9fa",
+    "services/settlement/check-chain.mjs": "ffdeb99197293579ef1f7af5f0184ae447580cc9b58127cd5cb114f2f2f96369",
+    "services/settlement/index.mjs": "c2cae2e59479b8caf375b87fc2f6f7510c09cfc7ebd638375ddccacb9fbfe9d8",
+    "test/canonical-recovery/check.mjs": "7c4ebf8b65ea752c1c1ab54a0c71c814cb9012b62e2a2897009de2d10c854f17",
+    "test/canonical-recovery/fixture.mjs": "76ff4945e8e5d754c7a63912661eeef73c1054fd2c9b043f2e80351b078970d7",
+    "test/canonical-recovery/recovery.test.mjs": "479892b5fc7a6b4d90bb8fede4e285e1b65b3fbd5c7c64548b3e607ed42ba9d1"
+  },
+  "commands": [
+    {
+      "command": "node test/canonical-recovery/check.mjs",
+      "exitCode": 0,
+      "outcome": "20 adversarial recovery tests; all five affected component suites pass; 86 node subtests and 8 settlement scenario groups."
+    },
+    {
+      "command": "node services/indexer/check.mjs",
+      "exitCode": 0,
+      "outcome": "20 tests: ABI, RPC, completeness, finality, reorg and real store integration."
+    },
+    {
+      "command": "node backend/store/check.mjs",
+      "exitCode": 0,
+      "outcome": "15 tests: migrations, concurrency, proof binding, durable replay/signatures and retention."
+    },
+    {
+      "command": "node backend/admission/check.mjs",
+      "exitCode": 0,
+      "outcome": "12 tests: issuance, signature/finality/policy checks, encrypted custody and persistence."
+    },
+    {
+      "command": "node services/projections/check.mjs",
+      "exitCode": 0,
+      "outcome": "19 tests: reads, bounded undo, inventory, payouts, terminal evidence and achievements."
+    },
+    {
+      "command": "node services/settlement/check.mjs",
+      "exitCode": 0,
+      "outcome": "8 scenario groups: actual SQLite/signing/RPC adapters on a simulated ledger; broadcast, retries, nonce cancellation, deadlines, ties, payout/rollover and reorg refusal."
+    },
+    {
+      "command": "node test/canonical-recovery/check.mjs (isolated landed-trunk overlay under test/scratch/canonical-recovery/current-trunk)",
+      "exitCode": 0,
+      "outcome": "Same complete suite passes on compatibilityCommit with these scoped sources."
+    },
+    {
+      "command": "git diff --check",
+      "exitCode": 0,
+      "outcome": "No whitespace errors."
+    },
+    {
+      "command": "Python changed-path allowlist, SHA-256 and result-size validation",
+      "exitCode": 0,
+      "outcome": "Every deliverable source is scoped; required output is untracked; no root configuration edits."
+    }
+  ],
+  "fixedFindings": [
+    {
+      "id": "CR-ADMISSION-USE",
+      "finding": "Documented USE_CONFLICT (real sink ADMISSION_USED) on re-mined admission",
+      "fix": "Durable occurrence-specific use revocation/history; exact retries; replacement only after revocation; consumed quotes never reissued."
+    },
+    {
+      "id": "CR-PURCHASE-IDENTITY",
+      "finding": "Same tx/log or reused entry ID wedges delivery or risks rebinding orphan proof",
+      "fix": "Separate canonical registry and immutable history; reconcile unexposed evidence; permanent replay exclusions for exposed/orphaned sessions, including repeated rollback."
+    },
+    {
+      "id": "CR-SETTLEMENT-RETENTION",
+      "finding": "Orphaned settlement remains archival authorization",
+      "fix": "Remove current settled epoch, retain revoked evidence, fence archive/pruning with live coordinator guard and all-sink ACKs."
+    },
+    {
+      "id": "CR-NON-GAME-OMISSION",
+      "finding": "Both log-query RPCs omit an entire skin/Royal transaction",
+      "fix": "Agree full block manifests and every receipt; check log index continuity and finalized skin/Royal/week/liability views."
+    },
+    {
+      "id": "CR-EXPOSURE-WINDOW",
+      "finding": "Reorg/crash while custody opens may permit a replacement course",
+      "fix": "Persist exposure intent before custody; revalidate after open; quarantine by entry/commitment/digest, not unrelated block heights."
+    },
+    {
+      "id": "CR-OUTCOME-PROPAGATION",
+      "finding": "Projection achievements or relay outcomes remain bound to orphan history",
+      "fix": "Durable projection/settlement adapters preserve withdrawn proof, suppress orphan calldata, recheck outcomes beyond old cursor and retain attempts."
+    },
+    {
+      "id": "CR-DELIVERY-ORDER",
+      "finding": "Later settlement overtakes a failed purchase and seals its epoch",
+      "fix": "Strict ordered outbox delivery; all new redelivery waits for every sink revocation."
+    }
+  ],
+  "openFindings": [
+    {
+      "id": "CR-PROVIDER-TRUST",
+      "owner": "infrastructure/security",
+      "detail": "No authenticated transaction/receipt tries, state proofs or consensus light client. Coordinated matching provider lies can defeat agreement and views."
+    },
+    {
+      "id": "CR-LEGACY-HISTORY",
+      "owner": "operations/security",
+      "detail": "Pre-upgrade reorg journals discarded proof and ACKs; migration deliberately latches LEGACY_RECOVERY_REQUIRED. No unsafe automatic reset. Deep reorg without ancestor also remains closed."
+    },
+    {
+      "id": "CR-ASSEMBLY",
+      "owner": "assemble",
+      "detail": "Bind four recovery sinks, new exact-fact proof kinds and body bound, mandatory store retention guard, and canonical readiness in release/relay eligibility. This target does not edit services/main."
+    },
+    {
+      "id": "CR-DEPLOYMENT-EVIDENCE",
+      "owner": "assemble/system-retest/release-handoff",
+      "detail": "Real infrastructure, Sepolia/mainnet fork, throughput and release approvals are not established by offline checks. Existing end-to-end paid store/admission remains chain-1-bound."
+    }
+  ],
+  "missingInputs": [],
+  "missingReleaseInputs": [
+    "Verified RunArcade/RunVerifier deployments and exact creation blocks",
+    "Independent archival/finality RPC endpoints and operator independence evidence",
+    "Real custody/signer operators, credentials and funded relayer",
+    "Hosting and verified security/infrastructure/legal/IP approvals"
+  ],
+  "untestedCases": [
+    "Live Ethereum finalized reorg or live RPC behavior",
+    "Live Sepolia and mainnet-fork transactions",
+    "Jointly forged consistent manifests, receipts and contract state",
+    "Production mainnet throughput/provider quotas and maximum recovery volume",
+    "Cross-host failover, power-loss corruption and sink backup rewind after an ACK",
+    "Real KMS/HSM and network signer operation",
+    "Integrated desktop/mobile gameplay, hosting, DNS/TLS, publication and legal/IP eligibility"
+  ],
+  "releaseApproved": false,
+  "evidenceKind": "Simulated adversarial chain with real SQLite services/adapters/signatures; not a live-chain test",
+  "schemaRepair": {
+    "reason": "The required result schema rejects top-level evidence fields beyond status, check and notes.",
+    "changes": [
+      "artifacts/goal/batches/repair-e3/items/canonical-recovery/result.json",
+      "docs/canonical-recovery/README.md",
+      "docs/canonical-recovery/evidence.json"
+    ],
+    "details": "Preserved the implementation and its prior evidence. Moved extended metadata here, updated the README reference and its SHA-256, and reran the required check. Hashes cover implementation sources and README files; this evidence file and the required result are excluded to avoid recursive hashes.",
+    "boardTrunkObserved": "0d5865e9ec21b84330fba2f4c9c785f13d3ae323",
+    "testedCheckout": "6064c30",
+    "priorCompatibilityEvidence": "The earlier 77da2497eef457779d856c4a98cb1bfa44cefb4c overlay result is retained above. It was not repeated against the latest board trunk during this output-schema repair.",
+    "commands": [
+      {
+        "command": "node test/canonical-recovery/check.mjs",
+        "exitCode": 0,
+        "outcome": "86 Node subtests passed, zero failures/skips; all five affected component suites passed, including eight settlement scenario groups. Actual SQLite adapters with a simulated adversarial chain; no live-chain or release approval."
+      },
+      {
+        "command": "git diff --check 0f3f6562d6fc451fbea1659667f1047419022f7c",
+        "exitCode": 0,
+        "outcome": "No whitespace errors in the full scoped implementation or schema repair."
+      },
+      {
+        "command": "Python strict result schema, size, source SHA-256, changed-path allowlist and untracked-output validation",
+        "exitCode": 0,
+        "outcome": "Exact result/check keys and types, size/character limits and actual test tail verified; 27 source hashes match; 29 deliverable paths are allowed; required output remains untracked."
+      }
+    ]
+  }
+}

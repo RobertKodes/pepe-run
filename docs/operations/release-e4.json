@@ -1,0 +1,532 @@
+{
+  "schema": "peperun.release-e4/1",
+  "item": "closeout-e4/release-review",
+  "commit": "982a6db7e557d4a1742fb461145cba5b48521fd1",
+  "commitMeaning": "Tested base (trunk with prepared-artifacts, native-browser and assembled-recovery landed) plus this item's audit/harness/handoff edits listed in fileManifest.",
+  "reviewer": {
+    "who": "closeout-e4 release-review worker (an AI coding agent of the IdentityMD network)",
+    "independent": false,
+    "externalAudit": false,
+    "authorshipConflicts": [
+      "This worker edited tools/check.mjs (vendored solc for forge lanes; bounded node --test step) and reviews runs of that harness.",
+      "test/audit-contracts and the audit report harnesses were authored by earlier workers of the same network; the reviewed source was not authored by this worker.",
+      "Network review is not an external audit."
+    ]
+  },
+  "constants": {
+    "pricesIMD": {
+      "entry": 1,
+      "skin": 5,
+      "royal": 10
+    },
+    "split": {
+      "jackpot": 50,
+      "sink": 25,
+      "developer": 25
+    },
+    "sink": "0x000000000000000000000000000000000000dEaD",
+    "developer": "0x83027AD9d0D5374335086c539dADD1db983441B0",
+    "sinkDisclosure": "Sink transfers remove tokens from circulation; IMD totalSupply is unchanged (fork-verified).",
+    "settlement": "Sunday 20:00 UTC; highest verified score takes the full pot; lower entry ID wins ties; no winner rolls over",
+    "skins": 20,
+    "royal": "one extra life, weekly expiry"
+  },
+  "fileManifest": {
+    "src/RunArcade.sol": "b345572c61ed69b836b34f6eb0a19fa4f2fe84490c6136f81bb0fb45bd3288b3",
+    "src/RunVerifier.sol": "39ca7f88291f27d2c8394248be158248c2b2b27cba5eea1b9d09fc7a92adcd7d",
+    "src/arcade/IArcadeToken.sol": "db9816ec090ebd26d154b4478e6d2489ca00882f88f286277b56f10b054f2c35",
+    "deployments/manifest.json": "55c34977bc488963b74b9045a10436bb714181c8c984454cf39bdebf70571349",
+    "deployments/compiled/RunArcade.json": "22da4f63def81b904a0479dbbdc14208f2f53bcae70352c904b19d46d39653c6",
+    "deployments/compiled/RunVerifier.json": "cad1511d15ac9b084262b9d48337d6fd69a72a16e5d233e830bf97671e0b1ad2",
+    "deployments/compiled/standard-json-input.json": "e381dc180d6789b227c91dff8bc880bc2d515ca0600ef260bf65809cfc23fcc5",
+    "web/js/chain/pinned.mjs": "6bee4311d5f9958e0b02abce6f2c864d80c6c4510e5f305df8c2d130e7497b3b",
+    "script/lib.mjs": "95b943b73eb8de44411951e7f9a200bbaf79a75589c8a2013a3cfe69a2f50cba",
+    "tools/check.mjs": "31310204c98772c09048939b6abf730efe44a757431a6351468f921ad1747fe3",
+    "docs/audit/contracts/report.json": "37245275522f69d89e6868a7078fb84b6ae35f257045295518eb25bf88f1ba75",
+    "docs/audit/contracts/check.mjs": "821f80d286781a22a36fa04cdf40d98154f11f71a68759ef433439ef6994e383",
+    "docs/audit/triage/index.json": "f2d9f884e60df2db677c34c29f5b5e97835e6fa89c923915e299ea72e16923ba",
+    "docs/operations/readiness.json": "057e210cf4761102abc29a8f47ecc906389e4f3bfdb2dab7c3558cd83145d533",
+    "docs/operations/reuse.md": "6ba81a844f6e1344835c451a565441ee0b9c030aa78606d817c9f35b17ca6925",
+    "test/audit-contracts/ContractAudit.t.sol": "e396347c832e7a1d8824d046789263704c7a26cabf0ebd1d9fdfd133dec56eee",
+    "test/release-e4/handoff.mjs": "217d0766dc8b43e9805b792c232dc26461c93862aef5ccd109bafcbfb7848fb9",
+    "docs/operations/release-e4/offline.log": "e6c81e432a227a84a31db9d56ca14f6aa2c8a9f755caeca457443ddd10e8f5d8",
+    "docs/operations/release-e4/fork.log": "3703faa01a845f4ce86eb979ee7c18ee0e3b2d77da41de82d994d25bc12ef182",
+    "docs/operations/release-e4/fork-block.txt": "6ca356001f1040c0929f108ac9b362e0f488c5f2e0d570a2ff73ab203557ed2d",
+    "docs/operations/release-e4/browser-attempt.log": "824753215cdda7a14ec8149d71082e5418c9cde809d102d79484f8e3211d44ef",
+    "docs/operations/release-e4/README.md": "50a2d290ae8f23f668417211911726cc523f8bfc80059dc8dc59cc8217bd21ee"
+  },
+  "contracts": {
+    "RunVerifier": {
+      "runtimeKeccak256": "0x43b00f9610d6dc2759a6ea1c1c9ca53d1b362b54767ca88fe27bcdb6ae3dedb8",
+      "creationKeccak256": "0x34c2af0e720c32ea1d2a801f0747fa435f123b610a67d6dcc10330553226e57f"
+    },
+    "RunArcade": {
+      "runtimeKeccak256": "0x53becb91ebe0ee3e5f7a66cf1bfd3572f1889c04d7fcca6f577b090eabc425c6",
+      "creationKeccak256": "0xddc57bfa301b4da8b9d18a111581ce6853ea653e2b28b6ba06830941c618e473"
+    }
+  },
+  "lanes": {
+    "offline": {
+      "status": "FAIL",
+      "command": "node tools/check.mjs",
+      "exit": 1,
+      "durationSeconds": 277,
+      "bounded": true,
+      "log": "docs/operations/release-e4/offline.log",
+      "failedSteps": [
+        "docs/operations/check.mjs"
+      ],
+      "nodeTests": {
+        "pass": 215,
+        "fail": 0,
+        "skipped": 0
+      },
+      "note": "Exited on its own; no transport hang. The only failure is the episode-3 operations gate, retained: its pins bind the episode-3 browser snapshot which could not be re-probed here."
+    },
+    "fork": {
+      "status": "PASS",
+      "command": "IMD_FORK_RPC=<rpc> SWAP_FORK_RPC_URL=https://ethereum-rpc.publicnode.com node tools/check.mjs --lane fork",
+      "exit": 0,
+      "log": "docs/operations/release-e4/fork.log",
+      "block": 26511406,
+      "blockHash": "0x93631a0b503fc9593bc0dc9c9b3482a4f2feada79e9e305bc914e661aed7f7b9",
+      "parentHash": "0xd32edf7a9a89a8498f601c6ed51651d871e120bfbfebcc54e1aed091a63f325a",
+      "rpcHistorical": "https://eth.drpc.org",
+      "rpcNote": "https://ethereum-rpc.publicnode.com was tried first: it refuses historical state (archive token required), so historical suites used eth.drpc.org; the swap fork at latest block passed on publicnode.",
+      "suites": [
+        "RunArcadeForkTest",
+        "RunArcadeIntegrationForkTest",
+        "ContractAuditForkTest",
+        "swap fork"
+      ]
+    },
+    "pocs": {
+      "status": "PASS",
+      "meaning": "Collusion (F-01), withholding (F-02) and seed-opening (F-03) PoCs still reproduce, so the findings stay open.",
+      "tests": [
+        "test_POC_F01_CollusionArbitraryWinner",
+        "test_POC_F01_CeilingTieGoesToEarlierColluder",
+        "test_POC_F02_WithholdingBestScoreLowerWins",
+        "test_POC_F02_WithholdAllForcesRollover",
+        "test_POC_F02_LateDeliveredSignaturesRejected",
+        "test_POC_F03_SeedOpeningNeverCheckedOnChain",
+        "test_POC_F03_ResaltedKnownSeedAccepted",
+        "testFork_POC_RealIMD_PurchasesCollusionSettlement"
+      ]
+    },
+    "composition": {
+      "status": "PASS",
+      "command": "node test/assembled-recovery/check.mjs",
+      "scope": "CR-ASSEMBLY faults at composition boundaries (offline local EVM + SQLite); not live infrastructure"
+    },
+    "browser": {
+      "status": "NOT RUN",
+      "log": "docs/operations/release-e4/browser-attempt.log",
+      "reason": "Chromium, Firefox and WebKit downloaded but none can launch on this host (libglib-2.0.so.0 and other system libraries missing). BR-04/BR-05 not re-reproduced by this review; native-browser target evidence (Chromium emulated touch, Firefox mock audio) is unverified here.",
+      "emulation": "NOT RUN",
+      "realWallets": "NOT RUN",
+      "physicalDevices": "NOT RUN",
+      "humanListening": "NOT RUN"
+    },
+    "sepolia": {
+      "status": "NOT RUN",
+      "reason": "No Sepolia deployment or receipts exist."
+    },
+    "publication": {
+      "status": "NOT PUBLISHED",
+      "url": "https://peperun.imd.site/",
+      "observed": "HTTP 404 (see browser-attempt.log)"
+    }
+  },
+  "findings": {
+    "fixedThisEpisode": [
+      "CR-10"
+    ],
+    "verifiedThisEpisode": [
+      "CR-10",
+      "CR-ASSEMBLY (offline composition boundaries)"
+    ],
+    "open": [
+      "contracts:F-01",
+      "contracts:F-02",
+      "contracts:F-03",
+      "contracts:CR-03",
+      "contracts:CR-05",
+      "system:SR-01",
+      "system:SR-02",
+      "system:SR-03",
+      "system:SR-04",
+      "system:SR-05",
+      "system:SR-07",
+      "system:SR-08",
+      "system:SR-09",
+      "system:SR-10",
+      "system:SR-11",
+      "browser:BR-04",
+      "browser:BR-05",
+      "browser:BR-10",
+      "browser:BR-11",
+      "score-security:F-01",
+      "score-security:F-02",
+      "score-security:F-03",
+      "score-security:SR-01",
+      "score-security:SR-02",
+      "score-security:SR-03",
+      "score-security:SR-04",
+      "canonicalRecovery:CR-PROVIDER-TRUST",
+      "canonicalRecovery:CR-LEGACY-HISTORY",
+      "canonicalRecovery:CR-ASSEMBLY",
+      "canonicalRecovery:CR-DEPLOYMENT-EVIDENCE"
+    ],
+    "releaseBlocking": [
+      "F-01",
+      "F-02",
+      "F-03",
+      "SR-01",
+      "SR-02",
+      "SR-03",
+      "SR-04",
+      "BR-04",
+      "BR-05"
+    ]
+  },
+  "freeCandidateReady": false,
+  "freeCandidateReasons": [
+    "Browser lane NOT RUN on this host: BR-04/BR-05 fixes are not independently re-reproduced.",
+    "Offline aggregate retains the episode-3 operations gate failure.",
+    "IP/distribution grants for media are not recorded."
+  ],
+  "published": false,
+  "paidRelease": false,
+  "deploymentPrepared": false,
+  "deploymentArtifactsCurrent": true,
+  "deploymentNote": "Compiled artifacts and wallet pins match current source (CR-10 fixed), but no deployer, operators, Sepolia receipts or approvals exist. Nothing was deployed or published by this item.",
+  "prerequisites": [
+    "operator:hostDomainController",
+    "operator:apiHostOperator",
+    "operator:rpcProviderA",
+    "operator:rpcProviderB",
+    "operator:admissionSigner",
+    "operator:scoreSigner",
+    "operator:replayVerifier",
+    "operator:witnessOperator",
+    "operator:settlementSigner",
+    "operator:custodyProvider",
+    "operator:eligibilityProvider",
+    "operator:marketOperator",
+    "operator:deployer",
+    "operator:databaseOperator",
+    "external-audit",
+    "legal-eligibility",
+    "ip-rights (media distribution grants)",
+    "sepolia-receipts",
+    "hosting entitlement for peperun.imd.site",
+    "fix F-01/F-02/F-03 and SR blockers"
+  ],
+  "siteOrder": {
+    "target": "https://peperun.imd.site",
+    "build": "node tools/build-site.mjs",
+    "manifestSha256": "f30483fd0b9bfea8c13695f71b351200766b8cb1be7f1987438dfbbf2b6e531a",
+    "fileCount": 71,
+    "bytes": null,
+    "uploadOrder": [
+      {
+        "path": "backend/protocol/vendor/noble-hashes-1.8.0/_u64.js",
+        "sha256": "6689ae1660e03864120a4a084010cd546a9f40b573482debf0d9e6a436703938"
+      },
+      {
+        "path": "backend/protocol/vendor/noble-hashes-1.8.0/LICENSE",
+        "sha256": "4f221aee6e072336700c408c68ab3b96a3fc09f6aebe6f48f1bd99e5ef13faec"
+      },
+      {
+        "path": "backend/protocol/vendor/noble-hashes-1.8.0/sha3.js",
+        "sha256": "09d141f13fcf5156195cbab2624f8786ba1bccbbbb64dfa5f36b80bfbfbd628d"
+      },
+      {
+        "path": "backend/protocol/vendor/noble-hashes-1.8.0/utils.js",
+        "sha256": "96f43317279a428eeb1575c432c7b086b2448d4136cebebe095157a54d8c3e7d"
+      },
+      {
+        "path": "deployments/chain-1.json",
+        "sha256": "308c74a0a2555153f40860fd0f20ac86e6bbd6bdc6240c2396ca246ab6fabcca"
+      },
+      {
+        "path": "game/course-rng.mjs",
+        "sha256": "734e0d9f3d0e45fe239919562929895fd900a4a2c1e4eb0e90be82e45693d5b1"
+      },
+      {
+        "path": "game/engine.mjs",
+        "sha256": "ff86b317423b0a05dc7df6f7520ada3c3df4e1c001afc386d45e4692e171074f"
+      },
+      {
+        "path": "game/replay-codec.mjs",
+        "sha256": "5534ad2e44a3b0280d4b24e612e6c1d7c50315781ac94272dba3160e4aa73291"
+      },
+      {
+        "path": "media/backgrounds/backgrounds.json",
+        "sha256": "1373a183e7bd7975b4384c2f4c4c41caf77917920d716f79e5ef78a07b4db38e"
+      },
+      {
+        "path": "media/backgrounds/backgrounds.png",
+        "sha256": "590da2a9662ef9711aebe711dded7d7a7a4ac80380579e4daf6113712e44f783"
+      },
+      {
+        "path": "media/characters/character-effects.png",
+        "sha256": "dccec00d21fbf8d385f3557667847511f4a162037aea2850e58eb19a0dfd2fec"
+      },
+      {
+        "path": "media/characters/characters-shop.png",
+        "sha256": "f229559104a364f9dfcccf0f8364cd85eece37e9cebcf9c48790e4c2f94362dc"
+      },
+      {
+        "path": "media/characters/characters.json",
+        "sha256": "ac42f5498bdfb3f6357e5e5d3d82d9a052eae80e3f9cae8e9dad32b20106fe11"
+      },
+      {
+        "path": "media/characters/characters.png",
+        "sha256": "9724d2db5417401b0c540550b8217294fbf4616a997ac8a31ab7068fec96b4a0"
+      },
+      {
+        "path": "media/logo/apple-touch-icon.png",
+        "sha256": "3b5d6ae7f795f52f9441e234bc46d116190bdacb88868d869f66e897f986fd85"
+      },
+      {
+        "path": "media/logo/favicon-32.png",
+        "sha256": "efd55de2e3b503f243d974814367a412a945c9a4347ae9b2ee5f0059b14125fe"
+      },
+      {
+        "path": "media/logo/icon-192.png",
+        "sha256": "2183231db17951f243f5f5934d5ac248fe41675a1749e6d78410e1b8ebb73807"
+      },
+      {
+        "path": "media/logo/icon-512.png",
+        "sha256": "c808c18280a674ba7ff541b3249275ef8723bf4ea44e270cc79ca1e4cd074104"
+      },
+      {
+        "path": "media/logo/logo.png",
+        "sha256": "549834b7cc87d485681e3104c3ccbe526e8beac962a04f52096ce2ea092224a5"
+      },
+      {
+        "path": "media/logo/site.webmanifest",
+        "sha256": "c453de2cce0f4baa0f9a8727d1235d888fa065032da0551ab20d9ac0fc7d7172"
+      },
+      {
+        "path": "media/logo/social-card.png",
+        "sha256": "390067a8f930c8cace096fe5435ceeeac22a1f7681c550d7916f3190249b3b57"
+      },
+      {
+        "path": "media/music/game-over.ogg",
+        "sha256": "fa9bee6a8c72cba9782c3d0c76e0607f4bba0add763de46b7cd51cc13c9043fe"
+      },
+      {
+        "path": "media/music/jackpot.ogg",
+        "sha256": "5bdf6ca20ea339c27d53f01dc96e6eb802366a801d1ccdfe6eb11f04583f0c96"
+      },
+      {
+        "path": "media/music/manifest.json",
+        "sha256": "13d906765c06cf5e4b7e3daec15ef0b61705eb2a5cbac6e6d0e9fb8920334027"
+      },
+      {
+        "path": "media/music/menu.ogg",
+        "sha256": "3d77e6bce1906fc81c37497d093ffb7d08dd564688995b4015cf3d53b2f73310"
+      },
+      {
+        "path": "media/music/neon-rooftops.ogg",
+        "sha256": "883465257d67f7e07f4db5dd946ba5b045e410c1fa1f92d12220e61fd1459534"
+      },
+      {
+        "path": "media/music/ruined-observatory.ogg",
+        "sha256": "791752aef290d074a657ba8caea9b01f1fc399f130eb6a09cd801b2e2bfb0db5"
+      },
+      {
+        "path": "media/music/run.ogg",
+        "sha256": "69087c346f8fd13ddc0015d4cc771d95ec138c2efe4580cbdcdb0bdf036d54ff"
+      },
+      {
+        "path": "media/obstacles/obstacles-atlas.png",
+        "sha256": "5e24bae13faf61ffe05e436329a2969b193bfb3ffd3a492e923295487bfda1ce"
+      },
+      {
+        "path": "media/obstacles/obstacles.json",
+        "sha256": "360a4dadfbd10ad3fd5109a42ff0446ad5020f1904a18308760d3af1922f1390"
+      },
+      {
+        "path": "media/obstacles/obstacles.png",
+        "sha256": "8855ff088822342de9e29a48f93ca9772f59f34386b16a976f6b61e09ade777b"
+      },
+      {
+        "path": "media/sfx/cues.json",
+        "sha256": "e6fd54e12ece4f8f6571f24dd458df25f7c2e70447f5cc660188b575e53bb912"
+      },
+      {
+        "path": "media/sfx/cues.wav",
+        "sha256": "4c727460f058732703a0c5e262e86f42dcc6e10e86a8b59a9ca683d80a0d2f1d"
+      },
+      {
+        "path": "shared/achievements/index.mjs",
+        "sha256": "0747f8adf615f8e074bf78ff59d282b1eb90c1b2b836cad584193a021132c8c0"
+      },
+      {
+        "path": "web/css/app.css",
+        "sha256": "67848fdc868428c5adb10f24658dd27f0bc02194cdf5096f5fecdeb1605a36a8"
+      },
+      {
+        "path": "web/css/practice.css",
+        "sha256": "6afd68dc3ad0d4796d3b9667b031b36505729aecf079b1431a66cc1eeb79221c"
+      },
+      {
+        "path": "web/index.html",
+        "sha256": "c3e305addedbe0ca292b9e77a66d58d876ddd64286e5e3e79103493cba03a6b2"
+      },
+      {
+        "path": "web/js/app/catalog.mjs",
+        "sha256": "14ae0d6e2cb14bfa881c695fbcf2dda44df4768a1c5d0d920ec77e1ca1b29d4b"
+      },
+      {
+        "path": "web/js/app/config.mjs",
+        "sha256": "9c1b48b0b99b2206d668703b49d057aff25e7528f045718bfcf37836861a6473"
+      },
+      {
+        "path": "web/js/app/gate.mjs",
+        "sha256": "73843d422ce55a680792468fc35ead4e94b66ab1d22da8be8df126030e64c4f0"
+      },
+      {
+        "path": "web/js/app/panels.mjs",
+        "sha256": "920066e96b038735218bd51ad7f81281ffe738e513b3a4176e6cd380724c331b"
+      },
+      {
+        "path": "web/js/app/projections.mjs",
+        "sha256": "e1b823524be8ed6cadcfdeb07df2b375809ed65e8c1cc50b59a6b5cfd5bc087c"
+      },
+      {
+        "path": "web/js/app/share.mjs",
+        "sha256": "098dd34231e59f6cd8db963d989e77050addff4d02cba914fe69f3106fcfc22c"
+      },
+      {
+        "path": "web/js/app/ui.mjs",
+        "sha256": "9a25f5ebe96b7d0059ec9d82cf2d18a8f1e761cb59cc670ea080f29cd9b98b71"
+      },
+      {
+        "path": "web/js/app/week.mjs",
+        "sha256": "324e73c7df14c3aa5c5068f4b8d84b57046d20c3a89544d2fbc0fcd92f7086be"
+      },
+      {
+        "path": "web/js/audio.mjs",
+        "sha256": "c7a31e1dcb4c05b0ca2f6103497162482c508942305688441e4d66780e617c67"
+      },
+      {
+        "path": "web/js/chain/abi.mjs",
+        "sha256": "ed7bd1190416fb5acec94458560d209c3767ad488d0931c84090c674ad1646ee"
+      },
+      {
+        "path": "web/js/chain/api.mjs",
+        "sha256": "e5d6f2a7fa28301d1d17b746a0d7bff81cdf8c890fc9d7e7b20ad5cb76ff395f"
+      },
+      {
+        "path": "web/js/chain/contract.mjs",
+        "sha256": "334b39e2f988cc686994fcbb5b91ea449c8c75f5da518d2b0d0a3b4a046d957b"
+      },
+      {
+        "path": "web/js/chain/index.mjs",
+        "sha256": "8e40effba7f1cb0edeb1fcea80ae9b4a3339ceb59e72f681a1eb97a70f50e80d"
+      },
+      {
+        "path": "web/js/chain/pinned.mjs",
+        "sha256": "6bee4311d5f9958e0b02abce6f2c864d80c6c4510e5f305df8c2d130e7497b3b"
+      },
+      {
+        "path": "web/js/chain/provider.mjs",
+        "sha256": "cdeead6eb5a99de64cb96908803dbfd4cb3903daa4963e2e0e98b82def37fa3f"
+      },
+      {
+        "path": "web/js/chain/purchase.mjs",
+        "sha256": "58b6d80c0a875bb882aa6c5c06f670e2b20be3d436783a5cc2b8e3545de06535"
+      },
+      {
+        "path": "web/js/chain/runtime.mjs",
+        "sha256": "316e31f942649da4f584856b00503493cecbdd89b5a2a4aa3f2fd6c9d30fe096"
+      },
+      {
+        "path": "web/js/chain/vendor/noble-hashes-1.8.0/_u64.js",
+        "sha256": "6689ae1660e03864120a4a084010cd546a9f40b573482debf0d9e6a436703938"
+      },
+      {
+        "path": "web/js/chain/vendor/noble-hashes-1.8.0/LICENSE",
+        "sha256": "4f221aee6e072336700c408c68ab3b96a3fc09f6aebe6f48f1bd99e5ef13faec"
+      },
+      {
+        "path": "web/js/chain/vendor/noble-hashes-1.8.0/sha3.js",
+        "sha256": "09d141f13fcf5156195cbab2624f8786ba1bccbbbb64dfa5f36b80bfbfbd628d"
+      },
+      {
+        "path": "web/js/chain/vendor/noble-hashes-1.8.0/utils.js",
+        "sha256": "96f43317279a428eeb1575c432c7b086b2448d4136cebebe095157a54d8c3e7d"
+      },
+      {
+        "path": "web/js/controls.mjs",
+        "sha256": "5161ad19a6ba1791a071cea8d46274a55488e272a70f9d7649af18042aaf125d"
+      },
+      {
+        "path": "web/js/hud.mjs",
+        "sha256": "d10b32e48f073fbd501198f53c22fa083118964e54e93f7748ca34a74c1948b5"
+      },
+      {
+        "path": "web/js/main.mjs",
+        "sha256": "b9e754665ff3495ffd6cff71fa151cb147545428891f0539c5e58fe912b64511"
+      },
+      {
+        "path": "web/js/perf.mjs",
+        "sha256": "a01e0581315308ba6b9398ab16b1d55d0b31f69d52cb5bc5e184490d23ea2409"
+      },
+      {
+        "path": "web/js/render.mjs",
+        "sha256": "daee890f277624348537df31ad62dda90cc46681f2e3029448abe39d5ced4725"
+      },
+      {
+        "path": "web/js/session.mjs",
+        "sha256": "1a4016d6de6a2db693237a5272693e7631476c19533c4c090b934576dd4987fb"
+      },
+      {
+        "path": "web/js/storage.mjs",
+        "sha256": "fda7552eb0624d51a84cd0e37f09c8fe341fe5d41e09872358f0010d5ea30a49"
+      },
+      {
+        "path": "web/js/swap/encode.mjs",
+        "sha256": "d1d7e47b3cc8e20d278e12455d6a6ee42b1c64948e9bb412290353c3be6a7655"
+      },
+      {
+        "path": "web/js/swap/index.mjs",
+        "sha256": "1d26dcd94f5383095d322e1c6e89dfb5b1425714b4025e35fddf10b72d1f7479"
+      },
+      {
+        "path": "web/js/swap/policy.mjs",
+        "sha256": "0bb1659ca45a14b6f30cb695fc97100f93cfde4b52b717f11b77f2a9eb3a9249"
+      },
+      {
+        "path": "web/js/swap/route.mjs",
+        "sha256": "858194423cc005c5ac48cd92cb9961b532f7f6518f5fc8c90e28896d4c1cfbbd"
+      },
+      {
+        "path": "web/js/swap/swap.mjs",
+        "sha256": "fbfd1d94b378d643f69db19343d1f0c39939e48a253334da1e051bb9f0032526"
+      },
+      {
+        "path": "index.html",
+        "sha256": "b8d7fec00de98beefc608a432977245e5659bc1a33d66001a4ae975f45f67529"
+      },
+      {
+        "path": "SHA256SUMS",
+        "sha256": "f30483fd0b9bfea8c13695f71b351200766b8cb1be7f1987438dfbbf2b6e531a"
+      }
+    ],
+    "orderRule": "Static assets first (path order), then index.html, then SHA256SUMS last so a partial upload never advertises a complete manifest.",
+    "acceptance": "Published only when every path is fetched over HTTPS and its bytes match the sha256 here.",
+    "cost": {
+      "incremental": "one IdentityMD site-publication unit, only if the purchased site job 9b0e19e1-070e-4cbb-9958-1d394c25efb7 entitlement cannot publish",
+      "priorSpendUSD": 12.261505,
+      "quoteConfirmed": false,
+      "charged": false,
+      "disclosure": "No order placed by this item; requester approval required."
+    }
+  }
+}

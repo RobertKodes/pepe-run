@@ -1,0 +1,33 @@
+# episode-3 fork run, 2026-11-28T19:04:43Z, rpc https://eth.drpc.org (public, not an approved production RPC)
+# command: IMD_FORK_RPC=https://eth.drpc.org forge test --match-path test/audit-contracts/ContractAudit.t.sol --match-contract '^ContractAuditForkTest$' -vv
+
+Ran 1 test for test/audit-contracts/ContractAudit.t.sol:ContractAuditForkTest
+[PASS] testFork_POC_RealIMD_PurchasesCollusionSettlement() (gas: 6351399)
+Logs:
+  fork.block: 26511406
+  fork.blockhash(n-1): 0xd32edf7a9a89a8498f601c6ed51651d871e120bfbfebcc54e1aed091a63f325a
+  fork.timestamp: 1795841003
+  cr02.addr(0xA11CE).codeLength: 23
+  cr02.addr(0xB0B).codeLength: 23
+  cr02.labelKeys.codeLength: 0
+  arcade: 0x2e234DAe75C793f67A35089C9d99245E1C58470b
+  cr01.permissiveVerifierRejected: 1
+  start.ledger: 0
+  start.sink: 875583082017371132001
+  start.developer: 10345941295179603385112
+  start.mallory: 1000000000000000000
+  start.totalSupply: 4215874631149000000000000
+  afterPurchases.ledger: 8500000000000000000
+  afterPurchases.sink: 879833082017371132001
+  afterPurchases.developer: 10350191295179603385112
+  afterPurchases.mallory: 0
+  afterPurchases.totalSupply: 4215874631149000000000000
+  afterSettle.ledger: 0
+  afterSettle.sink: 879833082017371132001
+  afterSettle.developer: 10350191295179603385112
+  afterSettle.mallory: 8500000000000000000
+  afterSettle.totalSupply: 4215874631149000000000000
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 3.87s (3.87s CPU time)
+
+Ran 1 test suite in 3.87s (3.87s CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)

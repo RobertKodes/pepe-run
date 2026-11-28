@@ -1,0 +1,106 @@
+# episode-3 landed fork test (CR-02 repair check), 2026-11-28T19:04:47Z, rpc https://eth.drpc.org
+# command: IMD_FORK_RPC=https://eth.drpc.org forge test --match-path test/arcade/RunArcade.t.sol --match-contract '^RunArcadeForkTest$' -vv
+Solc 0.8.26 finished in 3.32s
+
+Ran 1 test for test/arcade/RunArcade.t.sol:RunArcadeForkTest
+[PASS] testForkPurchasesScoreAndSettlement() (gas: 5687750)
+Logs:
+  fork block: 26511406
+  fork parent block hash: 0xd32edf7a9a89a8498f601c6ed51651d871e120bfbfebcc54e1aed091a63f325a
+  before holder funding
+  ledger: 0
+  sink: 875583082017371132001
+  developer: 10345941295179603385112
+  winner: 0
+  totalSupply: 4215874631149000000000000
+  after holder funding
+  ledger: 0
+  sink: 875583082017371132001
+  developer: 10345941295179603385112
+  winner: 16000000000000000000
+  totalSupply: 4215874631149000000000000
+  permanent skin
+  before approval
+  ledger: 0
+  sink: 875583082017371132001
+  developer: 10345941295179603385112
+  winner: 16000000000000000000
+  totalSupply: 4215874631149000000000000
+  after approval / before purchase
+  ledger: 0
+  sink: 875583082017371132001
+  developer: 10345941295179603385112
+  winner: 16000000000000000000
+  totalSupply: 4215874631149000000000000
+  after purchase
+  ledger: 2500000000000000000
+  sink: 876833082017371132001
+  developer: 10347191295179603385112
+  winner: 11000000000000000000
+  totalSupply: 4215874631149000000000000
+  Royal
+  before approval
+  ledger: 2500000000000000000
+  sink: 876833082017371132001
+  developer: 10347191295179603385112
+  winner: 11000000000000000000
+  totalSupply: 4215874631149000000000000
+  after approval / before purchase
+  ledger: 2500000000000000000
+  sink: 876833082017371132001
+  developer: 10347191295179603385112
+  winner: 11000000000000000000
+  totalSupply: 4215874631149000000000000
+  after purchase
+  ledger: 7500000000000000000
+  sink: 879333082017371132001
+  developer: 10349691295179603385112
+  winner: 1000000000000000000
+  totalSupply: 4215874631149000000000000
+  game entry
+  before approval
+  ledger: 7500000000000000000
+  sink: 879333082017371132001
+  developer: 10349691295179603385112
+  winner: 1000000000000000000
+  totalSupply: 4215874631149000000000000
+  after approval / before purchase
+  ledger: 7500000000000000000
+  sink: 879333082017371132001
+  developer: 10349691295179603385112
+  winner: 1000000000000000000
+  totalSupply: 4215874631149000000000000
+  after purchase
+  ledger: 8000000000000000000
+  sink: 879583082017371132001
+  developer: 10349941295179603385112
+  winner: 0
+  totalSupply: 4215874631149000000000000
+  before doubly signed score
+  ledger: 8000000000000000000
+  sink: 879583082017371132001
+  developer: 10349941295179603385112
+  winner: 0
+  totalSupply: 4215874631149000000000000
+  after doubly signed score
+  ledger: 8000000000000000000
+  sink: 879583082017371132001
+  developer: 10349941295179603385112
+  winner: 0
+  totalSupply: 4215874631149000000000000
+  before settlement
+  ledger: 8000000000000000000
+  sink: 879583082017371132001
+  developer: 10349941295179603385112
+  winner: 0
+  totalSupply: 4215874631149000000000000
+  after settlement
+  ledger: 0
+  sink: 879583082017371132001
+  developer: 10349941295179603385112
+  winner: 8000000000000000000
+  totalSupply: 4215874631149000000000000
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 3.47s (3.47s CPU time)
+
+Ran 1 test suite in 3.47s (3.47s CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)

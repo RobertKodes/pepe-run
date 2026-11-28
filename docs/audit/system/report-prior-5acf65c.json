@@ -1,0 +1,215 @@
+{
+ "schema": "peperun-system-audit/1",
+ "baseCommit": "5acf65cc641bbc1f5951f361d6c7a6027a8990c9",
+ "verdict": "NOT_ELIGIBLE_FOR_PAID_PLAY",
+ "verdictNote": "Independent of check.mjs exit status. Paid play must stay disabled: legal, rights, infrastructure, signer-operator and Sepolia evidence are absent.",
+ "reviewer": {
+  "authorship": "Automated reviewer (system-review target). All repository commits are authored by the shared 'IdentityMD' account, including the code under review; the reviewer cannot prove separation from authors of rules/ledger/admission/runtime targets. CONFLICT RECORDED: not an independent human audit."
+ },
+ "pinnedSources": {
+  "src/RunArcade.sol": "10b30e7b5482f6ab11b0c8a9b6b947d2bf344361828bbc96da4a531cc449f688",
+  "src/RunVerifier.sol": "39ca7f88291f27d2c8394248be158248c2b2b27cba5eea1b9d09fc7a92adcd7d",
+  "services/api/readiness.mjs": "e5f56a9159303309d7f357d61fac8e91bc123262a6b2fc18792226da31e9c95d",
+  "services/api/index.mjs": "4c652cb29d8a89e261baf7e5c54e288d47ef78b5ac8c9cf1072a36b1b4293069",
+  "services/verifier/witness.mjs": "29cf6d2907a1f218b4df1b2d45e2791c3683c9fc82c959d0803112b29cd6febf",
+  "services/verifier/replay.mjs": "e6851f78cd375128940775a9dd9ff296134ae90cf5db4e34cd7b68671ebfc54e",
+  "backend/admission/index.mjs": "86d995761a815b8ebef2aaf40d2cb014a742016afbf13b3629f3f8e5f4de97c9",
+  "services/settlement/application.mjs": "7b0a2e36ea428e88d3661a9e1797a61de590fe04311ca58b224e9f32057102e3",
+  "services/indexer/index.mjs": "c68d88be72f7bf72a26969bc224781a011d800b35f737644f61c6edf192a550c",
+  "web/js/chain/api.mjs": "e5d6f2a7fa28301d1d17b746a0d7bff81cdf8c890fc9d7e7b20ad5cb76ff395f"
+ },
+ "componentChecks": {
+  "game/check.mjs": "exit 0 (offline, this machine)",
+  "backend/protocol/check.mjs": "exit 0 (offline, this machine)",
+  "backend/admission/check.mjs": "exit 0 (offline, this machine)",
+  "backend/runtime/check.mjs": "exit 0 (offline, this machine)",
+  "backend/store/check.mjs": "exit 0 (offline, this machine)",
+  "services/api/check.mjs": "exit 0 (offline, this machine)",
+  "services/indexer/check.mjs": "exit 0 (offline, this machine)",
+  "services/verifier/check.mjs": "exit 0 (offline, this machine)",
+  "services/projections/check.mjs": "exit 0 (offline, this machine)",
+  "services/settlement/check.mjs": "exit 0 (offline, this machine)"
+ },
+ "trace": [
+  "wallet SIWE session + admission challenge (backend/admission)",
+  "admission EIP-712 signature bound to chainid+arcade (RunVerifier.domainSeparator)",
+  "on-chain purchase 50/25/25 to pot/0x..dEaD/DEV (RunArcade)",
+  "finality + seed: commit(secret) then deriveSeed(entryId,secret,seedBlockHash)",
+  "runtime streams inputs; independent witness (services/verifier/witness.mjs) keeps own arrival clock",
+  "replay verifier re-simulates and co-signs with score authority",
+  "submitScore requires both signatures, binds wallet/epoch/royal/seed/rules, once per entry, before epoch end",
+  "indexer/projections rank; settlement relays permissionless settle(): full pot to best, lower entry id on ties, else rollover"
+ ],
+ "attacks": [
+  {
+   "a": "DB input rewrite",
+   "r": "Witness rows append-only with hash-chained root and conflict on mismatch; replay signer recomputes from witness. A compromised witness DB + replay host can still forge (see R01).",
+   "t": "PARTIAL (source review + component checks)"
+  },
+  {
+   "a": "Fabricated/omitted terminal runs",
+   "r": "Score cannot be submitted without on-chain entry; omission (signers refusing to sign) is undetectable on-chain and can censor a winner.",
+   "t": "OPEN risk"
+  },
+  {
+   "a": "Copied witness receipts",
+   "r": "Score struct bound to sessionId=entryId, wallet, seedCommitment, rulesHash; e.scored prevents reuse.",
+   "t": "PROVEN P06,P09"
+  },
+  {
+   "a": "Accelerated inputs",
+   "r": "Witness rejects streams ahead of real time (aheadToleranceMs 350).",
+   "t": "PROVEN P13 (source)"
+  },
+  {
+   "a": "Bot/automated valid play",
+   "r": "A bot playing in real time produces a valid replay; not eliminable by replay or heuristics.",
+   "t": "OPEN residual risk R02"
+  },
+  {
+   "a": "Token theft/admin withdrawal",
+   "r": "No owner, no withdraw/setter functions; settle pays only best entry wallet; balance+supply post-checks.",
+   "t": "PROVEN P02,P03"
+  },
+  {
+   "a": "Nonce/signature replay",
+   "r": "low-s, v in {27,28}, domain binds chainid and calling contract; admission nonce; score once per entry.",
+   "t": "PROVEN P07,P08,P06"
+  },
+  {
+   "a": "Two-role compromise",
+   "r": "SCORE_AUTHORITY + REPLAY_VERIFIER colluding can sign any score <= MAX_SCORE_METERS for any entry and pick the winner.",
+   "t": "OPEN residual risk R01"
+  },
+  {
+   "a": "Seed grinding/foresight",
+   "r": "Seed mixes operator secret with a post-purchase block hash; operator holding secret knows seed after the block and before play; a validator/proposer can withhold blocks to grind one bit per slot.",
+   "t": "OPEN (operator foresight inherent; documented)"
+  },
+  {
+   "a": "Malformed input/DoS",
+   "r": "API limits.mjs and bounded admission storage; single outstanding readiness probe with 1s timeout.",
+   "t": "PARTIAL (component checks only; no load test)"
+  },
+  {
+   "a": "Schema drift",
+   "r": "Migrations versioned per service; no cross-service schema compatibility test exists.",
+   "t": "OPEN integration gap"
+  },
+  {
+   "a": "Crash/reconnect",
+   "r": "Witness FULL-synchronous commits and idempotent append by to_seq; runtime has disconnect/reconnect.",
+   "t": "PARTIAL (source)"
+  },
+  {
+   "a": "Reorg",
+   "r": "Admission requires finalized head; indexer reorg handling covered by its fake-chain tests only.",
+   "t": "NOT TESTED on Sepolia/mainnet RPC"
+  },
+  {
+   "a": "Cutoff starvation",
+   "r": "Scores after epochEnd revert; a relay delayed past Sunday close (congestion, censoring signers) loses the score.",
+   "t": "OPEN residual risk R03"
+  },
+  {
+   "a": "Frontend/API gate bypass",
+   "r": "Server gate requires fresh (<=30s) report with all five approvals true plus eligibility; frontend requires enabled===true. Contract itself does not enforce legal gate: anyone with an admission signature can buy on-chain directly, so the admission signer is the real gate.",
+   "t": "PROVEN P11,P12; contract-level gate absent (by design)"
+  }
+ ],
+ "findings": [
+  {
+   "id": "SR-01",
+   "severity": "high",
+   "status": "open",
+   "title": "Colluding score signers fully control the winner",
+   "detail": "Two immutable keys decide scores; no on-chain replay. Cannot be eliminated by replay or heuristics.",
+   "minimalFix": "Operate keys by independent parties in separate custody (HSM), publish witness logs and replays for public challenge; disclose to players."
+  },
+  {
+   "id": "SR-02",
+   "severity": "high",
+   "status": "open",
+   "title": "Automated play indistinguishable from humans",
+   "detail": "Real-time bot inputs pass witness and replay.",
+   "minimalFix": "Disclose; optional rate/identity policy is a legal/product decision, not a security guarantee."
+  },
+  {
+   "id": "SR-03",
+   "severity": "medium",
+   "status": "open",
+   "title": "Signer censorship / cutoff starvation",
+   "detail": "Omitted signing or late relay drops a run without on-chain trace.",
+   "minimalFix": "Publish signed receipts at run end; relay with margin before Sunday close; monitoring."
+  },
+  {
+   "id": "SR-04",
+   "severity": "medium",
+   "status": "open",
+   "title": "Operator seed foresight",
+   "detail": "Seed secret holder learns course before player.",
+   "minimalFix": "Keep secret custody separate from score signers; disclose."
+  },
+  {
+   "id": "SR-05",
+   "severity": "medium",
+   "status": "open",
+   "title": "No cross-service integration test across admission->runtime->witness->replay->indexer->settlement on one chain",
+   "detail": "Each service passes its own check; end-to-end on fork/Sepolia NOT TESTED.",
+   "minimalFix": "Add a Sepolia/anvil fork e2e harness once RPC and keys exist."
+  },
+  {
+   "id": "SR-06",
+   "severity": "info",
+   "status": "fixed-upstream",
+   "title": "Sink transfer disclosure",
+   "detail": "25% to 0x..dEaD removes circulation; totalSupply unchanged; settle asserts supply unchanged.",
+   "minimalFix": "none"
+  }
+ ],
+ "gateMatrix": [
+  {
+   "gate": "contract security",
+   "state": "PARTIAL",
+   "evidence": "source proofs P01-P13; component checks exit 0; no third-party human audit"
+  },
+  {
+   "gate": "signer operators/custody",
+   "state": "MISSING",
+   "evidence": "no named independent operators for SCORE_AUTHORITY, REPLAY_VERIFIER, ADMISSION_AUTHORITY"
+  },
+  {
+   "gate": "infrastructure (RPC, DB, hosting)",
+   "state": "NOT TESTED",
+   "evidence": "no external services reachable or configured"
+  },
+  {
+   "gate": "Sepolia deployment & fork e2e",
+   "state": "NOT TESTED",
+   "evidence": "no Sepolia RPC/funded deployer available"
+  },
+  {
+   "gate": "physical desktop/mobile devices",
+   "state": "NOT TESTED",
+   "evidence": "no devices"
+  },
+  {
+   "gate": "legal (gambling/prize eligibility per jurisdiction)",
+   "state": "MISSING",
+   "evidence": "no legal approval supplied"
+  },
+  {
+   "gate": "IP/rights (PEPE name/art)",
+   "state": "MISSING",
+   "evidence": "no rights grant supplied"
+  }
+ ],
+ "missingInputs": [
+  "Independent operators and addresses for score authority, replay verifier and admission authority",
+  "Sepolia and Mainnet RPC endpoints and funded deployer",
+  "Hosting/DB credentials for peperun.imd.site",
+  "Legal opinion on paid skill-prize play per jurisdiction",
+  "IP/rights clearance for PEPE branding and media"
+ ],
+ "proofs": "node test/audit-system/proofs.mjs"
+}

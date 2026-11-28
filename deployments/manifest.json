@@ -1,0 +1,159 @@
+{
+  "schema": "peperun.deployment-manifest/1",
+  "deployOrder": [
+    "RunVerifier",
+    "RunArcade"
+  ],
+  "compiler": {
+    "solc": "0.8.26+commit.8a97fa7a",
+    "solcBinarySha256": "0xd5f23436f443edb85d8e76906d12f0a86ce0490e7663a9e608efeb7a93f149ef",
+    "solcBinaryKeccak256": "0x9d138fc8bb5c20b4aaaa3a868d16eb897584ce8536a5c3a466d718e47ccbafb7",
+    "upstream": "https://binaries.soliditylang.org/linux-amd64/solc-linux-amd64-v0.8.26+commit.8a97fa7a",
+    "vendored": {
+      "path": "script/vendor/solc/solc-linux-amd64-v0.8.26+commit.8a97fa7a.br",
+      "encoding": "brotli",
+      "sha256": "0x41464c75ee4a6872d83eb1f48589e2afe28b0dae8aa22aeb3ea7b7c97c8ee694",
+      "licence": "script/vendor/solc/LICENSE.txt",
+      "licenceSha256": "0x0ae0485a5bd37a63e63603596417e4eb0e653334fa6c7f932ca3a0e85d4af227"
+    },
+    "foundryToml": "unchanged; settings mirrored and cross-checked"
+  },
+  "verification": {
+    "compilerVersion": "v0.8.26+commit.8a97fa7a",
+    "optimizer": {
+      "enabled": true,
+      "runs": 200
+    },
+    "evmVersion": "cancun",
+    "viaIR": false,
+    "metadata": {
+      "bytecodeHash": "none",
+      "appendCBOR": false
+    },
+    "licence": "MIT",
+    "standardJsonInput": "deployments/compiled/standard-json-input.json",
+    "standardJsonInputSha256": "0x4b0620db1969debace2deb5997e07a66f396d7df294589e11a4d862dcb227259",
+    "contracts": {
+      "RunVerifier": "src/RunVerifier.sol:RunVerifier",
+      "RunArcade": "src/RunArcade.sol:RunArcade"
+    }
+  },
+  "rules": {
+    "rulesVersion": "peperun-physics/2",
+    "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+    "engineSha256": "0xff86b317423b0a05dc7df6f7520ada3c3df4e1c001afc386d45e4692e171074f",
+    "dependencies": {
+      "backend/protocol/vendor/noble-hashes-1.8.0/_u64.js": "0x6689ae1660e03864120a4a084010cd546a9f40b573482debf0d9e6a436703938",
+      "backend/protocol/vendor/noble-hashes-1.8.0/sha3.js": "0x09d141f13fcf5156195cbab2624f8786ba1bccbbbb64dfa5f36b80bfbfbd628d",
+      "backend/protocol/vendor/noble-hashes-1.8.0/utils.js": "0x96f43317279a428eeb1575c432c7b086b2448d4136cebebe095157a54d8c3e7d",
+      "game/course-rng.mjs": "0x734e0d9f3d0e45fe239919562929895fd900a4a2c1e4eb0e90be82e45693d5b1",
+      "game/replay-codec.mjs": "0x5534ad2e44a3b0280d4b24e612e6c1d7c50315781ac94272dba3160e4aa73291"
+    },
+    "derivedFrom": "backend/protocol/hashing.mjs rulesHash() over game/engine.mjs and game/rules-manifest.json dependency bytes"
+  },
+  "sources": {
+    "src/RunVerifier.sol": "0x39ca7f88291f27d2c8394248be158248c2b2b27cba5eea1b9d09fc7a92adcd7d",
+    "src/RunArcade.sol": "0xb345572c61ed69b836b34f6eb0a19fa4f2fe84490c6136f81bb0fb45bd3288b3",
+    "src/arcade/IArcadeToken.sol": "0xdb9816ec090ebd26d154b4478e6d2489ca00882f88f286277b56f10b054f2c35"
+  },
+  "contracts": {
+    "RunVerifier": {
+      "creationBytecodeKeccak256": "0x34c2af0e720c32ea1d2a801f0747fa435f123b610a67d6dcc10330553226e57f",
+      "runtimeBytecodeKeccak256": "0x43b00f9610d6dc2759a6ea1c1c9ca53d1b362b54767ca88fe27bcdb6ae3dedb8",
+      "creationBytes": 3301,
+      "runtimeBytes": 3273,
+      "constructor": [],
+      "immutableOffsets": {}
+    },
+    "RunArcade": {
+      "creationBytecodeKeccak256": "0xddc57bfa301b4da8b9d18a111581ce6853ea653e2b28b6ba06830941c618e473",
+      "runtimeBytecodeKeccak256": "0x53becb91ebe0ee3e5f7a66cf1bfd3572f1889c04d7fcca6f577b090eabc425c6",
+      "creationBytes": 16363,
+      "runtimeBytes": 11358,
+      "constructor": [
+        {
+          "name": "verifier",
+          "type": "address",
+          "internalType": "contract RunVerifier"
+        },
+        {
+          "name": "admissionAuthority",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "scoreAuthority",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "replayVerifier",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "token",
+          "type": "address",
+          "internalType": "contract IArcadeToken"
+        }
+      ],
+      "immutableOffsets": {
+        "69": [
+          1717,
+          2286,
+          2435,
+          2545,
+          2787,
+          2951,
+          3092,
+          5937,
+          7226,
+          7512,
+          7653,
+          7812,
+          7953,
+          8063,
+          8308,
+          8480,
+          8621,
+          8849,
+          8995,
+          9230,
+          9421,
+          9649,
+          9798
+        ],
+        "72": [
+          639,
+          3669,
+          6792
+        ],
+        "75": [
+          1678,
+          3580
+        ],
+        "77": [
+          1562,
+          3716
+        ],
+        "79": [
+          1254,
+          6839
+        ],
+        "81": [
+          1301,
+          6873
+        ],
+        "83": [
+          1378,
+          5517,
+          5570,
+          5631
+        ],
+        "85": [
+          730
+        ]
+      }
+    }
+  }
+}

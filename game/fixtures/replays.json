@@ -1,0 +1,315 @@
+{
+ "rulesVersion": "peperun-physics/2",
+ "format": "inputs = comma-separated \"mask:count\" runs, one mask per tick from tick 0; hashes = FNV-1a 64 of serializeState()",
+ "checkpointEvery": 600,
+ "fixtures": [
+  {
+   "name": "full-entropy-seed",
+   "description": "Paid bytes32 seed with nonzero high 224 bits; Royal idle collisions.",
+   "seed": "0x89abcdef89abcdef89abcdef89abcdef89abcdef89abcdef89abcdef00000001",
+   "royal": true,
+   "inputs": "0:375",
+   "expected": {
+    "tick": 375,
+    "distanceMm": 45496,
+    "distanceM": 45,
+    "speedMmPerSec": 7568,
+    "alive": false,
+    "livesLeft": 0,
+    "savedAtTick": 251,
+    "deathTick": 375,
+    "killedBy": 2,
+    "jumps": 0,
+    "finalHash": "7197d10fea1eb4d4"
+   },
+   "checkpoints": [
+    {
+     "tick": 0,
+     "hash": "64671717e35169b0"
+    }
+   ]
+  },
+  {
+   "name": "idle-death",
+   "description": "No input: dies on the first obstacle.",
+   "seed": "0x68cfd5543aaf9189da05b79b5c3e3d3a967eb7fd4eedf30c5c59754fa9a4f2ab",
+   "royal": false,
+   "inputs": "0:251",
+   "expected": {
+    "tick": 251,
+    "distanceMm": 30057,
+    "distanceM": 30,
+    "speedMmPerSec": 7375,
+    "alive": false,
+    "livesLeft": 0,
+    "savedAtTick": -1,
+    "deathTick": 251,
+    "killedBy": 1,
+    "jumps": 0,
+    "finalHash": "dbc7ec075d3a8934"
+   },
+   "checkpoints": [
+    {
+     "tick": 0,
+     "hash": "857b218c33cd7077"
+    }
+   ]
+  },
+  {
+   "name": "royal-two-collisions",
+   "description": "Royal, no input: first contact consumes the life, second kills.",
+   "seed": "0x68cfd5543aaf9189da05b79b5c3e3d3a967eb7fd4eedf30c5c59754fa9a4f2ab",
+   "royal": true,
+   "inputs": "0:349",
+   "expected": {
+    "tick": 349,
+    "distanceMm": 42225,
+    "distanceM": 42,
+    "speedMmPerSec": 7527,
+    "alive": false,
+    "livesLeft": 0,
+    "savedAtTick": 251,
+    "deathTick": 349,
+    "killedBy": 2,
+    "jumps": 0,
+    "finalHash": "4af0ab7db018fb66"
+   },
+   "checkpoints": [
+    {
+     "tick": 0,
+     "hash": "49cc42ff5b270bdf"
+    }
+   ]
+  },
+  {
+   "name": "autopilot-600m-then-idle",
+   "description": "Reference autopilot to 600 m, then no input until death.",
+   "seed": "0x6bb6bdcf1d0edd3981368c0c62c5f49c04cab18d0e53cbb633d01aebdf352008",
+   "royal": false,
+   "inputs": "0:222,1:20,0:78,1:20,0:103,1:20,0:93,1:20,0:87,1:20,0:82,1:20,0:102,1:20,0:68,1:20,0:61,1:20,0:68,1:20,0:75,1:20,0:16,2:5,0:42,2:38,0:53,2:38,0:77,1:20,0:87,1:20,0:56,1:20,0:81,1:20,0:16,2:5,0:77,2:36,0:57,1:20,0:53,1:20,0:16,2:5,0:47,2:35,0:53,2:35,0:58,1:20,0:87,1:20,0:18,2:3,0:51,2:34,0:34,1:20,0:53,1:20,0:19,2:2,0:69,2:34,0:41,1:20,0:46,1:20,0:16,2:5,0:55,2:34,0:46,1:20,0:55,1:20,0:64,1:20,0:18,2:3,0:39,2:33,0:54,1:20,0:103",
+   "expected": {
+    "tick": 3581,
+    "distanceMm": 620700,
+    "distanceM": 620,
+    "speedMmPerSec": 14758,
+    "alive": false,
+    "livesLeft": 0,
+    "savedAtTick": -1,
+    "deathTick": 3581,
+    "killedBy": 37,
+    "jumps": 27,
+    "finalHash": "ef68ca041e5b8f00"
+   },
+   "checkpoints": [
+    {
+     "tick": 0,
+     "hash": "c3052df745ab2114"
+    },
+    {
+     "tick": 600,
+     "hash": "90d4a7f577f566f3",
+     "distanceMm": 74549
+    },
+    {
+     "tick": 1200,
+     "hash": "fe10a304372a0e1c",
+     "distanceMm": 159024
+    },
+    {
+     "tick": 1800,
+     "hash": "33e193ae3643ce96",
+     "distanceMm": 254745
+    },
+    {
+     "tick": 2400,
+     "hash": "46c291e784c50dc7",
+     "distanceMm": 363210
+    },
+    {
+     "tick": 3000,
+     "hash": "5fe228cb752b2235",
+     "distanceMm": 486115
+    }
+   ]
+  },
+  {
+   "name": "autopilot-1200m-max-speed",
+   "description": "Reference autopilot to 1200 m (speed cap reached), alive at end.",
+   "seed": "0xfc454759e14b835f0e8b5ff7a5c8f2d90bdf357ab0dcbb9207e553e736d3db74",
+   "royal": false,
+   "inputs": "0:224,1:20,0:64,1:20,0:65,1:20,0:82,1:20,0:63,1:20,0:109,1:20,0:106,1:20,0:69,1:20,0:82,1:20,0:60,1:20,0:16,2:5,0:84,2:37,0:79,1:20,0:81,1:20,0:90,1:20,0:18,2:3,0:65,2:37,0:45,1:20,0:68,1:20,0:51,1:20,0:95,1:20,0:18,2:3,0:62,2:35,0:61,1:20,0:65,1:20,0:77,1:20,0:79,1:20,0:18,2:3,0:55,2:34,0:62,2:34,0:68,1:20,0:16,2:5,0:47,2:34,0:27,1:20,0:59,1:20,0:67,1:20,0:18,2:3,0:33,2:34,0:47,1:20,0:73,1:20,0:46,1:20,0:53,1:20,0:66,1:20,0:54,1:20,0:43,1:20,0:45,1:20,0:43,1:20,0:47,1:20,0:45,1:20,0:64,1:20,0:35,1:20,0:31,1:20,0:18,2:3,0:42,2:32,0:34,1:20,0:18,2:3,0:39,2:31,0:29,1:20,0:36,1:20,0:63,2:31,0:27,2:31,0:29,1:20,0:47,1:20,0:41,1:20,0:37,1:20,0:18,2:3,0:31,2:31,0:42,2:31,0:29,1:20,0:29,1:20,0:31,1:20,0:47,1:20,0:29,1:20,0:47,1:20,0:18,2:3,0:36,2:31,0:23,1:20,0:41,1:20,0:3",
+   "expected": {
+    "tick": 5601,
+    "distanceMm": 1200070,
+    "distanceM": 1200,
+    "speedMmPerSec": 18000,
+    "alive": true,
+    "livesLeft": 0,
+    "savedAtTick": -1,
+    "deathTick": -1,
+    "killedBy": 0,
+    "jumps": 54,
+    "finalHash": "608f2eff57bc9d22"
+   },
+   "checkpoints": [
+    {
+     "tick": 0,
+     "hash": "1c1101e9beb081cd"
+    },
+    {
+     "tick": 600,
+     "hash": "25a03799b66f7758",
+     "distanceMm": 74549
+    },
+    {
+     "tick": 1200,
+     "hash": "348d693f41803f22",
+     "distanceMm": 159024
+    },
+    {
+     "tick": 1800,
+     "hash": "b17e898a7b340e59",
+     "distanceMm": 254745
+    },
+    {
+     "tick": 2400,
+     "hash": "b32c36c367c45cde",
+     "distanceMm": 363210
+    },
+    {
+     "tick": 3000,
+     "hash": "f125800c72ab51ec",
+     "distanceMm": 486115
+    },
+    {
+     "tick": 3600,
+     "hash": "5c8f952525755778",
+     "distanceMm": 625382
+    },
+    {
+     "tick": 4200,
+     "hash": "b1a44aff42ee77e3",
+     "distanceMm": 783192
+    },
+    {
+     "tick": 4800,
+     "hash": "625a865c850ace4f",
+     "distanceMm": 959770
+    },
+    {
+     "tick": 5400,
+     "hash": "85468a1c2772b36e",
+     "distanceMm": 1139770
+    }
+   ]
+  },
+  {
+   "name": "royal-autopilot-then-idle",
+   "description": "Royal: autopilot to 300 m, then idle: save then death.",
+   "seed": "0x91a6a81d9e642cd12f511b3fd8366f7ad3a17d41c6544cfdc68275ec26fd4127",
+   "royal": true,
+   "inputs": "0:222,1:20,0:80,1:20,0:75,1:20,0:74,1:20,0:76,1:20,0:100,1:20,0:70,1:20,0:91,1:20,0:66,1:20,0:18,2:3,0:62,2:38,0:43,2:38,0:64,1:20,0:18,2:3,0:55,2:37,0:51,1:20,0:90,1:20,0:18,2:3,0:65,2:37,0:84,2:37,0:37,1:20,0:83,1:20,0:156",
+   "expected": {
+    "tick": 2174,
+    "distanceMm": 320755,
+    "distanceM": 320,
+    "speedMmPerSec": 11009,
+    "alive": false,
+    "livesLeft": 0,
+    "savedAtTick": 2101,
+    "deathTick": 2174,
+    "killedBy": 21,
+    "jumps": 14,
+    "finalHash": "9decd794184c163b"
+   },
+   "checkpoints": [
+    {
+     "tick": 0,
+     "hash": "6704254c2e98406a"
+    },
+    {
+     "tick": 600,
+     "hash": "a901599f1ae64d2b",
+     "distanceMm": 74549
+    },
+    {
+     "tick": 1200,
+     "hash": "f4aff1a1874ce91d",
+     "distanceMm": 159024
+    },
+    {
+     "tick": 1800,
+     "hash": "3737d09de97c8bdc",
+     "distanceMm": 254745
+    }
+   ]
+  },
+  {
+   "name": "random-masks",
+   "description": "Pseudo-random held masks (all four values, jump edges, duck in air) until death or 5000 ticks.",
+   "seed": "0x4f251ea914af86b0f82e82e8284f2df1276604a63c3d1b362e05c1f72945671d",
+   "royal": false,
+   "inputs": "0:14,3:2,2:1,3:9,0:16,3:2,1:6,0:6,3:13,2:14,1:1,2:8,3:12,1:20,3:4,1:32,0:7,2:5,3:10,1:11,0:14,3:11,0:11,1:18,0:17,2:15,3:12,0:3,2:4,3:1,1:11,2:13,1:16,2:27,1:9,0:7,3:13,2:3,1:11,3:4,1:7,0:6,1:11,3:7,2:3,1:9,0:9",
+   "expected": {
+    "tick": 465,
+    "distanceMm": 56954,
+    "distanceM": 56,
+    "speedMmPerSec": 7711,
+    "alive": false,
+    "livesLeft": 0,
+    "savedAtTick": -1,
+    "deathTick": 465,
+    "killedBy": 3,
+    "jumps": 14,
+    "finalHash": "c446da971b57c362"
+   },
+   "checkpoints": [
+    {
+     "tick": 0,
+     "hash": "016caed0789269e5"
+    }
+   ]
+  },
+  {
+   "name": "duck-forever",
+   "description": "Seed 0: autopilot to 250 m then hold duck until a ground obstacle kills.",
+   "seed": "0x3fda5ab6e50227f4efccd80bdd5293e6050b4891600db4e8c62c25a9e689fd7d",
+   "royal": false,
+   "inputs": "0:224,1:20,0:67,1:20,0:77,1:20,0:101,1:20,0:81,1:20,0:57,1:20,0:98,1:20,0:86,1:20,0:85,1:20,0:18,2:3,0:85,2:38,0:39,1:20,0:69,1:20,0:78,1:20,0:88,1:20,0:94,1:20,0:18,2:3,0:47,2:415",
+   "expected": {
+    "tick": 2151,
+    "distanceMm": 316546,
+    "distanceM": 316,
+    "speedMmPerSec": 10956,
+    "alive": false,
+    "livesLeft": 0,
+    "savedAtTick": -1,
+    "deathTick": 2151,
+    "killedBy": 20,
+    "jumps": 14,
+    "finalHash": "4e50f63ae2c687a8"
+   },
+   "checkpoints": [
+    {
+     "tick": 0,
+     "hash": "7e5b7f84f9f008fd"
+    },
+    {
+     "tick": 600,
+     "hash": "18ee9c8487f92998",
+     "distanceMm": 74549
+    },
+    {
+     "tick": 1200,
+     "hash": "f94a927fc173ce0f",
+     "distanceMm": 159024
+    },
+    {
+     "tick": 1800,
+     "hash": "b4ebb722e49cc714",
+     "distanceMm": 254745
+    }
+   ]
+  }
+ ]
+}

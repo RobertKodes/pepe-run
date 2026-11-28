@@ -1,0 +1,34 @@
+{
+  "schema": "peperun.deployment-config/1",
+  "chainId": 1,
+  "network": "mainnet",
+  "broadcastByDefault": false,
+  "rpcEndpoint": null,
+  "deployer": null,
+  "token": {
+    "address": "0xD34a99Bc0f67aE1bbd63C660e6d0b0dd03E263B7",
+    "source": "Pinned IMD; also hard-coded as MAINNET_IMD in src/RunArcade.sol, which reverts InvalidToken for any other token on chain 1."
+  },
+  "roles": {
+    "admissionAuthority": null,
+    "scoreAuthority": null,
+    "replayVerifier": null
+  },
+  "operators": {
+    "admissionAuthority": null,
+    "scoreAuthority": null,
+    "replayVerifier": null
+  },
+  "requires": {
+    "sepoliaRehearsal": null,
+    "securityAudit": null,
+    "infrastructure": null,
+    "legalEligibility": null,
+    "ipRights": null
+  },
+  "deployed": {
+    "RunVerifier": null,
+    "RunArcade": null
+  },
+  "notes": "Nothing is deployed. Every null is an input only the requester/operators can supply; see docs/deployment.md."
+}
