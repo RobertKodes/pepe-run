@@ -31,7 +31,7 @@ test('Entry/Week structs, Admission tuple, views and pinned constants match the 
       assert.equal(signatureOf(f), 'purchase((address,uint8,uint256,uint256,uint256,uint256,bytes32,bytes32,bytes32,bytes32),bytes)');
       continue;
     }
-    const re = new RegExp(`(function ${f.name}\\(|public (immutable|constant)? ?[\\w.]+ ${f.name}\\b|mapping\\([^;]*\\) public ${f.name}\\b|\\b\\w+ public (immutable|constant) ${f.name}\\b|IArcadeToken public immutable ${f.name}\\b|RunVerifier public immutable ${f.name}\\b|uint256 public ${f.name}\\b)`);
+    const re = new RegExp(`(function ${f.name}\\(|public (immutable|constant)? ?[\\w.]+ ${f.name}\\b|mapping\\([^;]*\\) public ${f.name}\\b|\\b\\w+ public (immutable|constant) ${f.name}\\b|IArcadeToken public immutable ${f.name}\\b|RunVerifier public immutable ${f.name}\\b|\\b(?:uint256|bool|address) public ${f.name}\\b)`);
     assert.match(arcade, re, f.name);
   }
   assert.match(arcade, new RegExp(`MAINNET_IMD = ${MAINNET_IMD}`, 'i'));
