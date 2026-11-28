@@ -1,0 +1,2114 @@
+{
+  "schema": "peperun.character-atlas/1",
+  "title": "PEPE RUN character atlas",
+  "image": {
+    "file": "characters.png",
+    "width": 512,
+    "height": 1408,
+    "format": "PNG RGBA8, transparent background, alpha 0 or 255 only",
+    "sha256": "9724d2db5417401b0c540550b8217294fbf4616a997ac8a31ab7068fec96b4a0"
+  },
+  "cell": {
+    "w": 64,
+    "h": 64,
+    "gutterPx": 1
+  },
+  "grid": {
+    "columns": 8,
+    "rows": 22,
+    "rowIndexedBy": "skins[].id (skins[].row is the atlas row)"
+  },
+  "anchor": {
+    "x": 32,
+    "y": 60,
+    "pivot": {
+      "x": 0.5,
+      "y": 0.9375
+    },
+    "meaning": "Foot anchor shared by every cell: the ground line. Grounded frames (run, duck) have their lowest opaque pixel on row y = 59; place the cell so (x, y) sits on the player physics position."
+  },
+  "columns": [
+    {
+      "col": 0,
+      "name": "run-1",
+      "animation": "run",
+      "contact": "right foot strike",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "bobPx": 0
+    },
+    {
+      "col": 1,
+      "name": "run-2",
+      "animation": "run",
+      "contact": "right foot support, left leg passing",
+      "rect": {
+        "x": 64,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "bobPx": -1
+    },
+    {
+      "col": 2,
+      "name": "run-3",
+      "animation": "run",
+      "contact": "left foot strike",
+      "rect": {
+        "x": 128,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "bobPx": 0
+    },
+    {
+      "col": 3,
+      "name": "run-4",
+      "animation": "run",
+      "contact": "left foot support, right leg passing",
+      "rect": {
+        "x": 192,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "bobPx": -1
+    },
+    {
+      "col": 4,
+      "name": "duck-1",
+      "animation": "duck",
+      "contact": "crouched, both feet down",
+      "rect": {
+        "x": 256,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "bobPx": 0
+    },
+    {
+      "col": 5,
+      "name": "duck-2",
+      "animation": "duck",
+      "contact": "crouched, feet shuffled",
+      "rect": {
+        "x": 320,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "bobPx": 1
+    },
+    {
+      "col": 6,
+      "name": "jump-rise",
+      "animation": "jumpRise",
+      "contact": "airborne, rising",
+      "rect": {
+        "x": 384,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "bobPx": -2
+    },
+    {
+      "col": 7,
+      "name": "jump-fall",
+      "animation": "jumpFall",
+      "contact": "airborne, falling, legs reaching for landing",
+      "rect": {
+        "x": 448,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "bobPx": -2
+    }
+  ],
+  "animations": {
+    "run": {
+      "columns": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameMs": [
+        90,
+        90,
+        90,
+        90
+      ],
+      "loop": true,
+      "scaleWithSpeed": true,
+      "note": "At base speed; divide frameMs by (speed / baseSpeed), clamped to >= 45 ms."
+    },
+    "duck": {
+      "columns": [
+        4,
+        5
+      ],
+      "frameMs": [
+        110,
+        110
+      ],
+      "loop": true,
+      "scaleWithSpeed": true,
+      "note": "Held while the duck input is held on the ground."
+    },
+    "jumpRise": {
+      "columns": [
+        6
+      ],
+      "frameMs": [
+        0
+      ],
+      "loop": false,
+      "hold": true,
+      "note": "Shown while vertical velocity is upward (vy < 0)."
+    },
+    "jumpFall": {
+      "columns": [
+        7
+      ],
+      "frameMs": [
+        0
+      ],
+      "loop": false,
+      "hold": true,
+      "note": "Shown while vertical velocity is downward (vy >= 0) until landing, then run-1."
+    }
+  },
+  "effects": {
+    "image": {
+      "file": "character-effects.png",
+      "width": 384,
+      "height": 64,
+      "format": "PNG RGBA8, transparent background, alpha 0 or 255 only",
+      "sha256": "dccec00d21fbf8d385f3557667847511f4a162037aea2850e58eb19a0dfd2fec"
+    },
+    "cell": {
+      "w": 64,
+      "h": 64,
+      "gutterPx": 1
+    },
+    "columns": [
+      {
+        "col": 0,
+        "name": "hit-1",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64
+        }
+      },
+      {
+        "col": 1,
+        "name": "hit-2",
+        "rect": {
+          "x": 64,
+          "y": 0,
+          "w": 64,
+          "h": 64
+        }
+      },
+      {
+        "col": 2,
+        "name": "death-1",
+        "rect": {
+          "x": 128,
+          "y": 0,
+          "w": 64,
+          "h": 64
+        }
+      },
+      {
+        "col": 3,
+        "name": "death-2",
+        "rect": {
+          "x": 192,
+          "y": 0,
+          "w": 64,
+          "h": 64
+        }
+      },
+      {
+        "col": 4,
+        "name": "revive-1",
+        "rect": {
+          "x": 256,
+          "y": 0,
+          "w": 64,
+          "h": 64
+        }
+      },
+      {
+        "col": 5,
+        "name": "revive-2",
+        "rect": {
+          "x": 320,
+          "y": 0,
+          "w": 64,
+          "h": 64
+        }
+      }
+    ],
+    "animations": {
+      "hit": {
+        "columns": [
+          0,
+          1
+        ],
+        "frameMs": [
+          70,
+          90
+        ],
+        "loop": false,
+        "overlay": true,
+        "note": "Play at the collision point; it does not alter player collision."
+      },
+      "death": {
+        "columns": [
+          2,
+          3
+        ],
+        "frameMs": [
+          160,
+          420
+        ],
+        "loop": false,
+        "overlay": true,
+        "note": "Play once when a verified run ends; it does not alter score or collision."
+      },
+      "revive": {
+        "columns": [
+          4,
+          5
+        ],
+        "frameMs": [
+          110,
+          260
+        ],
+        "loop": false,
+        "overlay": true,
+        "note": "Play only for the single weekly Royal extra life; it grants no skin ownership."
+      }
+    },
+    "anchor": {
+      "x": 32,
+      "y": 60,
+      "meaning": "Overlay origin. Effects are cosmetic and must never be used as collision geometry."
+    }
+  },
+  "shop": {
+    "image": {
+      "file": "characters-shop.png",
+      "width": 64,
+      "height": 704,
+      "format": "PNG RGBA8, alpha 0 or 255 only",
+      "sha256": "f229559104a364f9dfcccf0f8364cd85eece37e9cebcf9c48790e4c2f94362dc"
+    },
+    "cell": {
+      "w": 32,
+      "h": 32
+    },
+    "columns": [
+      {
+        "col": 0,
+        "name": "owned"
+      },
+      {
+        "col": 1,
+        "name": "locked"
+      }
+    ],
+    "rows": [
+      {
+        "row": 0,
+        "skinId": "classic",
+        "sourceFrame": "run-1"
+      },
+      {
+        "row": 1,
+        "skinId": "ninja",
+        "sourceFrame": "run-1"
+      },
+      {
+        "row": 2,
+        "skinId": "cyber",
+        "sourceFrame": "run-1"
+      },
+      {
+        "row": 3,
+        "skinId": "illuminati",
+        "sourceFrame": "run-1"
+      },
+      {
+        "row": 4,
+        "skinId": "dragon",
+        "sourceFrame": "run-1"
+      },
+      {
+        "row": 5,
+        "skinId": "pirate",
+        "sourceFrame": "run-1"
+      },
+      {
+        "row": 6,
+        "skinId": "astronaut",
+        "sourceFrame": "run-1"
+      },
+      {
+        "row": 7,
+        "skinId": "viking",
+        "sourceFrame": "run-1"
+      },
+      {
+        "row": 8,
+        "skinId": "wizard",
+        "sourceFrame": "run-1"
+      },
+      {
+        "row": 9,
+        "skinId": "punk",
+        "sourceFrame": "run-1"
+      },
+      {
+        "row": 10,
+        "skinId": "zombie",
+        "sourceFrame": "run-1"
+      },
+      {
+        "row": 11,
+        "skinId": "pharaoh",
+        "sourceFrame": "run-1"
+      },
+      {
+        "row": 12,
+        "skinId": "knight",
+        "sourceFrame": "run-1"
+      },
+      {
+        "row": 13,
+        "skinId": "robot",
+        "sourceFrame": "run-1"
+      },
+      {
+        "row": 14,
+        "skinId": "skater",
+        "sourceFrame": "run-1"
+      },
+      {
+        "row": 15,
+        "skinId": "magma",
+        "sourceFrame": "run-1"
+      },
+      {
+        "row": 16,
+        "skinId": "frost",
+        "sourceFrame": "run-1"
+      },
+      {
+        "row": 17,
+        "skinId": "phantom",
+        "sourceFrame": "run-1"
+      },
+      {
+        "row": 18,
+        "skinId": "diamond",
+        "sourceFrame": "run-1"
+      },
+      {
+        "row": 19,
+        "skinId": "tycoon",
+        "sourceFrame": "run-1"
+      },
+      {
+        "row": 20,
+        "skinId": "samurai",
+        "sourceFrame": "run-1"
+      },
+      {
+        "row": 21,
+        "skinId": "royal",
+        "sourceFrame": "run-1"
+      }
+    ],
+    "treatments": {
+      "owned": "Full-color thumbnail with a lime check marker. Display only; it does not grant a skin.",
+      "locked": "Dimmed thumbnail with a lock overlay. Display only; actual ownership must come from the chain/indexed entitlement."
+    }
+  },
+  "hitboxes": {
+    "note": "Identical for every skin (the body silhouette is shared; check.mjs proves it). Rectangles are cell pixels; fromAnchor is relative to the foot anchor. Cosmetics (capes, crowns, tails, hats) never collide.",
+    "run": {
+      "x": 21,
+      "y": 16,
+      "w": 24,
+      "h": 44,
+      "fromAnchor": {
+        "dx": -11,
+        "dy": -44,
+        "w": 24,
+        "h": 44
+      },
+      "visualBounds": {
+        "x": 17,
+        "y": 13,
+        "w": 31,
+        "h": 47
+      }
+    },
+    "duck": {
+      "x": 23,
+      "y": 35,
+      "w": 25,
+      "h": 25,
+      "fromAnchor": {
+        "dx": -9,
+        "dy": -25,
+        "w": 25,
+        "h": 25
+      },
+      "visualBounds": {
+        "x": 19,
+        "y": 32,
+        "w": 32,
+        "h": 28
+      }
+    },
+    "jumpRise": {
+      "x": 23,
+      "y": 15,
+      "w": 22,
+      "h": 44,
+      "fromAnchor": {
+        "dx": -9,
+        "dy": -45,
+        "w": 22,
+        "h": 44
+      },
+      "visualBounds": {
+        "x": 19,
+        "y": 12,
+        "w": 29,
+        "h": 47
+      }
+    },
+    "jumpFall": {
+      "x": 26,
+      "y": 15,
+      "w": 19,
+      "h": 44,
+      "fromAnchor": {
+        "dx": -6,
+        "dy": -45,
+        "w": 19,
+        "h": 44
+      },
+      "visualBounds": {
+        "x": 22,
+        "y": 12,
+        "w": 26,
+        "h": 47
+      }
+    }
+  },
+  "cosmeticRules": {
+    "cosmeticMaxAboveHitbox": 9,
+    "cosmeticGroundClearance": 5,
+    "cosmeticAheadOfHitbox": 0,
+    "gutter": 1
+  },
+  "skins": [
+    {
+      "row": 0,
+      "id": "classic",
+      "name": "Classic",
+      "tier": "free",
+      "description": "The original green runner: black arcade tee with a lime bolt, bare frog feet.",
+      "palette": {
+        "skin": "#56a63a",
+        "top": "#17191f",
+        "bottom": "#2a3142"
+      },
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 64
+      },
+      "frames": {
+        "run-1": {
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64
+        },
+        "run-2": {
+          "x": 64,
+          "y": 0,
+          "w": 64,
+          "h": 64
+        },
+        "run-3": {
+          "x": 128,
+          "y": 0,
+          "w": 64,
+          "h": 64
+        },
+        "run-4": {
+          "x": 192,
+          "y": 0,
+          "w": 64,
+          "h": 64
+        },
+        "duck-1": {
+          "x": 256,
+          "y": 0,
+          "w": 64,
+          "h": 64
+        },
+        "duck-2": {
+          "x": 320,
+          "y": 0,
+          "w": 64,
+          "h": 64
+        },
+        "jump-rise": {
+          "x": 384,
+          "y": 0,
+          "w": 64,
+          "h": 64
+        },
+        "jump-fall": {
+          "x": 448,
+          "y": 0,
+          "w": 64,
+          "h": 64
+        }
+      }
+    },
+    {
+      "row": 1,
+      "id": "ninja",
+      "name": "Ninja",
+      "tier": "permanent",
+      "description": "Ink-black hood and gi with an eye window, lime headband and sash; the headband tails stream behind.",
+      "palette": {
+        "skin": "#4c9a3c",
+        "top": "#1d2128",
+        "bottom": "#1d2128",
+        "foot": "#1d2128",
+        "hand": "#2b303a"
+      },
+      "rect": {
+        "x": 0,
+        "y": 64,
+        "w": 512,
+        "h": 64
+      },
+      "frames": {
+        "run-1": {
+          "x": 0,
+          "y": 64,
+          "w": 64,
+          "h": 64
+        },
+        "run-2": {
+          "x": 64,
+          "y": 64,
+          "w": 64,
+          "h": 64
+        },
+        "run-3": {
+          "x": 128,
+          "y": 64,
+          "w": 64,
+          "h": 64
+        },
+        "run-4": {
+          "x": 192,
+          "y": 64,
+          "w": 64,
+          "h": 64
+        },
+        "duck-1": {
+          "x": 256,
+          "y": 64,
+          "w": 64,
+          "h": 64
+        },
+        "duck-2": {
+          "x": 320,
+          "y": 64,
+          "w": 64,
+          "h": 64
+        },
+        "jump-rise": {
+          "x": 384,
+          "y": 64,
+          "w": 64,
+          "h": 64
+        },
+        "jump-fall": {
+          "x": 448,
+          "y": 64,
+          "w": 64,
+          "h": 64
+        }
+      }
+    },
+    {
+      "row": 2,
+      "id": "cyber",
+      "name": "Cyber",
+      "tier": "permanent",
+      "description": "Teal chrome skin, neon visor, circuit-traced jacket and a glowing data cable.",
+      "palette": {
+        "skin": "#3ec29a",
+        "top": "#161a30",
+        "bottom": "#161a30",
+        "foot": "#e6ebf5",
+        "eyeW": "#9ffcff",
+        "pupil": "#ff38d4",
+        "mouth": "#0f3a30"
+      },
+      "rect": {
+        "x": 0,
+        "y": 128,
+        "w": 512,
+        "h": 64
+      },
+      "frames": {
+        "run-1": {
+          "x": 0,
+          "y": 128,
+          "w": 64,
+          "h": 64
+        },
+        "run-2": {
+          "x": 64,
+          "y": 128,
+          "w": 64,
+          "h": 64
+        },
+        "run-3": {
+          "x": 128,
+          "y": 128,
+          "w": 64,
+          "h": 64
+        },
+        "run-4": {
+          "x": 192,
+          "y": 128,
+          "w": 64,
+          "h": 64
+        },
+        "duck-1": {
+          "x": 256,
+          "y": 128,
+          "w": 64,
+          "h": 64
+        },
+        "duck-2": {
+          "x": 320,
+          "y": 128,
+          "w": 64,
+          "h": 64
+        },
+        "jump-rise": {
+          "x": 384,
+          "y": 128,
+          "w": 64,
+          "h": 64
+        },
+        "jump-fall": {
+          "x": 448,
+          "y": 128,
+          "w": 64,
+          "h": 64
+        }
+      }
+    },
+    {
+      "row": 3,
+      "id": "illuminati",
+      "name": "Illuminati",
+      "tier": "permanent",
+      "description": "Midnight robe with a gold all-seeing triangle, a small gold pyramid cap and robe tails.",
+      "palette": {
+        "skin": "#56a63a",
+        "top": "#17141f",
+        "bottom": "#17141f",
+        "foot": "#2b2335"
+      },
+      "rect": {
+        "x": 0,
+        "y": 192,
+        "w": 512,
+        "h": 64
+      },
+      "frames": {
+        "run-1": {
+          "x": 0,
+          "y": 192,
+          "w": 64,
+          "h": 64
+        },
+        "run-2": {
+          "x": 64,
+          "y": 192,
+          "w": 64,
+          "h": 64
+        },
+        "run-3": {
+          "x": 128,
+          "y": 192,
+          "w": 64,
+          "h": 64
+        },
+        "run-4": {
+          "x": 192,
+          "y": 192,
+          "w": 64,
+          "h": 64
+        },
+        "duck-1": {
+          "x": 256,
+          "y": 192,
+          "w": 64,
+          "h": 64
+        },
+        "duck-2": {
+          "x": 320,
+          "y": 192,
+          "w": 64,
+          "h": 64
+        },
+        "jump-rise": {
+          "x": 384,
+          "y": 192,
+          "w": 64,
+          "h": 64
+        },
+        "jump-fall": {
+          "x": 448,
+          "y": 192,
+          "w": 64,
+          "h": 64
+        }
+      }
+    },
+    {
+      "row": 4,
+      "id": "dragon",
+      "name": "Dragon",
+      "tier": "permanent",
+      "description": "Emerald scales, gold belly plates, bone horns, crimson wings that flap and a swishing tail.",
+      "palette": {
+        "skin": "#2f8f4a",
+        "top": "#2f8f4a",
+        "bottom": "#2f8f4a",
+        "belly": "#d9b452"
+      },
+      "rect": {
+        "x": 0,
+        "y": 256,
+        "w": 512,
+        "h": 64
+      },
+      "frames": {
+        "run-1": {
+          "x": 0,
+          "y": 256,
+          "w": 64,
+          "h": 64
+        },
+        "run-2": {
+          "x": 64,
+          "y": 256,
+          "w": 64,
+          "h": 64
+        },
+        "run-3": {
+          "x": 128,
+          "y": 256,
+          "w": 64,
+          "h": 64
+        },
+        "run-4": {
+          "x": 192,
+          "y": 256,
+          "w": 64,
+          "h": 64
+        },
+        "duck-1": {
+          "x": 256,
+          "y": 256,
+          "w": 64,
+          "h": 64
+        },
+        "duck-2": {
+          "x": 320,
+          "y": 256,
+          "w": 64,
+          "h": 64
+        },
+        "jump-rise": {
+          "x": 384,
+          "y": 256,
+          "w": 64,
+          "h": 64
+        },
+        "jump-fall": {
+          "x": 448,
+          "y": 256,
+          "w": 64,
+          "h": 64
+        }
+      }
+    },
+    {
+      "row": 5,
+      "id": "pirate",
+      "name": "Pirate",
+      "tier": "permanent",
+      "description": "Red polka-dot bandana with flapping knot tails, striped shirt, gold earring and boots.",
+      "palette": {
+        "skin": "#56a63a",
+        "top": "#ece6d4",
+        "bottom": "#3b2a1f",
+        "foot": "#2a1a12"
+      },
+      "rect": {
+        "x": 0,
+        "y": 320,
+        "w": 512,
+        "h": 64
+      },
+      "frames": {
+        "run-1": {
+          "x": 0,
+          "y": 320,
+          "w": 64,
+          "h": 64
+        },
+        "run-2": {
+          "x": 64,
+          "y": 320,
+          "w": 64,
+          "h": 64
+        },
+        "run-3": {
+          "x": 128,
+          "y": 320,
+          "w": 64,
+          "h": 64
+        },
+        "run-4": {
+          "x": 192,
+          "y": 320,
+          "w": 64,
+          "h": 64
+        },
+        "duck-1": {
+          "x": 256,
+          "y": 320,
+          "w": 64,
+          "h": 64
+        },
+        "duck-2": {
+          "x": 320,
+          "y": 320,
+          "w": 64,
+          "h": 64
+        },
+        "jump-rise": {
+          "x": 384,
+          "y": 320,
+          "w": 64,
+          "h": 64
+        },
+        "jump-fall": {
+          "x": 448,
+          "y": 320,
+          "w": 64,
+          "h": 64
+        }
+      }
+    },
+    {
+      "row": 6,
+      "id": "astronaut",
+      "name": "Astronaut",
+      "tier": "permanent",
+      "description": "White pressure suit, chest control panel, life-support pack with a whipping antenna.",
+      "palette": {
+        "skin": "#56a63a",
+        "top": "#e4e9ee",
+        "bottom": "#e4e9ee",
+        "foot": "#a5afb9",
+        "hand": "#cdd4dc"
+      },
+      "rect": {
+        "x": 0,
+        "y": 384,
+        "w": 512,
+        "h": 64
+      },
+      "frames": {
+        "run-1": {
+          "x": 0,
+          "y": 384,
+          "w": 64,
+          "h": 64
+        },
+        "run-2": {
+          "x": 64,
+          "y": 384,
+          "w": 64,
+          "h": 64
+        },
+        "run-3": {
+          "x": 128,
+          "y": 384,
+          "w": 64,
+          "h": 64
+        },
+        "run-4": {
+          "x": 192,
+          "y": 384,
+          "w": 64,
+          "h": 64
+        },
+        "duck-1": {
+          "x": 256,
+          "y": 384,
+          "w": 64,
+          "h": 64
+        },
+        "duck-2": {
+          "x": 320,
+          "y": 384,
+          "w": 64,
+          "h": 64
+        },
+        "jump-rise": {
+          "x": 384,
+          "y": 384,
+          "w": 64,
+          "h": 64
+        },
+        "jump-fall": {
+          "x": 448,
+          "y": 384,
+          "w": 64,
+          "h": 64
+        }
+      }
+    },
+    {
+      "row": 7,
+      "id": "viking",
+      "name": "Viking",
+      "tier": "permanent",
+      "description": "Steel horned helm, leather tunic, bare arms and a shaggy fur cloak.",
+      "palette": {
+        "skin": "#56a63a",
+        "top": "#6e4a2c",
+        "bottom": "#48525c",
+        "foot": "#3b2a1c"
+      },
+      "rect": {
+        "x": 0,
+        "y": 448,
+        "w": 512,
+        "h": 64
+      },
+      "frames": {
+        "run-1": {
+          "x": 0,
+          "y": 448,
+          "w": 64,
+          "h": 64
+        },
+        "run-2": {
+          "x": 64,
+          "y": 448,
+          "w": 64,
+          "h": 64
+        },
+        "run-3": {
+          "x": 128,
+          "y": 448,
+          "w": 64,
+          "h": 64
+        },
+        "run-4": {
+          "x": 192,
+          "y": 448,
+          "w": 64,
+          "h": 64
+        },
+        "duck-1": {
+          "x": 256,
+          "y": 448,
+          "w": 64,
+          "h": 64
+        },
+        "duck-2": {
+          "x": 320,
+          "y": 448,
+          "w": 64,
+          "h": 64
+        },
+        "jump-rise": {
+          "x": 384,
+          "y": 448,
+          "w": 64,
+          "h": 64
+        },
+        "jump-fall": {
+          "x": 448,
+          "y": 448,
+          "w": 64,
+          "h": 64
+        }
+      }
+    },
+    {
+      "row": 8,
+      "id": "wizard",
+      "name": "Wizard",
+      "tier": "permanent",
+      "description": "Indigo star robe and a tall floppy hat with a gold band whose tip sways.",
+      "palette": {
+        "skin": "#56a63a",
+        "top": "#2c3c8c",
+        "bottom": "#2c3c8c",
+        "foot": "#2c3c8c"
+      },
+      "rect": {
+        "x": 0,
+        "y": 512,
+        "w": 512,
+        "h": 64
+      },
+      "frames": {
+        "run-1": {
+          "x": 0,
+          "y": 512,
+          "w": 64,
+          "h": 64
+        },
+        "run-2": {
+          "x": 64,
+          "y": 512,
+          "w": 64,
+          "h": 64
+        },
+        "run-3": {
+          "x": 128,
+          "y": 512,
+          "w": 64,
+          "h": 64
+        },
+        "run-4": {
+          "x": 192,
+          "y": 512,
+          "w": 64,
+          "h": 64
+        },
+        "duck-1": {
+          "x": 256,
+          "y": 512,
+          "w": 64,
+          "h": 64
+        },
+        "duck-2": {
+          "x": 320,
+          "y": 512,
+          "w": 64,
+          "h": 64
+        },
+        "jump-rise": {
+          "x": 384,
+          "y": 512,
+          "w": 64,
+          "h": 64
+        },
+        "jump-fall": {
+          "x": 448,
+          "y": 512,
+          "w": 64,
+          "h": 64
+        }
+      }
+    },
+    {
+      "row": 9,
+      "id": "punk",
+      "name": "Punk",
+      "tier": "permanent",
+      "description": "Neon lime mohawk that bounces, studded black leather jacket, ripped jeans.",
+      "palette": {
+        "skin": "#56a63a",
+        "top": "#1b1b1d",
+        "bottom": "#2b3d70",
+        "foot": "#121214"
+      },
+      "rect": {
+        "x": 0,
+        "y": 576,
+        "w": 512,
+        "h": 64
+      },
+      "frames": {
+        "run-1": {
+          "x": 0,
+          "y": 576,
+          "w": 64,
+          "h": 64
+        },
+        "run-2": {
+          "x": 64,
+          "y": 576,
+          "w": 64,
+          "h": 64
+        },
+        "run-3": {
+          "x": 128,
+          "y": 576,
+          "w": 64,
+          "h": 64
+        },
+        "run-4": {
+          "x": 192,
+          "y": 576,
+          "w": 64,
+          "h": 64
+        },
+        "duck-1": {
+          "x": 256,
+          "y": 576,
+          "w": 64,
+          "h": 64
+        },
+        "duck-2": {
+          "x": 320,
+          "y": 576,
+          "w": 64,
+          "h": 64
+        },
+        "jump-rise": {
+          "x": 384,
+          "y": 576,
+          "w": 64,
+          "h": 64
+        },
+        "jump-fall": {
+          "x": 448,
+          "y": 576,
+          "w": 64,
+          "h": 64
+        }
+      }
+    },
+    {
+      "row": 10,
+      "id": "zombie",
+      "name": "Zombie",
+      "tier": "permanent",
+      "description": "Grey-green undead skin, stitched head, red pinprick eye, torn shirt with a trailing rag.",
+      "palette": {
+        "skin": "#8ea47c",
+        "top": "#6a5640",
+        "bottom": "#3c3f52",
+        "eyeW": "#ebe4a8",
+        "pupil": "#9a1f1f",
+        "mouth": "#3a2a2a",
+        "belly": "#b7c2a2"
+      },
+      "rect": {
+        "x": 0,
+        "y": 640,
+        "w": 512,
+        "h": 64
+      },
+      "frames": {
+        "run-1": {
+          "x": 0,
+          "y": 640,
+          "w": 64,
+          "h": 64
+        },
+        "run-2": {
+          "x": 64,
+          "y": 640,
+          "w": 64,
+          "h": 64
+        },
+        "run-3": {
+          "x": 128,
+          "y": 640,
+          "w": 64,
+          "h": 64
+        },
+        "run-4": {
+          "x": 192,
+          "y": 640,
+          "w": 64,
+          "h": 64
+        },
+        "duck-1": {
+          "x": 256,
+          "y": 640,
+          "w": 64,
+          "h": 64
+        },
+        "duck-2": {
+          "x": 320,
+          "y": 640,
+          "w": 64,
+          "h": 64
+        },
+        "jump-rise": {
+          "x": 384,
+          "y": 640,
+          "w": 64,
+          "h": 64
+        },
+        "jump-fall": {
+          "x": 448,
+          "y": 640,
+          "w": 64,
+          "h": 64
+        }
+      }
+    },
+    {
+      "row": 11,
+      "id": "pharaoh",
+      "name": "Pharaoh",
+      "tier": "permanent",
+      "description": "Gold-and-lapis striped headdress with a swaying lappet, jewelled collar, white linen.",
+      "palette": {
+        "skin": "#56a63a",
+        "top": "#ebe3c6",
+        "bottom": "#ebe3c6",
+        "foot": "#c89a32"
+      },
+      "rect": {
+        "x": 0,
+        "y": 704,
+        "w": 512,
+        "h": 64
+      },
+      "frames": {
+        "run-1": {
+          "x": 0,
+          "y": 704,
+          "w": 64,
+          "h": 64
+        },
+        "run-2": {
+          "x": 64,
+          "y": 704,
+          "w": 64,
+          "h": 64
+        },
+        "run-3": {
+          "x": 128,
+          "y": 704,
+          "w": 64,
+          "h": 64
+        },
+        "run-4": {
+          "x": 192,
+          "y": 704,
+          "w": 64,
+          "h": 64
+        },
+        "duck-1": {
+          "x": 256,
+          "y": 704,
+          "w": 64,
+          "h": 64
+        },
+        "duck-2": {
+          "x": 320,
+          "y": 704,
+          "w": 64,
+          "h": 64
+        },
+        "jump-rise": {
+          "x": 384,
+          "y": 704,
+          "w": 64,
+          "h": 64
+        },
+        "jump-fall": {
+          "x": 448,
+          "y": 704,
+          "w": 64,
+          "h": 64
+        }
+      }
+    },
+    {
+      "row": 12,
+      "id": "knight",
+      "name": "Knight",
+      "tier": "permanent",
+      "description": "Full steel helm with an eye slit, lime tabard with a gold stripe, and a streaming red plume.",
+      "palette": {
+        "skin": "#56a63a",
+        "top": "#9ba6b1",
+        "bottom": "#7a8591",
+        "foot": "#66717d",
+        "hand": "#8a95a1"
+      },
+      "rect": {
+        "x": 0,
+        "y": 768,
+        "w": 512,
+        "h": 64
+      },
+      "frames": {
+        "run-1": {
+          "x": 0,
+          "y": 768,
+          "w": 64,
+          "h": 64
+        },
+        "run-2": {
+          "x": 64,
+          "y": 768,
+          "w": 64,
+          "h": 64
+        },
+        "run-3": {
+          "x": 128,
+          "y": 768,
+          "w": 64,
+          "h": 64
+        },
+        "run-4": {
+          "x": 192,
+          "y": 768,
+          "w": 64,
+          "h": 64
+        },
+        "duck-1": {
+          "x": 256,
+          "y": 768,
+          "w": 64,
+          "h": 64
+        },
+        "duck-2": {
+          "x": 320,
+          "y": 768,
+          "w": 64,
+          "h": 64
+        },
+        "jump-rise": {
+          "x": 384,
+          "y": 768,
+          "w": 64,
+          "h": 64
+        },
+        "jump-fall": {
+          "x": 448,
+          "y": 768,
+          "w": 64,
+          "h": 64
+        }
+      }
+    },
+    {
+      "row": 13,
+      "id": "robot",
+      "name": "Robot",
+      "tier": "permanent",
+      "description": "Brushed-chrome plating, lime LED eye, chest status lights and a springy antenna.",
+      "palette": {
+        "skin": "#8b97a4",
+        "top": "#5c6874",
+        "bottom": "#5c6874",
+        "foot": "#3b4551",
+        "hand": "#8b97a4",
+        "eyeW": "#b8ff3c",
+        "pupil": "#0b120c",
+        "mouth": "#2b3440",
+        "belly": "#a9b3bd"
+      },
+      "rect": {
+        "x": 0,
+        "y": 832,
+        "w": 512,
+        "h": 64
+      },
+      "frames": {
+        "run-1": {
+          "x": 0,
+          "y": 832,
+          "w": 64,
+          "h": 64
+        },
+        "run-2": {
+          "x": 64,
+          "y": 832,
+          "w": 64,
+          "h": 64
+        },
+        "run-3": {
+          "x": 128,
+          "y": 832,
+          "w": 64,
+          "h": 64
+        },
+        "run-4": {
+          "x": 192,
+          "y": 832,
+          "w": 64,
+          "h": 64
+        },
+        "duck-1": {
+          "x": 256,
+          "y": 832,
+          "w": 64,
+          "h": 64
+        },
+        "duck-2": {
+          "x": 320,
+          "y": 832,
+          "w": 64,
+          "h": 64
+        },
+        "jump-rise": {
+          "x": 384,
+          "y": 832,
+          "w": 64,
+          "h": 64
+        },
+        "jump-fall": {
+          "x": 448,
+          "y": 832,
+          "w": 64,
+          "h": 64
+        }
+      }
+    },
+    {
+      "row": 14,
+      "id": "skater",
+      "name": "Skater",
+      "tier": "permanent",
+      "description": "Backwards cap, bright orange hoodie with a bouncing hood, jeans and white sneakers.",
+      "palette": {
+        "skin": "#56a63a",
+        "top": "#e8742a",
+        "bottom": "#3a5c8e",
+        "foot": "#f2f2f2"
+      },
+      "rect": {
+        "x": 0,
+        "y": 896,
+        "w": 512,
+        "h": 64
+      },
+      "frames": {
+        "run-1": {
+          "x": 0,
+          "y": 896,
+          "w": 64,
+          "h": 64
+        },
+        "run-2": {
+          "x": 64,
+          "y": 896,
+          "w": 64,
+          "h": 64
+        },
+        "run-3": {
+          "x": 128,
+          "y": 896,
+          "w": 64,
+          "h": 64
+        },
+        "run-4": {
+          "x": 192,
+          "y": 896,
+          "w": 64,
+          "h": 64
+        },
+        "duck-1": {
+          "x": 256,
+          "y": 896,
+          "w": 64,
+          "h": 64
+        },
+        "duck-2": {
+          "x": 320,
+          "y": 896,
+          "w": 64,
+          "h": 64
+        },
+        "jump-rise": {
+          "x": 384,
+          "y": 896,
+          "w": 64,
+          "h": 64
+        },
+        "jump-fall": {
+          "x": 448,
+          "y": 896,
+          "w": 64,
+          "h": 64
+        }
+      }
+    },
+    {
+      "row": 15,
+      "id": "magma",
+      "name": "Magma",
+      "tier": "permanent",
+      "description": "Basalt-black skin split by flickering lava cracks, molten eye and a crown of flame.",
+      "palette": {
+        "skin": "#3a2c28",
+        "top": "#3a2c28",
+        "bottom": "#2c2220",
+        "foot": "#2c2220",
+        "eyeW": "#ffd35a",
+        "pupil": "#c2290f",
+        "mouth": "#ff7a1a",
+        "belly": "#4a3630"
+      },
+      "rect": {
+        "x": 0,
+        "y": 960,
+        "w": 512,
+        "h": 64
+      },
+      "frames": {
+        "run-1": {
+          "x": 0,
+          "y": 960,
+          "w": 64,
+          "h": 64
+        },
+        "run-2": {
+          "x": 64,
+          "y": 960,
+          "w": 64,
+          "h": 64
+        },
+        "run-3": {
+          "x": 128,
+          "y": 960,
+          "w": 64,
+          "h": 64
+        },
+        "run-4": {
+          "x": 192,
+          "y": 960,
+          "w": 64,
+          "h": 64
+        },
+        "duck-1": {
+          "x": 256,
+          "y": 960,
+          "w": 64,
+          "h": 64
+        },
+        "duck-2": {
+          "x": 320,
+          "y": 960,
+          "w": 64,
+          "h": 64
+        },
+        "jump-rise": {
+          "x": 384,
+          "y": 960,
+          "w": 64,
+          "h": 64
+        },
+        "jump-fall": {
+          "x": 448,
+          "y": 960,
+          "w": 64,
+          "h": 64
+        }
+      }
+    },
+    {
+      "row": 16,
+      "id": "frost",
+      "name": "Frost",
+      "tier": "permanent",
+      "description": "Ice-blue skin, icicle crown, navy parka with fur trim and a long striped scarf.",
+      "palette": {
+        "skin": "#a6dcef",
+        "top": "#2f5f93",
+        "bottom": "#2f5f93",
+        "foot": "#e8f4fb",
+        "hand": "#e8f4fb",
+        "pupil": "#14324a",
+        "mouth": "#4a7a9a",
+        "belly": "#d8f0f8"
+      },
+      "rect": {
+        "x": 0,
+        "y": 1024,
+        "w": 512,
+        "h": 64
+      },
+      "frames": {
+        "run-1": {
+          "x": 0,
+          "y": 1024,
+          "w": 64,
+          "h": 64
+        },
+        "run-2": {
+          "x": 64,
+          "y": 1024,
+          "w": 64,
+          "h": 64
+        },
+        "run-3": {
+          "x": 128,
+          "y": 1024,
+          "w": 64,
+          "h": 64
+        },
+        "run-4": {
+          "x": 192,
+          "y": 1024,
+          "w": 64,
+          "h": 64
+        },
+        "duck-1": {
+          "x": 256,
+          "y": 1024,
+          "w": 64,
+          "h": 64
+        },
+        "duck-2": {
+          "x": 320,
+          "y": 1024,
+          "w": 64,
+          "h": 64
+        },
+        "jump-rise": {
+          "x": 384,
+          "y": 1024,
+          "w": 64,
+          "h": 64
+        },
+        "jump-fall": {
+          "x": 448,
+          "y": 1024,
+          "w": 64,
+          "h": 64
+        }
+      }
+    },
+    {
+      "row": 17,
+      "id": "phantom",
+      "name": "Phantom",
+      "tier": "permanent",
+      "description": "Pale spectral body, dark hollow eye with a lime glow and ghostly wisps trailing behind.",
+      "palette": {
+        "skin": "#c9d1e6",
+        "top": "#e3e9f6",
+        "bottom": "#e3e9f6",
+        "foot": "#c9d1e6",
+        "eyeW": "#20263a",
+        "pupil": "#8dff6a",
+        "glint": "#d8ffd0",
+        "mouth": "#7a80a0",
+        "belly": "#e8ecf6"
+      },
+      "rect": {
+        "x": 0,
+        "y": 1088,
+        "w": 512,
+        "h": 64
+      },
+      "frames": {
+        "run-1": {
+          "x": 0,
+          "y": 1088,
+          "w": 64,
+          "h": 64
+        },
+        "run-2": {
+          "x": 64,
+          "y": 1088,
+          "w": 64,
+          "h": 64
+        },
+        "run-3": {
+          "x": 128,
+          "y": 1088,
+          "w": 64,
+          "h": 64
+        },
+        "run-4": {
+          "x": 192,
+          "y": 1088,
+          "w": 64,
+          "h": 64
+        },
+        "duck-1": {
+          "x": 256,
+          "y": 1088,
+          "w": 64,
+          "h": 64
+        },
+        "duck-2": {
+          "x": 320,
+          "y": 1088,
+          "w": 64,
+          "h": 64
+        },
+        "jump-rise": {
+          "x": 384,
+          "y": 1088,
+          "w": 64,
+          "h": 64
+        },
+        "jump-fall": {
+          "x": 448,
+          "y": 1088,
+          "w": 64,
+          "h": 64
+        }
+      }
+    },
+    {
+      "row": 18,
+      "id": "diamond",
+      "name": "Diamond",
+      "tier": "permanent",
+      "description": "Faceted crystal-cyan skin with travelling sparkles and crystal shards along the back.",
+      "palette": {
+        "skin": "#62dcef",
+        "top": "#2f9fd1",
+        "bottom": "#24709f",
+        "foot": "#e9fbff",
+        "pupil": "#0b2a3a",
+        "mouth": "#1f6a80",
+        "belly": "#c8f6ff"
+      },
+      "rect": {
+        "x": 0,
+        "y": 1152,
+        "w": 512,
+        "h": 64
+      },
+      "frames": {
+        "run-1": {
+          "x": 0,
+          "y": 1152,
+          "w": 64,
+          "h": 64
+        },
+        "run-2": {
+          "x": 64,
+          "y": 1152,
+          "w": 64,
+          "h": 64
+        },
+        "run-3": {
+          "x": 128,
+          "y": 1152,
+          "w": 64,
+          "h": 64
+        },
+        "run-4": {
+          "x": 192,
+          "y": 1152,
+          "w": 64,
+          "h": 64
+        },
+        "duck-1": {
+          "x": 256,
+          "y": 1152,
+          "w": 64,
+          "h": 64
+        },
+        "duck-2": {
+          "x": 320,
+          "y": 1152,
+          "w": 64,
+          "h": 64
+        },
+        "jump-rise": {
+          "x": 384,
+          "y": 1152,
+          "w": 64,
+          "h": 64
+        },
+        "jump-fall": {
+          "x": 448,
+          "y": 1152,
+          "w": 64,
+          "h": 64
+        }
+      }
+    },
+    {
+      "row": 19,
+      "id": "tycoon",
+      "name": "Tycoon",
+      "tier": "permanent",
+      "description": "Black suit with flapping coat tails, lime tie, gold cufflink and dark shades.",
+      "palette": {
+        "skin": "#56a63a",
+        "top": "#1b1e26",
+        "bottom": "#1b1e26",
+        "foot": "#3e2615",
+        "eyeW": "#26332c",
+        "pupil": "#d8ffe0",
+        "glint": "#ffffff"
+      },
+      "rect": {
+        "x": 0,
+        "y": 1216,
+        "w": 512,
+        "h": 64
+      },
+      "frames": {
+        "run-1": {
+          "x": 0,
+          "y": 1216,
+          "w": 64,
+          "h": 64
+        },
+        "run-2": {
+          "x": 64,
+          "y": 1216,
+          "w": 64,
+          "h": 64
+        },
+        "run-3": {
+          "x": 128,
+          "y": 1216,
+          "w": 64,
+          "h": 64
+        },
+        "run-4": {
+          "x": 192,
+          "y": 1216,
+          "w": 64,
+          "h": 64
+        },
+        "duck-1": {
+          "x": 256,
+          "y": 1216,
+          "w": 64,
+          "h": 64
+        },
+        "duck-2": {
+          "x": 320,
+          "y": 1216,
+          "w": 64,
+          "h": 64
+        },
+        "jump-rise": {
+          "x": 384,
+          "y": 1216,
+          "w": 64,
+          "h": 64
+        },
+        "jump-fall": {
+          "x": 448,
+          "y": 1216,
+          "w": 64,
+          "h": 64
+        }
+      }
+    },
+    {
+      "row": 20,
+      "id": "samurai",
+      "name": "Samurai",
+      "tier": "permanent",
+      "description": "Red lacquered armour with gold lacing, dark kabuto with a gold crest and a bobbing topknot.",
+      "palette": {
+        "skin": "#56a63a",
+        "top": "#8c2020",
+        "bottom": "#22262f",
+        "foot": "#22262f"
+      },
+      "rect": {
+        "x": 0,
+        "y": 1280,
+        "w": 512,
+        "h": 64
+      },
+      "frames": {
+        "run-1": {
+          "x": 0,
+          "y": 1280,
+          "w": 64,
+          "h": 64
+        },
+        "run-2": {
+          "x": 64,
+          "y": 1280,
+          "w": 64,
+          "h": 64
+        },
+        "run-3": {
+          "x": 128,
+          "y": 1280,
+          "w": 64,
+          "h": 64
+        },
+        "run-4": {
+          "x": 192,
+          "y": 1280,
+          "w": 64,
+          "h": 64
+        },
+        "duck-1": {
+          "x": 256,
+          "y": 1280,
+          "w": 64,
+          "h": 64
+        },
+        "duck-2": {
+          "x": 320,
+          "y": 1280,
+          "w": 64,
+          "h": 64
+        },
+        "jump-rise": {
+          "x": 384,
+          "y": 1280,
+          "w": 64,
+          "h": 64
+        },
+        "jump-fall": {
+          "x": 448,
+          "y": 1280,
+          "w": 64,
+          "h": 64
+        }
+      }
+    },
+    {
+      "row": 21,
+      "id": "royal",
+      "name": "Royal",
+      "tier": "royal",
+      "description": "Gold crown with a lime gem and a crimson, gold-trimmed cape over a royal purple tunic.",
+      "perk": {
+        "extraLives": 1,
+        "distancePreserved": true,
+        "stacking": false,
+        "expires": "weekly, at the Sunday 20:00 UTC jackpot cycle boundary",
+        "disclosure": "Royal grants one extra life per game (distance is kept on revive). It does not stack and expires with the weekly cycle; repurchase is needed next week. Hitbox and physics are identical to every other skin."
+      },
+      "palette": {
+        "skin": "#56a63a",
+        "top": "#3b1656",
+        "bottom": "#21122f",
+        "foot": "#d9a62a"
+      },
+      "rect": {
+        "x": 0,
+        "y": 1344,
+        "w": 512,
+        "h": 64
+      },
+      "frames": {
+        "run-1": {
+          "x": 0,
+          "y": 1344,
+          "w": 64,
+          "h": 64
+        },
+        "run-2": {
+          "x": 64,
+          "y": 1344,
+          "w": 64,
+          "h": 64
+        },
+        "run-3": {
+          "x": 128,
+          "y": 1344,
+          "w": 64,
+          "h": 64
+        },
+        "run-4": {
+          "x": 192,
+          "y": 1344,
+          "w": 64,
+          "h": 64
+        },
+        "duck-1": {
+          "x": 256,
+          "y": 1344,
+          "w": 64,
+          "h": 64
+        },
+        "duck-2": {
+          "x": 320,
+          "y": 1344,
+          "w": 64,
+          "h": 64
+        },
+        "jump-rise": {
+          "x": 384,
+          "y": 1344,
+          "w": 64,
+          "h": 64
+        },
+        "jump-fall": {
+          "x": 448,
+          "y": 1344,
+          "w": 64,
+          "h": 64
+        }
+      }
+    }
+  ],
+  "license": {
+    "spdx": "LicenseRef-PEPE-RUN-Project-Asset",
+    "text": "Original artwork made for the PEPE RUN project and owned by it; use in PEPE RUN and its promotion is permitted. The project owner may replace this field with a public licence (for example CC-BY-4.0) when publishing the source.",
+    "thirdParty": "None. No external image, font, sprite sheet or AI-generated image was used.",
+    "trademarkNote": "The mascot is an original frog character drawn for this game, not a copy of any existing character artwork. Use of the \"Pepe\" name is part of the legal/eligibility review the project brief requires before paid play."
+  },
+  "provenance": {
+    "method": "Procedural pixel art: every pixel is computed by the editable source in media/characters/source (shared rig + per-skin palettes, details and cosmetics). No randomness; output is deterministic.",
+    "source": [
+      "source/rig.mjs",
+      "source/render.mjs",
+      "source/skins.mjs",
+      "source/effects.mjs",
+      "source/shop.mjs",
+      "source/build.mjs",
+      "source/png.mjs"
+    ],
+    "build": "node media/characters/source/build.mjs",
+    "check": "node media/characters/check.mjs",
+    "generator": "node v24.21.0",
+    "recovery": "Recovered from the imported editable character source after previous child 16ded40b-e21e-4b37-aeba-3049166e43dd was blocked with node create_image: runtime_error and delivered no commit. No new image order was placed; this does not mark that blocked child complete.",
+    "rightsOutstanding": "Project ownership and use of the PEPE RUN name/maskot remain subject to the legal eligibility and intellectual-property review before paid play."
+  }
+}

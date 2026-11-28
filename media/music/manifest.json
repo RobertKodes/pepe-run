@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "format": "audio/ogg; codecs=vorbis",
+  "fallbackGameplayTrack": "run",
+  "tracks": [
+    {
+      "id": "run",
+      "role": "gameplay",
+      "world": "lily-marsh",
+      "path": "run.ogg",
+      "bpm": 150,
+      "sampleRate": 44100,
+      "channels": 2,
+      "durationSamples": 1693440,
+      "durationSeconds": 38.4,
+      "loop": {
+        "startSample": 0,
+        "endSampleExclusive": 1693440,
+        "bars": 24
+      },
+      "targetMasterPeakDbfs": -6,
+      "vorbisQuality": 2,
+      "bytes": 417585,
+      "sha256": "69087c346f8fd13ddc0015d4cc771d95ec138c2efe4580cbdcdb0bdf036d54ff"
+    },
+    {
+      "id": "neon-rooftops",
+      "role": "gameplay",
+      "world": "neon-rooftops",
+      "path": "neon-rooftops.ogg",
+      "bpm": 165,
+      "sampleRate": 44100,
+      "channels": 2,
+      "durationSamples": 513164,
+      "durationSeconds": 11.636371882086168,
+      "loop": {
+        "startSample": 0,
+        "endSampleExclusive": 513164,
+        "bars": 8
+      },
+      "targetMasterPeakDbfs": -6,
+      "vorbisQuality": 2,
+      "bytes": 132691,
+      "sha256": "883465257d67f7e07f4db5dd946ba5b045e410c1fa1f92d12220e61fd1459534"
+    },
+    {
+      "id": "ruined-observatory",
+      "role": "gameplay",
+      "world": "ruined-observatory",
+      "path": "ruined-observatory.ogg",
+      "bpm": 138,
+      "sampleRate": 44100,
+      "channels": 2,
+      "durationSamples": 613565,
+      "durationSeconds": 13.913038548752834,
+      "loop": {
+        "startSample": 0,
+        "endSampleExclusive": 613565,
+        "bars": 8
+      },
+      "targetMasterPeakDbfs": -6,
+      "vorbisQuality": 2,
+      "bytes": 156150,
+      "sha256": "791752aef290d074a657ba8caea9b01f1fc399f130eb6a09cd801b2e2bfb0db5"
+    },
+    {
+      "id": "menu",
+      "role": "menu",
+      "path": "menu.ogg",
+      "bpm": 110,
+      "sampleRate": 44100,
+      "channels": 2,
+      "durationSamples": 384873,
+      "durationSeconds": 8.727278911564627,
+      "loop": {
+        "startSample": 0,
+        "endSampleExclusive": 384873,
+        "bars": 4
+      },
+      "targetMasterPeakDbfs": -9,
+      "vorbisQuality": 2,
+      "bytes": 103848,
+      "sha256": "3d77e6bce1906fc81c37497d093ffb7d08dd564688995b4015cf3d53b2f73310"
+    },
+    {
+      "id": "game-over",
+      "role": "game-over",
+      "path": "game-over.ogg",
+      "bpm": 120,
+      "sampleRate": 44100,
+      "channels": 2,
+      "durationSamples": 71663,
+      "durationSeconds": 1.6250113378684807,
+      "loop": null,
+      "targetMasterPeakDbfs": -9,
+      "vorbisQuality": 2,
+      "bytes": 16319,
+      "sha256": "fa9bee6a8c72cba9782c3d0c76e0607f4bba0add763de46b7cd51cc13c9043fe"
+    },
+    {
+      "id": "jackpot",
+      "role": "jackpot",
+      "path": "jackpot.ogg",
+      "bpm": 160,
+      "sampleRate": 44100,
+      "channels": 2,
+      "durationSamples": 95091,
+      "durationSeconds": 2.1562585034013604,
+      "loop": null,
+      "targetMasterPeakDbfs": -7,
+      "vorbisQuality": 2,
+      "bytes": 22363,
+      "sha256": "5bdf6ca20ea339c27d53f01dc96e6eb802366a801d1ccdfe6eb11f04583f0c96"
+    }
+  ]
+}

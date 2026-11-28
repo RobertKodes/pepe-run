@@ -1,0 +1,292 @@
+{
+  "schemaVersion": 2,
+  "image": "backgrounds.png",
+  "atlas": "backgrounds.png",
+  "width": 1280,
+  "height": 384,
+  "format": "PNG RGBA8",
+  "cellWidth": 320,
+  "cellHeight": 128,
+  "horizonY": 104,
+  "groundY": 104,
+  "coordinateOrigin": "top-left",
+  "coordinates": "top-left; rectangles use exclusive right and bottom",
+  "sampling": "nearest; no mipmaps; clamp to each rectangle; integer screen placement",
+  "layerOrder": [
+    "far",
+    "mid",
+    "near"
+  ],
+  "scrollRatios": {
+    "far": 0.12,
+    "mid": 0.38,
+    "near": 0.72
+  },
+  "groundStrip": {
+    "height": 24,
+    "drawAt": "top row on cell-local horizonY (104)",
+    "parallax": 1.0,
+    "order": "after near, before actors",
+    "alpha": "opaque",
+    "repeatX": true,
+    "periodPx": 320,
+    "metersPerTile": 6.4,
+    "metersPerTileBasis": "game/engine.mjs MM_PER_PX=20"
+  },
+  "tiling": {
+    "periodPx": 320,
+    "edgeColumns": "column 319 equals column 0 in every repeating rectangle"
+  },
+  "worldSelection": {
+    "rule": "world with the greatest startDistanceMeters <= distance; distances below 0 or non-finite select the first world",
+    "finalWorld": "ruined-observatory",
+    "finalWorldRetained": true,
+    "blendMeters": 6.4
+  },
+  "transition": {
+    "type": "visual-only",
+    "physicsChanges": false,
+    "policy": "ground: draw the transition strip as the first ground tile at or after the threshold, then destination ground tiles; far/mid/near: switch or crossfade over blendMeters; distances are art triggers, never collision triggers"
+  },
+  "scroll": "screenX = worldX - cameraX * parallax; wrap each 320px rectangle independently",
+  "worlds": [
+    {
+      "id": "lily-marsh",
+      "name": "Lily Marsh",
+      "startDistanceMeters": 0,
+      "suggestedStartMeters": 0,
+      "cells": {
+        "far": {
+          "x": 0,
+          "y": 0,
+          "width": 320,
+          "height": 128
+        },
+        "mid": {
+          "x": 320,
+          "y": 0,
+          "width": 320,
+          "height": 128
+        },
+        "near": {
+          "x": 640,
+          "y": 0,
+          "width": 320,
+          "height": 128
+        }
+      },
+      "layers": [
+        {
+          "id": "far",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 320,
+            "height": 128
+          },
+          "parallax": 0.12,
+          "alpha": "opaque",
+          "repeatX": true
+        },
+        {
+          "id": "mid",
+          "rect": {
+            "x": 320,
+            "y": 0,
+            "width": 320,
+            "height": 128
+          },
+          "parallax": 0.38,
+          "alpha": "binary transparent",
+          "repeatX": true
+        },
+        {
+          "id": "near",
+          "rect": {
+            "x": 640,
+            "y": 0,
+            "width": 320,
+            "height": 128
+          },
+          "parallax": 0.72,
+          "alpha": "binary transparent",
+          "repeatX": true
+        }
+      ],
+      "ground": {
+        "x": 960,
+        "y": 104,
+        "width": 320,
+        "height": 24
+      }
+    },
+    {
+      "id": "neon-rooftops",
+      "name": "Neon Rooftops",
+      "startDistanceMeters": 400,
+      "suggestedStartMeters": 400,
+      "cells": {
+        "far": {
+          "x": 0,
+          "y": 128,
+          "width": 320,
+          "height": 128
+        },
+        "mid": {
+          "x": 320,
+          "y": 128,
+          "width": 320,
+          "height": 128
+        },
+        "near": {
+          "x": 640,
+          "y": 128,
+          "width": 320,
+          "height": 128
+        }
+      },
+      "layers": [
+        {
+          "id": "far",
+          "rect": {
+            "x": 0,
+            "y": 128,
+            "width": 320,
+            "height": 128
+          },
+          "parallax": 0.12,
+          "alpha": "opaque",
+          "repeatX": true
+        },
+        {
+          "id": "mid",
+          "rect": {
+            "x": 320,
+            "y": 128,
+            "width": 320,
+            "height": 128
+          },
+          "parallax": 0.38,
+          "alpha": "binary transparent",
+          "repeatX": true
+        },
+        {
+          "id": "near",
+          "rect": {
+            "x": 640,
+            "y": 128,
+            "width": 320,
+            "height": 128
+          },
+          "parallax": 0.72,
+          "alpha": "binary transparent",
+          "repeatX": true
+        }
+      ],
+      "ground": {
+        "x": 960,
+        "y": 232,
+        "width": 320,
+        "height": 24
+      }
+    },
+    {
+      "id": "ruined-observatory",
+      "name": "Ruined Observatory",
+      "startDistanceMeters": 1000,
+      "suggestedStartMeters": 1000,
+      "cells": {
+        "far": {
+          "x": 0,
+          "y": 256,
+          "width": 320,
+          "height": 128
+        },
+        "mid": {
+          "x": 320,
+          "y": 256,
+          "width": 320,
+          "height": 128
+        },
+        "near": {
+          "x": 640,
+          "y": 256,
+          "width": 320,
+          "height": 128
+        }
+      },
+      "layers": [
+        {
+          "id": "far",
+          "rect": {
+            "x": 0,
+            "y": 256,
+            "width": 320,
+            "height": 128
+          },
+          "parallax": 0.12,
+          "alpha": "opaque",
+          "repeatX": true
+        },
+        {
+          "id": "mid",
+          "rect": {
+            "x": 320,
+            "y": 256,
+            "width": 320,
+            "height": 128
+          },
+          "parallax": 0.38,
+          "alpha": "binary transparent",
+          "repeatX": true
+        },
+        {
+          "id": "near",
+          "rect": {
+            "x": 640,
+            "y": 256,
+            "width": 320,
+            "height": 128
+          },
+          "parallax": 0.72,
+          "alpha": "binary transparent",
+          "repeatX": true
+        }
+      ],
+      "ground": {
+        "x": 960,
+        "y": 360,
+        "width": 320,
+        "height": 24
+      }
+    }
+  ],
+  "transitions": [
+    {
+      "id": "lily-marsh-to-neon-rooftops",
+      "to": "neon-rooftops",
+      "atDistanceMeters": 400,
+      "ground": {
+        "x": 960,
+        "y": 128,
+        "width": 320,
+        "height": 24
+      },
+      "layers": "switch far/mid/near to the destination world at atDistanceMeters, or crossfade them over blendMeters starting there; keep each layer's scroll phase",
+      "from": "lily-marsh"
+    },
+    {
+      "id": "neon-rooftops-to-ruined-observatory",
+      "to": "ruined-observatory",
+      "atDistanceMeters": 1000,
+      "ground": {
+        "x": 960,
+        "y": 256,
+        "width": 320,
+        "height": 24
+      },
+      "layers": "switch far/mid/near to the destination world at atDistanceMeters, or crossfade them over blendMeters starting there; keep each layer's scroll phase",
+      "from": "neon-rooftops"
+    }
+  ]
+}

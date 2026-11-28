@@ -1,0 +1,911 @@
+{
+  "schemaVersion": 2,
+  "image": "obstacles.png",
+  "size": {
+    "w": 256,
+    "h": 128
+  },
+  "cell": {
+    "w": 64,
+    "h": 64
+  },
+  "columns": 4,
+  "rows": 2,
+  "coordinateOrigin": "cell top-left, y down, pixels",
+  "collisionNote": "v1 sheet: solidBounds are the stable silhouette bounding box; superseded by atlas/kinds below, which match the engine rects exactly",
+  "obstacles": [
+    {
+      "id": "ground_hazard",
+      "row": 0,
+      "action": "jump",
+      "frameCount": 4,
+      "frameDurationsMs": [
+        120,
+        120,
+        120,
+        120
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "cell": {
+            "x": 0,
+            "y": 0,
+            "w": 64,
+            "h": 64
+          }
+        },
+        {
+          "index": 1,
+          "cell": {
+            "x": 64,
+            "y": 0,
+            "w": 64,
+            "h": 64
+          }
+        },
+        {
+          "index": 2,
+          "cell": {
+            "x": 128,
+            "y": 0,
+            "w": 64,
+            "h": 64
+          }
+        },
+        {
+          "index": 3,
+          "cell": {
+            "x": 192,
+            "y": 0,
+            "w": 64,
+            "h": 64
+          }
+        }
+      ],
+      "solidBounds": {
+        "x": 6,
+        "y": 25,
+        "w": 53,
+        "h": 37
+      },
+      "stableSilhouette": true,
+      "anchor": {
+        "name": "bottom-center",
+        "x": 32.5,
+        "y": 62,
+        "note": "align to simulation rect bottom-center (ground contact)"
+      }
+    },
+    {
+      "id": "overhead_gate",
+      "row": 1,
+      "action": "duck",
+      "frameCount": 4,
+      "frameDurationsMs": [
+        120,
+        120,
+        120,
+        120
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "cell": {
+            "x": 0,
+            "y": 64,
+            "w": 64,
+            "h": 64
+          }
+        },
+        {
+          "index": 1,
+          "cell": {
+            "x": 64,
+            "y": 64,
+            "w": 64,
+            "h": 64
+          }
+        },
+        {
+          "index": 2,
+          "cell": {
+            "x": 128,
+            "y": 64,
+            "w": 64,
+            "h": 64
+          }
+        },
+        {
+          "index": 3,
+          "cell": {
+            "x": 192,
+            "y": 64,
+            "w": 64,
+            "h": 64
+          }
+        }
+      ],
+      "solidBounds": {
+        "x": 3,
+        "y": 9,
+        "w": 58,
+        "h": 19
+      },
+      "stableSilhouette": true,
+      "anchor": {
+        "name": "top-center",
+        "x": 32,
+        "y": 9,
+        "note": "align to simulation rect top-center"
+      },
+      "safeGapBelow": {
+        "fromY": 28,
+        "toY": 61,
+        "h": 34,
+        "note": "cell pixels below solid art are empty; simulation clearance is set by the rect, art must not be lowered"
+      }
+    }
+  ],
+  "engine": {
+    "rulesVersion": "peperun-physics/2",
+    "source": "game/engine.mjs OBSTACLE_KINDS",
+    "kindCodes": [
+      "ground_small",
+      "ground_tall",
+      "ground_wide",
+      "overhead"
+    ],
+    "player": {
+      "widthPx": 32,
+      "standHeightPx": 44,
+      "duckHeightPx": 24
+    },
+    "physicsChanged": false
+  },
+  "atlas": {
+    "image": "obstacles-atlas.png",
+    "width": 698,
+    "height": 368,
+    "format": "PNG RGBA8, binary alpha (0 or 255)",
+    "gutterPx": 2,
+    "coordinateOrigin": "atlas top-left, y down, pixels",
+    "sampling": "nearest neighbour, imageSmoothingEnabled=false",
+    "layout": "one row per world (rows bottom-aligned); per row the kinds in kindCodes order, 4 frames each, separated by transparent gutters"
+  },
+  "render": {
+    "destRect": "x = RUNNER_FRONT_X + xPx, y = GROUND_Y - bottomPx - heightPx, w = widthPx, h = heightPx (logical px)",
+    "draw": "ctx.drawImage(atlas, r.x, r.y, r.w, r.h, x, y, r.w, r.h) with r = kinds[kind].variants[world].frames[frame].sourceRect",
+    "visualEqualsCollision": true,
+    "fallback": "if the atlas or a kind is missing, fill the dest rect (renderer fallback) - never guess another kind"
+  },
+  "worldSelection": {
+    "source": "media/backgrounds/backgrounds.json worlds[].startDistanceMeters (greatest start <= distance m, media/backgrounds/worlds.mjs)",
+    "worlds": [
+      {
+        "id": "lily-marsh",
+        "startDistanceMeters": 0,
+        "theme": "bramble thorn crates and violet sluice gate (v1 palette)"
+      },
+      {
+        "id": "neon-rooftops",
+        "startDistanceMeters": 400,
+        "theme": "electric vent stacks and hazard-striped billboard gantry"
+      },
+      {
+        "id": "ruined-observatory",
+        "startDistanceMeters": 1000,
+        "theme": "cracked rune stones and hanging brass lintel"
+      }
+    ]
+  },
+  "kinds": {
+    "ground_small": {
+      "widthPx": 24,
+      "heightPx": 30,
+      "bottomPx": 0,
+      "overhead": false,
+      "action": "jump",
+      "sourceSize": {
+        "w": 24,
+        "h": 30
+      },
+      "solidBounds": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 30
+      },
+      "anchor": {
+        "name": "bottom-left",
+        "x": 0,
+        "y": 30,
+        "worldXPx": "xPx (obstacle leading edge)",
+        "worldYPx": 0,
+        "note": "frame pixel (0,h) sits on the simulation rect corner (xPx, bottomPx); draw 1:1, never stretch or offset"
+      },
+      "frameCount": 4,
+      "frameDurationsMs": [
+        120,
+        120,
+        120,
+        120
+      ],
+      "loopMs": 480,
+      "loop": true,
+      "frameClock": "frame = floor(elapsedMs / 120) % 4 (cosmetic only; never affects simulation)",
+      "stableSilhouette": true,
+      "variants": {
+        "lily-marsh": {
+          "frames": [
+            {
+              "index": 0,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 2,
+                "y": 92,
+                "w": 24,
+                "h": 30
+              }
+            },
+            {
+              "index": 1,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 28,
+                "y": 92,
+                "w": 24,
+                "h": 30
+              }
+            },
+            {
+              "index": 2,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 54,
+                "y": 92,
+                "w": 24,
+                "h": 30
+              }
+            },
+            {
+              "index": 3,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 80,
+                "y": 92,
+                "w": 24,
+                "h": 30
+              }
+            }
+          ]
+        },
+        "neon-rooftops": {
+          "frames": [
+            {
+              "index": 0,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 2,
+                "y": 214,
+                "w": 24,
+                "h": 30
+              }
+            },
+            {
+              "index": 1,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 28,
+                "y": 214,
+                "w": 24,
+                "h": 30
+              }
+            },
+            {
+              "index": 2,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 54,
+                "y": 214,
+                "w": 24,
+                "h": 30
+              }
+            },
+            {
+              "index": 3,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 80,
+                "y": 214,
+                "w": 24,
+                "h": 30
+              }
+            }
+          ]
+        },
+        "ruined-observatory": {
+          "frames": [
+            {
+              "index": 0,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 2,
+                "y": 336,
+                "w": 24,
+                "h": 30
+              }
+            },
+            {
+              "index": 1,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 28,
+                "y": 336,
+                "w": 24,
+                "h": 30
+              }
+            },
+            {
+              "index": 2,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 54,
+                "y": 336,
+                "w": 24,
+                "h": 30
+              }
+            },
+            {
+              "index": 3,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 80,
+                "y": 336,
+                "w": 24,
+                "h": 30
+              }
+            }
+          ]
+        }
+      }
+    },
+    "ground_tall": {
+      "widthPx": 22,
+      "heightPx": 46,
+      "bottomPx": 0,
+      "overhead": false,
+      "action": "jump",
+      "sourceSize": {
+        "w": 22,
+        "h": 46
+      },
+      "solidBounds": {
+        "x": 0,
+        "y": 0,
+        "w": 22,
+        "h": 46
+      },
+      "anchor": {
+        "name": "bottom-left",
+        "x": 0,
+        "y": 46,
+        "worldXPx": "xPx (obstacle leading edge)",
+        "worldYPx": 0,
+        "note": "frame pixel (0,h) sits on the simulation rect corner (xPx, bottomPx); draw 1:1, never stretch or offset"
+      },
+      "frameCount": 4,
+      "frameDurationsMs": [
+        120,
+        120,
+        120,
+        120
+      ],
+      "loopMs": 480,
+      "loop": true,
+      "frameClock": "frame = floor(elapsedMs / 120) % 4 (cosmetic only; never affects simulation)",
+      "stableSilhouette": true,
+      "variants": {
+        "lily-marsh": {
+          "frames": [
+            {
+              "index": 0,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 106,
+                "y": 76,
+                "w": 22,
+                "h": 46
+              }
+            },
+            {
+              "index": 1,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 130,
+                "y": 76,
+                "w": 22,
+                "h": 46
+              }
+            },
+            {
+              "index": 2,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 154,
+                "y": 76,
+                "w": 22,
+                "h": 46
+              }
+            },
+            {
+              "index": 3,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 178,
+                "y": 76,
+                "w": 22,
+                "h": 46
+              }
+            }
+          ]
+        },
+        "neon-rooftops": {
+          "frames": [
+            {
+              "index": 0,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 106,
+                "y": 198,
+                "w": 22,
+                "h": 46
+              }
+            },
+            {
+              "index": 1,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 130,
+                "y": 198,
+                "w": 22,
+                "h": 46
+              }
+            },
+            {
+              "index": 2,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 154,
+                "y": 198,
+                "w": 22,
+                "h": 46
+              }
+            },
+            {
+              "index": 3,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 178,
+                "y": 198,
+                "w": 22,
+                "h": 46
+              }
+            }
+          ]
+        },
+        "ruined-observatory": {
+          "frames": [
+            {
+              "index": 0,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 106,
+                "y": 320,
+                "w": 22,
+                "h": 46
+              }
+            },
+            {
+              "index": 1,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 130,
+                "y": 320,
+                "w": 22,
+                "h": 46
+              }
+            },
+            {
+              "index": 2,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 154,
+                "y": 320,
+                "w": 22,
+                "h": 46
+              }
+            },
+            {
+              "index": 3,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 178,
+                "y": 320,
+                "w": 22,
+                "h": 46
+              }
+            }
+          ]
+        }
+      }
+    },
+    "ground_wide": {
+      "widthPx": 56,
+      "heightPx": 28,
+      "bottomPx": 0,
+      "overhead": false,
+      "action": "jump",
+      "sourceSize": {
+        "w": 56,
+        "h": 28
+      },
+      "solidBounds": {
+        "x": 0,
+        "y": 0,
+        "w": 56,
+        "h": 28
+      },
+      "anchor": {
+        "name": "bottom-left",
+        "x": 0,
+        "y": 28,
+        "worldXPx": "xPx (obstacle leading edge)",
+        "worldYPx": 0,
+        "note": "frame pixel (0,h) sits on the simulation rect corner (xPx, bottomPx); draw 1:1, never stretch or offset"
+      },
+      "frameCount": 4,
+      "frameDurationsMs": [
+        120,
+        120,
+        120,
+        120
+      ],
+      "loopMs": 480,
+      "loop": true,
+      "frameClock": "frame = floor(elapsedMs / 120) % 4 (cosmetic only; never affects simulation)",
+      "stableSilhouette": true,
+      "variants": {
+        "lily-marsh": {
+          "frames": [
+            {
+              "index": 0,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 202,
+                "y": 94,
+                "w": 56,
+                "h": 28
+              }
+            },
+            {
+              "index": 1,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 260,
+                "y": 94,
+                "w": 56,
+                "h": 28
+              }
+            },
+            {
+              "index": 2,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 318,
+                "y": 94,
+                "w": 56,
+                "h": 28
+              }
+            },
+            {
+              "index": 3,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 376,
+                "y": 94,
+                "w": 56,
+                "h": 28
+              }
+            }
+          ]
+        },
+        "neon-rooftops": {
+          "frames": [
+            {
+              "index": 0,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 202,
+                "y": 216,
+                "w": 56,
+                "h": 28
+              }
+            },
+            {
+              "index": 1,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 260,
+                "y": 216,
+                "w": 56,
+                "h": 28
+              }
+            },
+            {
+              "index": 2,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 318,
+                "y": 216,
+                "w": 56,
+                "h": 28
+              }
+            },
+            {
+              "index": 3,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 376,
+                "y": 216,
+                "w": 56,
+                "h": 28
+              }
+            }
+          ]
+        },
+        "ruined-observatory": {
+          "frames": [
+            {
+              "index": 0,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 202,
+                "y": 338,
+                "w": 56,
+                "h": 28
+              }
+            },
+            {
+              "index": 1,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 260,
+                "y": 338,
+                "w": 56,
+                "h": 28
+              }
+            },
+            {
+              "index": 2,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 318,
+                "y": 338,
+                "w": 56,
+                "h": 28
+              }
+            },
+            {
+              "index": 3,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 376,
+                "y": 338,
+                "w": 56,
+                "h": 28
+              }
+            }
+          ]
+        }
+      }
+    },
+    "overhead": {
+      "widthPx": 64,
+      "heightPx": 120,
+      "bottomPx": 30,
+      "overhead": true,
+      "action": "duck",
+      "sourceSize": {
+        "w": 64,
+        "h": 120
+      },
+      "solidBounds": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 120
+      },
+      "anchor": {
+        "name": "bottom-left",
+        "x": 0,
+        "y": 120,
+        "worldXPx": "xPx (obstacle leading edge)",
+        "worldYPx": 30,
+        "note": "frame pixel (0,h) sits on the simulation rect corner (xPx, bottomPx); draw 1:1, never stretch or offset"
+      },
+      "frameCount": 4,
+      "frameDurationsMs": [
+        120,
+        120,
+        120,
+        120
+      ],
+      "loopMs": 480,
+      "loop": true,
+      "frameClock": "frame = floor(elapsedMs / 120) % 4 (cosmetic only; never affects simulation)",
+      "stableSilhouette": true,
+      "variants": {
+        "lily-marsh": {
+          "frames": [
+            {
+              "index": 0,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 434,
+                "y": 2,
+                "w": 64,
+                "h": 120
+              }
+            },
+            {
+              "index": 1,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 500,
+                "y": 2,
+                "w": 64,
+                "h": 120
+              }
+            },
+            {
+              "index": 2,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 566,
+                "y": 2,
+                "w": 64,
+                "h": 120
+              }
+            },
+            {
+              "index": 3,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 632,
+                "y": 2,
+                "w": 64,
+                "h": 120
+              }
+            }
+          ]
+        },
+        "neon-rooftops": {
+          "frames": [
+            {
+              "index": 0,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 434,
+                "y": 124,
+                "w": 64,
+                "h": 120
+              }
+            },
+            {
+              "index": 1,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 500,
+                "y": 124,
+                "w": 64,
+                "h": 120
+              }
+            },
+            {
+              "index": 2,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 566,
+                "y": 124,
+                "w": 64,
+                "h": 120
+              }
+            },
+            {
+              "index": 3,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 632,
+                "y": 124,
+                "w": 64,
+                "h": 120
+              }
+            }
+          ]
+        },
+        "ruined-observatory": {
+          "frames": [
+            {
+              "index": 0,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 434,
+                "y": 246,
+                "w": 64,
+                "h": 120
+              }
+            },
+            {
+              "index": 1,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 500,
+                "y": 246,
+                "w": 64,
+                "h": 120
+              }
+            },
+            {
+              "index": 2,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 566,
+                "y": 246,
+                "w": 64,
+                "h": 120
+              }
+            },
+            {
+              "index": 3,
+              "durationMs": 120,
+              "sourceRect": {
+                "x": 632,
+                "y": 246,
+                "w": 64,
+                "h": 120
+              }
+            }
+          ]
+        }
+      },
+      "safeGap": {
+        "fromGroundPx": 0,
+        "toGroundPx": 30,
+        "heightPx": 30,
+        "artBottomRowInFrame": 119,
+        "artBottomWorldPx": 30,
+        "underLipRows": 6,
+        "duckHeightPx": 24,
+        "standHeightPx": 44,
+        "clearsDucking": true,
+        "blocksStanding": true,
+        "note": "the bottom opaque row is the exact underside of the collision rect; nothing is drawn in the 30 px gap"
+      }
+    }
+  },
+  "preview": {
+    "image": "obstacles-preview.png",
+    "width": 640,
+    "height": 1152,
+    "scale": 2,
+    "frame": 0,
+    "sceneXs": {
+      "ground_small": 24,
+      "ground_tall": 84,
+      "ground_wide": 140,
+      "overhead": 236
+    },
+    "groundY": 168
+  }
+}
