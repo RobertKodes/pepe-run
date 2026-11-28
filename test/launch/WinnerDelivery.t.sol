@@ -108,11 +108,16 @@ contract WinnerDeliveryTest is WinnerBase {
         require(token.balanceOf(alice) == a0 + pot && arcade.unpaid(alice) == 0 && arcade.liabilities() == 0, "paid");
     }
 
+    function test_DeliveryHelperIsSelfOnly() public {
+        WX.expectRevert(RunArcade.OnlySelf.selector);
+        arcade._deliverExact(mallory, 0);
+    }
+
     function _deferCase(uint8 mode) internal {
         uint256 pot = _win(mallory, 2);
         token.refuse(mallory, mode);
         VM.warp(arcade.epochEnd(EPOCH + 1));
-        uint256 owed = mode == 2 ? pot - pot / 2 : pot;
+        uint256 owed = pot;
         WX.expectEmit(true, true, false, true);
         emit PayoutDeferred(EPOCH, mallory, owed);
         arcade.settle();
@@ -124,11 +129,10 @@ contract WinnerDeliveryTest is WinnerBase {
         arcade.settle();
         require(arcade.nextUnsettledEpoch() == EPOCH + 2, "advances");
         // retry while still refused fails and keeps the record
-        if (mode != 2) {
-            WX.expectRevert(RunArcade.TokenTransferFailed.selector);
-            arcade.claim(mallory);
-            require(arcade.unpaid(mallory) == owed, "kept");
-        }
+        WX.expectRevert(RunArcade.TokenTransferFailed.selector);
+        arcade.claim(mallory);
+        require(arcade.unpaid(mallory) == owed, "kept");
+        require(token.balanceOf(address(arcade)) >= arcade.liabilities(), "claim rollback remains backed");
         token.refuse(address(0), 0);
         uint256 m0 = token.balanceOf(mallory);
         WX.expectEmit(true, false, false, true);
@@ -153,6 +157,37 @@ contract WinnerDeliveryTest is WinnerBase {
         _deferCase(2);
     }
 
+    function test_ShortDeliveryRollsBackAndNextWeekPaysWhilePaused() public {
+        uint256 oldId = _buy(mallory, 1, 0);
+        _submit(oldId, 7, keccak256("short old week"));
+        uint256 oldWinnerBefore = token.balanceOf(mallory);
+
+        VM.warp(arcade.epochStart(EPOCH + 1) + 3_600);
+        uint256 nextId = _buy(alice, 1, 0);
+        _submit(nextId, 9, keccak256("next week"));
+        uint256 nextWinnerBefore = token.balanceOf(alice);
+
+        token.refuse(mallory, 2);
+        VM.warp(arcade.epochEnd(EPOCH + 1));
+        arcade.settle();
+        require(arcade.nextUnsettledEpoch() == EPOCH + 1, "old week advances");
+        require(token.balanceOf(mallory) == oldWinnerBefore, "partial credit rolled back");
+        require(arcade.unpaid(mallory) == E / 2, "full old pot remains owed");
+        require(token.balanceOf(address(arcade)) == E && arcade.liabilities() == E, "both weeks funded");
+
+        arcade.setPurchasesPaused(true);
+        arcade.settle();
+        require(arcade.nextUnsettledEpoch() == EPOCH + 2, "next week settles");
+        require(token.balanceOf(alice) == nextWinnerBefore + E / 2, "next winner paid immediately");
+        require(arcade.unpaid(mallory) == E / 2 && arcade.liabilities() == E / 2, "old debt remains funded");
+
+        token.refuse(address(0), 0);
+        VM.prank(bob);
+        arcade.claim(mallory);
+        require(token.balanceOf(mallory) == oldWinnerBefore + E / 2, "permissionless claim while paused");
+        require(arcade.unpaid(mallory) == 0 && arcade.liabilities() == 0, "all liabilities cleared");
+    }
+
     function test_DonationAbsorbedButNotUnpaid() public {
         _win(mallory, 1);
         token.refuse(mallory, 0);
@@ -172,7 +207,7 @@ contract WinnerDeliveryTest is WinnerBase {
         VM.warp(arcade.epochEnd(EPOCH));
         VM.prank(caller);
         arcade.settle();
-        uint256 owed = mode == 2 ? pot - pot / 2 : pot;
+        uint256 owed = pot;
         require(arcade.unpaid(mallory) == owed && arcade.liabilities() == owed, "exact");
         token.refuse(address(0), 0);
         uint256 m0 = token.balanceOf(mallory);

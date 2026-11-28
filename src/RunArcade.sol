@@ -155,6 +155,7 @@ contract RunArcade {
     error RolesAlreadyConfigured();
     error RolesNotConfigured();
     error PurchasesPaused();
+    error OnlySelf();
 
     modifier nonReentrant() {
         if (_lock != 1) revert Reentrancy();
@@ -325,6 +326,8 @@ contract RunArcade {
         uint256 payerBefore = IMD.balanceOf(payer);
         uint256 supplyBefore = IMD.totalSupply();
 
+        // purchase holds the reentrancy lock; retain these before/after snapshots to reject taxed tokens.
+        // slither-disable-next-line reentrancy-balance
         _call(abi.encodeCall(IArcadeToken.transferFrom, (payer, address(this), price)));
         if (
             IMD.balanceOf(address(this)) != balanceBefore + price || payerBefore < price
@@ -332,6 +335,8 @@ contract RunArcade {
         ) revert TokenTransferFailed();
         if (IMD.totalSupply() != supplyBefore) revert TokenSupplyChanged();
 
+        // The same lock covers both split transfers; the real balance delta is part of the accounting invariant.
+        // slither-disable-next-line reentrancy-balance
         _call(abi.encodeCall(IArcadeToken.transfer, (SINK, sunk)));
         if (IMD.balanceOf(address(this)) != balanceBefore + price - sunk) revert TokenTransferFailed();
         if (IMD.totalSupply() != supplyBefore) revert TokenSupplyChanged();
@@ -402,20 +407,34 @@ contract RunArcade {
         emit WeekSettled(epoch, w.bestEntryId, winner, amount);
         if (amount == 0) return epoch;
         // CR-05: a failed or inexact payout never stalls the queue; the unpaid remainder stays a liability.
-        uint256 bal0 = IMD.balanceOf(address(this));
-        uint256 win0 = IMD.balanceOf(winner);
-        (bool ok, bytes memory ret) = address(IMD).call(abi.encodeCall(IArcadeToken.transfer, (winner, amount)));
-        ok = ok && (ret.length == 0 || (ret.length == 32 && abi.decode(ret, (uint256)) == 1));
-        uint256 bal1 = IMD.balanceOf(address(this));
-        uint256 sent = bal1 < bal0 ? bal0 - bal1 : 0;
-        if (sent > amount) sent = amount;
-        liabilities -= sent;
-        if (ok && sent == amount && IMD.balanceOf(winner) == win0 + amount) return epoch;
-        uint256 owed = amount - sent;
-        if (owed != 0) {
-            unpaid[winner] += owed;
-            emit PayoutDeferred(epoch, winner, owed);
+        // Effects before interactions keep the pot accounted out while the token executes. If
+        // delivery is false, reverts, or changes either balance by the wrong amount, the isolated
+        // self-call rolls back the token operation and the full liability is restored below.
+        liabilities -= amount;
+        try this._deliverExact(winner, amount) {
+            return epoch;
+        } catch {
+            unpaid[winner] += amount;
+            liabilities += amount;
+            emit PayoutDeferred(epoch, winner, amount);
         }
+    }
+
+    /// @dev The self-call gives settlement a rollback boundary for a failed or inexact IMD payment.
+    ///      Only this contract can invoke it; callers cannot bypass purchase, claim, or settlement rules.
+    function _deliverExact(address winner, uint256 amount) external {
+        if (msg.sender != address(this)) revert OnlySelf();
+        uint256 arcadeBefore = IMD.balanceOf(address(this));
+        uint256 winnerBefore = IMD.balanceOf(winner);
+        // Only settlement can self-call here, while settle holds nonReentrant; exact deltas detect short credit.
+        // slither-disable-next-line reentrancy-balance
+        _call(abi.encodeCall(IArcadeToken.transfer, (winner, amount)));
+        uint256 arcadeAfter = IMD.balanceOf(address(this));
+        uint256 winnerAfter = IMD.balanceOf(winner);
+        if (
+            arcadeAfter > arcadeBefore || arcadeBefore - arcadeAfter != amount || winnerAfter < winnerBefore
+                || winnerAfter - winnerBefore != amount
+        ) revert TokenTransferFailed();
     }
 
     /// @notice Permissionless retry of a deferred payout; pays exactly the recorded amount to `winner` only.
@@ -426,6 +445,8 @@ contract RunArcade {
         liabilities -= amount;
         uint256 bal0 = IMD.balanceOf(address(this));
         uint256 win0 = IMD.balanceOf(winner);
+        // claim holds nonReentrant; these snapshots ensure a claim cannot clear more than delivered.
+        // slither-disable-next-line reentrancy-balance
         _call(abi.encodeCall(IArcadeToken.transfer, (winner, amount)));
         if (IMD.balanceOf(address(this)) + amount != bal0 || IMD.balanceOf(winner) != win0 + amount) {
             revert TokenTransferFailed();
