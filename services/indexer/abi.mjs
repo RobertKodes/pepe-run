@@ -30,6 +30,10 @@ export const RUN_ARCADE_EVENTS = Object.freeze([
   ev('WeekSettled', [['uint256', 'epoch', 1], ['uint256', 'winnerEntryId', 1], ['address', 'winner', 1], ['uint256', 'amount']]),
   ev('JackpotRolledOver', [['uint256', 'fromEpoch', 1], ['uint256', 'toEpoch', 1], ['uint256', 'amount']]),
   ev('DonationAbsorbed', [['uint256', 'epoch', 1], ['uint256', 'amount']]),
+  ev('RolesConfigured', [['address', 'admissionAuthority', 1], ['address', 'scoreAuthority', 1], ['address', 'replayVerifier', 1]]),
+  ev('PurchasesPausedSet', [['bool', 'paused']]),
+  ev('PayoutDeferred', [['uint256', 'epoch', 1], ['address', 'winner', 1], ['uint256', 'amount']]),
+  ev('PayoutClaimed', [['address', 'winner', 1], ['uint256', 'amount']]),
 ]);
 
 const fn = (name, inputs, outputs) => ({ type: 'function', name, stateMutability: 'view',
@@ -47,6 +51,8 @@ export const RUN_ARCADE_FUNCTIONS = Object.freeze([
   fn('liabilities', [], [['uint256', '']]),
   fn('skinMask', [['address', '']], [['uint256', '']]), fn('royalEpochPlusOne', [['address', '']], [['uint256', '']]),
   fn('nonceUsed', [['address', ''], ['uint256', '']], [['bool', '']]),
+  fn('owner', [], [['address', '']]), fn('rolesConfigured', [], [['bool', '']]), fn('purchasesPaused', [], [['bool', '']]),
+  fn('unpaid', [['address', '']], [['uint256', '']]),
   { ...fn('entryOf', [['uint256', 'entryId']], []), outputs: [{ name: '', type: 'tuple', components: ENTRY_TUPLE.map(([type, name]) => ({ name, type })) }] },
   { ...fn('weekOf', [['uint256', 'epoch']], []), outputs: [{ name: '', type: 'tuple', components: WEEK_TUPLE.map(([type, name]) => ({ name, type })) }] },
   { type: 'function', name: 'purchase', stateMutability: 'nonpayable',

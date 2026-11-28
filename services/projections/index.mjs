@@ -4,7 +4,7 @@ import { canonicalJSON, sessionIdOf } from '../../backend/protocol/hashing.mjs';
 import { epochOf, epochWindow } from '../../backend/protocol/schedule.mjs';
 import { ACHIEVEMENTS, ACHIEVEMENT_VERSION, awardsForRun } from '../../shared/achievements/index.mjs';
 import { createIndexerSource } from './source.mjs';
-import { reduceEvent, emptyWeek, emptyProfile } from './reducer.mjs';
+import { reduceEvent, emptyWeek, emptyProfile, emptyLaunchStatus, emptyUnpaid } from './reducer.mjs';
 import { fail, uint, integer, walletOf, hashOf, epochOfInput, pageLimit, keys } from './validation.mjs';
 import { checkRecovery } from '../../backend/store/canonical.mjs';
 
@@ -226,6 +226,18 @@ export class Projections {
     return this.#view(({ now, pin }) => ({ currentWeek: this.#week(String(epochOf(now)), now), tokenUnit: pin.unit,
       arcade: this.#get('total', 'arcade') ?? { purchases: 0, sinkContribution: '0', jackpotContribution: '0', developerContribution: '0' },
       sink: '0x000000000000000000000000000000000000dEaD', sinkSource: 'RunArcade.Distributed', sinkDisclosure: SINK_DISCLOSURE }));
+  }
+  /** rolesConfigured, purchasesPaused, the three configured role addresses, and the burn-tracker sink total
+   * (the running sum of every Distributed log's `burned` field for this deployment). */
+  launchStatus() {
+    return this.#view(() => ({ ...(this.#get('config', 'launch') ?? emptyLaunchStatus()),
+      sinkTotal: (this.#get('total', 'arcade') ?? { sinkContribution: '0' }).sinkContribution,
+      sinkSource: 'RunArcade.Distributed', sinkDisclosure: SINK_DISCLOSURE }));
+  }
+  /** Unpaid balance, lifetime deferred and lifetime claimed amounts for one wallet. */
+  unpaid(wallet) {
+    wallet = walletOf(wallet);
+    return this.#view(() => { const u = this.#get('unpaid', wallet) ?? emptyUnpaid(wallet); return { wallet: u.wallet, unpaid: u.unpaid, deferred: u.deferred, claimed: u.claimed }; });
   }
   leaderboard(epoch, { after = null, limit, snapshot, finality = 'finalized' } = {}) {
     epochOfInput(epoch); const n = pageLimit(limit);

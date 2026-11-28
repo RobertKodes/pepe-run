@@ -61,6 +61,13 @@ halts if a log breaks it.
 | `seed_releases` | Permanent exposure intent, committed before custody opens. |
 | `recoveries`, `recovery_acks` | Content-addressed recovery payloads and each sink's durable revoke/complete acknowledgements. |
 | `orphaned_logs`, `replay_quarantines` | Historical log proof and permanent replay exclusions, retained across rollback. |
+| `roles` | The once-only `RolesConfigured` log: the three configured role addresses and their proof coordinates. |
+| `pause_events` | Every `PurchasesPausedSet` log, in order; the latest row by block/log order is the current paused state. |
+| `payout_deferrals`, `payout_claims` | Every `PayoutDeferred` and `PayoutClaimed` log. A wallet's unpaid balance is `sum(payout_deferrals.amount) - sum(payout_claims.amount)` for that `winner`. |
+
+`migrations/004_launch_events.sql` adds the four tables above for RunArcade's launch-safety extension
+(`configureRoles`, `setPurchasesPaused`, deferred/claimed payouts). They roll back on reorg exactly like
+every other projection table: `#rollback` deletes rows with `block_number` above the fork point.
 
 Each page (at most `pageBlocks` blocks) commits its logs, projections, outbox items and cursor in one SQLite
 transaction. A crash therefore resumes from the last committed page. If a provider rejects a range, or
@@ -126,7 +133,12 @@ await indexer.syncOnce();       // -> {head, cursor, pages, logs, caughtUp, reor
 ### Read models
 
 - `readModels` provides `entry`, `entriesByWallet`, `entriesByEpoch`, `inventory`, `week`, `leaderboard`
-  (distance descending, then lower entry ID), `settlements`, `reorgs` and `status`.
+  (distance descending, then lower entry ID), `settlements`, `reorgs`, `status`, `launchStatus` and `unpaid`.
+- `launchStatus()` returns `{rolesConfigured, admissionAuthority, scoreAuthority, replayVerifier, purchasesPaused}`,
+  derived from the indexed `RolesConfigured` log (`rolesConfigured:false` and null addresses before it lands)
+  and the most recent `PurchasesPausedSet` log (`purchasesPaused:false` before any log lands).
+- `unpaid(wallet)` returns `{wallet, unpaid, deferred, claimed}`: `deferred` and `claimed` are the lifetime
+  sums of that wallet's indexed `PayoutDeferred.amount` and `PayoutClaimed.amount`; `unpaid` is their difference.
 - Every read returns `{status:'ok'|'stale'|'unavailable', asOf, data}`. Before the first successful sync in a
   process, `data` is `null`, so an outage never looks like an empty inventory or a zero balance. After a
   failed sync, partial catch-up or `staleAfterMs`, indexed data is returned marked `stale`.

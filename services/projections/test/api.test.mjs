@@ -13,7 +13,8 @@ test('all public read endpoints are mounted through the real API contract; paid 
   const f = await fixture(t); game(f.chain); f.chain.mine(); await f.sync();
   const api = createProjectionApi({ projections: f.projections, indexer: f.indexer, allowedOrigins: [ORIGIN] }); t.after(() => api.close());
   const bodies = { leaderboard: { epoch: String(EPOCH) }, week: { epoch: String(EPOCH) }, jackpot: {}, hallOfFame: {}, history: {},
-    profile: { wallet: alice }, inventory: { wallet: alice }, achievements: { wallet: alice }, entriesByWallet: { wallet: alice }, entry: { entryId: '1' } };
+    profile: { wallet: alice }, inventory: { wallet: alice }, achievements: { wallet: alice }, entriesByWallet: { wallet: alice }, entry: { entryId: '1' },
+    launchStatus: {}, unpaid: { wallet: alice } };
   for (const [path, operation] of Object.entries(READ_ENDPOINTS)) {
     const response = await call(api, path, bodies[operation]);
     assert.equal(response.status, 200, path + ': ' + response.body);

@@ -14,6 +14,8 @@ export const READ_ENDPOINTS = Object.freeze({
   '/v1/projections/achievements': 'achievements',
   '/v1/projections/entries': 'entriesByWallet',
   '/v1/projections/entry': 'entry',
+  '/v1/projections/launch-status': 'launchStatus',
+  '/v1/projections/unpaid': 'unpaid',
 });
 const HEADERS = Object.freeze({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store',
   'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'content-security-policy': "default-src 'none'; frame-ancestors 'none'" });
@@ -40,7 +42,8 @@ export function validateRead(operation, body) {
     }
   } else if (operation === 'week') { keys(body, ['epoch'], ['epoch']); epochOfInput(body.epoch); }
   else if (operation === 'jackpot') keys(body, []);
-  else if (['profile', 'inventory', 'achievements'].includes(operation)) { keys(body, ['wallet'], ['wallet']); walletOf(body.wallet); }
+  else if (operation === 'launchStatus') keys(body, []);
+  else if (['profile', 'inventory', 'achievements', 'unpaid'].includes(operation)) { keys(body, ['wallet'], ['wallet']); walletOf(body.wallet); }
   else if (operation === 'entry') { keys(body, ['entryId'], ['entryId']); uint(body.entryId, Number.MAX_SAFE_INTEGER, 1); }
   else if (operation === 'entriesByWallet') {
     keys(body, ['wallet', ...page], ['wallet']); walletOf(body.wallet); if (body.after !== undefined) integer(body.after);
@@ -95,7 +98,7 @@ export function mountProjectionReads(api, { projections, allowedOrigins = [] } =
           if (operation === 'leaderboard') value = projections.leaderboard(body.epoch, body);
           else if (operation === 'week') value = projections.week(body.epoch);
           else if (operation === 'entriesByWallet') value = projections.entriesByWallet(body.wallet, body);
-          else if (['profile', 'inventory', 'achievements'].includes(operation)) value = projections[operation](body.wallet);
+          else if (['profile', 'inventory', 'achievements', 'unpaid'].includes(operation)) value = projections[operation](body.wallet);
           else if (operation === 'entry') value = projections.entry(body.entryId);
           else value = projections[operation](body);
         }

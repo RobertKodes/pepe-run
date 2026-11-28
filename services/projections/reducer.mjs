@@ -6,6 +6,9 @@ export const emptyWeek = epoch => ({ epoch: String(epoch), purchases: 0, scoredR
   pot: '0', leader: null, settlement: null });
 export const emptyProfile = wallet => ({ wallet, purchases: 0, entries: 0, scoredRuns: 0, best: null,
   sinkContribution: '0', jackpotContribution: '0', developerContribution: '0', wins: 0, winnings: '0' });
+export const emptyLaunchStatus = () => ({ rolesConfigured: false, admissionAuthority: null, scoreAuthority: null,
+  replayVerifier: null, purchasesPaused: false });
+export const emptyUnpaid = wallet => ({ wallet, unpaid: '0', deferred: '0', claimed: '0', pending: [] });
 const add = (a, b) => (BigInt(a) + BigInt(b)).toString();
 const coords = e => ({ eventId: e.id, txHash: e.txHash, logIndex: e.logIndex, blockNumber: e.blockNumber, blockHash: e.blockHash });
 const requireFact = condition => { if (!condition) fail('SOURCE_INVARIANT'); };
@@ -82,10 +85,53 @@ export function reduceEvent(e, { get, set, distributionOwner }) {
       const settlement = { epoch, kind: won ? 'won' : 'rolled', amount: a.amount,
         winnerEntryId: won ? a.winnerEntryId : null, winner: won ? a.winner : null,
         distanceMeters: won ? w.leader.distanceMeters : null, royal: won ? w.leader.royal : null,
-        toEpoch: won ? null : a.toEpoch, payoutShareBps: 10000, ...proof };
+        toEpoch: won ? null : a.toEpoch, payoutShareBps: 10000, payoutStatus: won ? 'paid' : null, ...proof };
       w.pot = '0'; w.settlement = settlement; putWeek(w); set('settlement', epoch, settlement);
       if (won) { const p = profile(a.winner); p.wins++; p.winnings = add(p.winnings, a.amount); putProfile(p); }
       else { const next = week(a.toEpoch); requireFact(!next.settlement); next.rolledIn = add(next.rolledIn, a.amount); next.pot = add(next.pot, a.amount); putWeek(next); }
+      break;
+    }
+    case 'RolesConfigured': {
+      const status = get('config', 'launch') ?? emptyLaunchStatus();
+      requireFact(!status.rolesConfigured);
+      set('config', 'launch', { ...status, rolesConfigured: true, admissionAuthority: a.admissionAuthority,
+        scoreAuthority: a.scoreAuthority, replayVerifier: a.replayVerifier, rolesConfiguredAt: proof });
+      break;
+    }
+    case 'PurchasesPausedSet': {
+      const status = get('config', 'launch') ?? emptyLaunchStatus();
+      set('config', 'launch', { ...status, purchasesPaused: a.paused, purchasesPausedAt: proof });
+      break;
+    }
+    case 'PayoutDeferred': {
+      const w = week(a.epoch);
+      requireFact(w.settlement && w.settlement.kind === 'won' && w.settlement.winner === a.winner && w.settlement.amount === a.amount);
+      w.settlement = { ...w.settlement, payoutStatus: 'deferred' }; putWeek(w); set('settlement', a.epoch, w.settlement);
+      const u = get('unpaid', a.winner) ?? emptyUnpaid(a.winner);
+      u.unpaid = add(u.unpaid, a.amount); u.deferred = add(u.deferred, a.amount);
+      u.pending = [...u.pending, { epoch: a.epoch, remaining: a.amount }];
+      set('unpaid', a.winner, u);
+      break;
+    }
+    case 'PayoutClaimed': {
+      const u = get('unpaid', a.winner);
+      requireFact(u && BigInt(u.unpaid) >= BigInt(a.amount));
+      let remaining = BigInt(a.amount);
+      const pending = u.pending.map(entry => ({ ...entry }));
+      for (const entry of pending) {
+        if (remaining <= 0n) break;
+        const available = BigInt(entry.remaining), take = available < remaining ? available : remaining;
+        entry.remaining = (available - take).toString(); remaining -= take;
+        if (entry.remaining === '0') {
+          const w = week(entry.epoch);
+          if (w.settlement && w.settlement.winner === a.winner) {
+            w.settlement = { ...w.settlement, payoutStatus: 'claimed' }; putWeek(w); set('settlement', entry.epoch, w.settlement);
+          }
+        }
+      }
+      requireFact(remaining === 0n);
+      set('unpaid', a.winner, { ...u, unpaid: (BigInt(u.unpaid) - BigInt(a.amount)).toString(),
+        claimed: add(u.claimed, a.amount), pending: pending.filter(entry => entry.remaining !== '0') });
       break;
     }
     default: fail('UNSUPPORTED_EVENT');

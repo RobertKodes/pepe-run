@@ -69,6 +69,12 @@ export class FakeChain {
       ? ['WeekSettled', { epoch, winnerEntryId, winner, amount }] : ['JackpotRolledOver', { fromEpoch: epoch, toEpoch: BigInt(epoch) + 1n, amount }]]);
   }
   donation({ epoch, amount }) { return this.#tx(testAddress('relay'), this.arcade, '0x', [['DonationAbsorbed', { epoch, amount }]]); }
+  configureRoles({ admissionAuthority, scoreAuthority, replayVerifier }) {
+    return this.#tx(testAddress('owner'), this.arcade, '0x', [['RolesConfigured', { admissionAuthority, scoreAuthority, replayVerifier }]]);
+  }
+  setPurchasesPaused({ paused }) { return this.#tx(testAddress('owner'), this.arcade, '0x', [['PurchasesPausedSet', { paused }]]); }
+  deferPayout({ epoch, winner, amount }) { return this.#tx(testAddress('relay'), this.arcade, '0x', [['PayoutDeferred', { epoch, winner, amount }]]); }
+  claimPayout({ winner, amount }) { return this.#tx(testAddress('relay'), this.arcade, '0x', [['PayoutClaimed', { winner, amount }]]); }
 
   // ---------------------------------------------------------------- state
   #byHash(h) { const b = this.blocks.find(b => b.hash === h); if (!b) throw rpcErr(-32000, 'header not found'); return b; }

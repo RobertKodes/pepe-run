@@ -497,6 +497,18 @@ export class ChainIndexer {
         amount: a.amount, winnerEntryId: a.winnerEntryId ?? null, winner: a.winner ?? null, toEpoch: a.toEpoch ?? null, projectionAgrees: agrees } }, l.blockNumber);
     } else if (f.kind === 'DonationAbsorbed') {
       this.#run('INSERT INTO donations VALUES (?,?,?,?,?,?,?)', lid(l), a.epoch, a.amount, ...this.#coords(l));
+    } else if (f.kind === 'RolesConfigured') {
+      if (this.#get('SELECT 1 FROM roles WHERE id=1')) fail('INVARIANT_VIOLATION', 'roles configured more than once');
+      this.#run('INSERT INTO roles VALUES (1,?,?,?,?,?,?,?)', a.admissionAuthority, a.scoreAuthority, a.replayVerifier, ...this.#coords(l));
+    } else if (f.kind === 'PurchasesPausedSet') {
+      this.#run('INSERT INTO pause_events VALUES (?,?,?,?,?,?)', lid(l), +a.paused, ...this.#coords(l));
+    } else if (f.kind === 'PayoutDeferred') {
+      this.#run('INSERT INTO payout_deferrals VALUES (?,?,?,?,?,?,?,?)', lid(l), a.epoch, a.winner, a.amount, ...this.#coords(l));
+    } else if (f.kind === 'PayoutClaimed') {
+      const deferred = this.#all('SELECT amount FROM payout_deferrals WHERE winner=?', a.winner).reduce((s, r) => s + BigInt(r.amount), 0n);
+      const claimed = this.#all('SELECT amount FROM payout_claims WHERE winner=?', a.winner).reduce((s, r) => s + BigInt(r.amount), 0n);
+      if (BigInt(a.amount) > deferred - claimed) fail('INVARIANT_VIOLATION', 'claim exceeds the indexed unpaid balance');
+      this.#run('INSERT INTO payout_claims VALUES (?,?,?,?,?,?,?)', lid(l), a.winner, a.amount, ...this.#coords(l));
     } else fail('DECODE_FAILED', f.kind);
   }
 
@@ -543,7 +555,8 @@ export class ChainIndexer {
         Number(e.entryId), e.seedCommitment, e.digest, recovery.id);
       const affected = { entries: entries.map(e => e.entryKey), admissions: admissions.map(a => a.digest),
         settlements: settlements.map(s => s.epoch), logs: this.#get('SELECT COUNT(*) AS n FROM logs WHERE block_number>?', fork.number).n };
-      for (const t of ['entries','admissions','skins','royals','distributions','scores','settlements','donations','logs','blocks']) {
+      for (const t of ['entries','admissions','skins','royals','distributions','scores','settlements','donations',
+        'roles','pause_events','payout_deferrals','payout_claims','logs','blocks']) {
         this.#run(`DELETE FROM ${t} WHERE ${t === 'blocks' ? 'number' : 'block_number'} > ?`, fork.number);
       }
       this.#run("UPDATE outbox SET status='cancelled',updated_at=? WHERE kind<>'reorg' AND block_number>?", now, fork.number);
@@ -790,6 +803,20 @@ export class ChainIndexer {
       settlements: ({ after = -1, limit } = {}) => self.#view(() => self.#all('SELECT * FROM settlements WHERE CAST(epoch AS INTEGER) > ? ORDER BY CAST(epoch AS INTEGER) LIMIT ?', after, limitOf(limit))
         .map(s => ({ epoch: s.epoch, kind: s.kind, amount: s.amount, winnerEntryId: s.winner_entry_id === null ? null : String(s.winner_entry_id), winner: s.winner, toEpoch: s.to_epoch, projectionAgrees: !!s.projection_agrees, txHash: s.tx_hash }))),
       reorgs: ({ limit } = {}) => self.#view(() => self.#all('SELECT * FROM reorgs ORDER BY id DESC LIMIT ?', limitOf(limit)).map(r => ({ ...r, affected: JSON.parse(r.affected_json), affected_json: undefined }))),
+      /** rolesConfigured/purchasesPaused plus the three role addresses, from the indexed RolesConfigured/PurchasesPausedSet logs. */
+      launchStatus: () => self.#view(() => {
+        const r = self.#get('SELECT * FROM roles WHERE id=1');
+        const p = self.#get('SELECT paused FROM pause_events ORDER BY block_number DESC, log_index DESC LIMIT 1');
+        return { rolesConfigured: !!r, admissionAuthority: r?.admission_authority ?? null, scoreAuthority: r?.score_authority ?? null,
+          replayVerifier: r?.replay_verifier ?? null, purchasesPaused: !!p?.paused };
+      }),
+      /** Indexed unpaid balance for a wallet: sum(PayoutDeferred.amount) - sum(PayoutClaimed.amount). */
+      unpaid: (wallet) => self.#view(() => {
+        const w = addrOf(wallet);
+        const deferred = self.#all('SELECT amount FROM payout_deferrals WHERE winner=?', w).reduce((s, r) => s + BigInt(r.amount), 0n);
+        const claimed = self.#all('SELECT amount FROM payout_claims WHERE winner=?', w).reduce((s, r) => s + BigInt(r.amount), 0n);
+        return { wallet: w, unpaid: (deferred - claimed).toString(), deferred: deferred.toString(), claimed: claimed.toString() };
+      }),
     });
   }
 
