@@ -1,6 +1,6 @@
 // FIXTURE evidence only: fixture keys, addresses and block hashes. Nothing here is a production value.
 import { createHmac, randomBytes } from 'node:crypto';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { etc, sign, getPublicKey } from '../../backend/admission/vendor/noble-secp256k1-2.3.0/index.js';
@@ -19,7 +19,10 @@ export function signDigest(key, digest) {
   const s = sign(Buffer.from(digest.slice(2), 'hex'), Buffer.from(key.slice(2), 'hex'));
   return '0x' + s.r.toString(16).padStart(64, '0') + s.s.toString(16).padStart(64, '0') + (27 + s.recovery).toString(16);
 }
-export const tempPath = () => join(mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), 'portable-')), 'portable.sqlite');
+// Fresh directory per store under the platform temp directory; removed when the test process exits.
+const made = [];
+process.once('exit', () => { for (const d of made) try { rmSync(d, { recursive: true, force: true }); } catch {} });
+export const tempPath = () => { const d = mkdtempSync(join(tmpdir(), 'portable-')); made.push(d); return join(d, 'portable.sqlite'); };
 export const openStore = (path, clock) => new PortableInputStore(path, { ...DOMAIN, clock });
 
 /** Deterministic held masks; tick 0 is released as the journal requires. */

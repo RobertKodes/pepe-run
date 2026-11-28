@@ -82,7 +82,7 @@ CREATE TABLE IF NOT EXISTS pi_delivery (
 
 /** Trusted server object. Callers pass the wallet already authenticated by services/api/sessions.mjs. */
 export class PortableInputStore {
-  #db; #domain; #clock;
+  #db; #domain; #clock; #closed = false;
   constructor(path, { chainId = 1, journal, ledger, clock = Date.now } = {}) {
     if (typeof path !== 'string' || !path || path === ':memory:') fail('DURABLE_PATH_REQUIRED');
     if (chainId !== 1) fail('WRONG_CHAIN');
@@ -102,7 +102,8 @@ export class PortableInputStore {
     } catch (e) { this.#db.close(); throw e; }
   }
   get domain() { return this.#domain; }
-  close() { if (this.#db.isOpen) this.#db.close(); }
+  // Own flag rather than DatabaseSync#isOpen, which only exists from Node 22.15/23.11 (engines allow 22.13).
+  close() { if (!this.#closed) { this.#closed = true; this.#db.close(); } }
   #tx(fn) {
     this.#db.exec('BEGIN IMMEDIATE');
     try { const r = fn(); this.#db.exec('COMMIT'); return r; } catch (e) { try { this.#db.exec('ROLLBACK'); } catch {} throw e; }

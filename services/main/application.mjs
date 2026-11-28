@@ -10,6 +10,9 @@ import { Projections, createVerifiedTerminalSource } from '../projections/index.
 import { Settlement, SettlementChain } from '../settlement/index.mjs';
 import { createRemoteSigner, createPublicClient, createWitnessClient, createWitnessRecordClient,
   runtimeFromPaidRuntime } from '../verifier/transport.mjs';
+import { createEvidencePager } from '../verifier/evidence-pages.mjs';
+import { PortableInputStore } from '../../backend/store/portable-inputs.mjs';
+import { entryIdOf } from '../../backend/protocol/hashing.mjs';
 import { maskImmutables } from '../../web/js/chain/contract.mjs';
 import { PINNED } from '../../web/js/chain/pinned.mjs';
 import { missingPaid, validatePaid } from './config.mjs';
@@ -18,6 +21,20 @@ import { createProofs } from './proofs.mjs';
 import { attachRecovery, createCanonicalGuard } from './canonical.mjs';
 import { createAssembledApi } from './public.mjs';
 import { createRelayPolicy } from './relay.mjs';
+
+/**
+ * Player-retrievable timed transcript: a durable SQLite store on the private data directory plus a public pager.
+ * The LiveInputs journal address is an owner-supplied deployment value (config.portableEvidence.journal); without it
+ * nothing is composed and the API answers UNAVAILABLE. The relay drives begin/appendWindow/seal from journal logs,
+ * and the admission seed custodian calls releaseOpening after the seal (OPERATOR_DEPENDENCIES in every export).
+ */
+export function createPortableEvidence({ path, journal, ledger, clock = Date.now }) {
+  if (!journal) return null;
+  const store = new PortableInputStore(path, { chainId: 1, journal, ledger, clock });
+  const pager = createEvidencePager({ kind: 'portable', clock,
+    load: id => store.exportRecord(entryIdOf(id)), version: id => store.version(entryIdOf(id)) });
+  return Object.freeze({ store, pager, close: () => store.close() });
+}
 
 const componentCode = code => /^[A-Z_]{1,64}$/.test(code ?? '') ? code : 'UNAVAILABLE';
 const boundedLoop = (interval, step, fault) => {
@@ -233,6 +250,9 @@ export async function createApplication(config = {}, {
       config: { ...domain, authorityAddress: deployment.roles.scoreAuthority, replayVerifierAddress: deployment.roles.replayVerifier },
       runtime: runtimeReader, chain: chain.evidence, witness: witnessRecord, authority, replay,
     });
+    const portable = createPortableEvidence({ path: db('portable-inputs'), journal: config.portableEvidence?.journal,
+      ledger: deployment.arcade, clock });
+    if (portable) own(portable);
     const projections = own(new Projections({ indexer, databasePath: db('projections'), terminalSource, clock }));
     const publication = client => ({ get: id => client.get('/v1/evidence/' + id) });
     // Score relay stays on this composition. The independent keeper owns new weekly settlements.
@@ -258,7 +278,7 @@ export async function createApplication(config = {}, {
       }]));
     admissionApi.cleanup = () => admission.cleanup();
     api = finishApi({ admission: admissionApi, runtime: runtimeApi, indexer, readiness, startWitness: witness, peerConfig,
-      projections, settlement, deployment });
+      projections, settlement, deployment, portable });
     let identityReady = false, recovered = false;
     async function sync() {
       try {
@@ -289,7 +309,7 @@ export async function createApplication(config = {}, {
     }
     const jobs = { sync, tickRuntime, probe, project: () => projections.refreshTerminals({ limit: 5 }),
       discover: () => settlement.discover({ limit: 10, pages: 1 }), relay: () => settlement.tick() };
-    return { api, missing, close, jobs,
+    return { api, missing, close, jobs, portable,
       start({ schedule = true } = {}) {
         if (started || closing) throw new Error('Composition already started or closed');
         started = true;

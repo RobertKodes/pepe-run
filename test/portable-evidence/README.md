@@ -20,4 +20,16 @@ Operator dependencies (also copied into every export as `dependencies`):
 2. Seed block hash: to derive the engine seed you need the finalized hash of block `entryBlock+2` from any Ethereum RPC.
 3. Journal observation: `observedAt`/`observedBlock` come from LiveInputs logs, so a relayer must have submitted each window.
 
-Not wired yet: `services/api/index.mjs` routes and `services/main/application.mjs` composition. Production paid admission stays closed.
+Wired (this run):
+- `services/api/index.mjs`: `POST /v1/portable/receipts` `{entryId, after?, ack?}` (authenticated session, CSRF, wallet proof;
+  the wallet is never taken from the body) and public, origin-free, credential-free `GET /v1/portable/sessions/<id>/manifest`
+  and `/pages/<root>/<i>`. Store/pager codes map to public codes (`NOT_SEALED` -> 409 `TERMINAL_UNSEALED`). Not configured -> 503.
+- `services/api/schema.mjs`: `receipts` body schema. `services/api/sessions.mjs`: `receiptsFor(session, store, ...)`.
+- `services/main/application.mjs`: `createPortableEvidence({path, journal, ledger})` opens `<dataDir>/portable-inputs.sqlite`
+  and the pager, and is passed to the API, only when the owner sets `config.portableEvidence.journal` (the LiveInputs
+  journal address; it is not in the deployment config and is not guessed). Production paid admission stays closed.
+- `backend/store/portable-inputs.mjs`: `close()` no longer relies on `DatabaseSync#isOpen` (Node >= 22.15 only).
+- `fixture.mjs`: temp stores under `os.tmpdir()`, removed at exit (no direct environment read).
+
+Still operator-driven: nothing in the composition yet calls `begin/appendWindow/seal` from LiveInputs logs (relay job) or
+`releaseOpening` (seed custodian); `api.test.mjs` drives the store directly, as the relay would.

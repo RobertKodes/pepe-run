@@ -4,7 +4,8 @@ import { PRICE_IMD, epochOf, epochWindow } from '../../backend/protocol/schedule
 import { ApiError, fail, publicError } from './errors.mjs';
 import { MAX_BODY_BYTES, decode, check, wsMessage } from './schema.mjs';
 import { settings, Limiter, clientKey } from './limits.mjs';
-import { BrowserSessions, sessionView, cookie, SESSION_COOKIE } from './sessions.mjs';
+import { BrowserSessions, sessionView, cookie, SESSION_COOKIE, receiptsFor } from './sessions.mjs';
+import { portableEvidenceRoutes, RawJson } from '../verifier/transport.mjs';
 import { createPaidGate } from './readiness.mjs';
 import { createInternalHandler } from './peers.mjs';
 
@@ -34,14 +35,20 @@ function pathOf(value) {
 }
 const operationOf = path => typeof path === 'string' && path.startsWith('/v1/auth/') ? 'auth' :
   typeof path === 'string' && /^\/v1\/(verifier|witness)\//.test(path) ? 'peer' :
-  typeof path === 'string' && path.startsWith('/v1/runs/') ? 'run' : 'read';
+  typeof path === 'string' && path.startsWith('/v1/runs/') ? 'run' : 'read'; // portable pages/receipts are reads
 const readPaths = new Map(['inventory', 'entry', 'entries', 'week', 'leaderboard'].map(x => ['/v1/read/' + x, x]));
+// Player-retrievable timed transcript (backend/store/portable-inputs.mjs). Receipts are wallet-private; the sealed
+// export is public, origin-free, hash-committed pages that any mirror can serve (services/verifier/transport.mjs).
+export const PORTABLE_RECEIPTS_PATH = '/v1/portable/receipts';
+const PORTABLE_PAGE_BYTES = 512 * 1024;
+const portableCode = code => ['NOT_FOUND', 'INVALID_ARGUMENT', 'MANIFEST_STALE', 'BACKPRESSURE'].includes(code) ? code :
+  code === 'NOT_SEALED' ? 'TERMINAL_UNSEALED' : code === 'EVIDENCE_TOO_LARGE' ? code : 'UNAVAILABLE';
 const runPaths = new Map(['start', 'input', 'snapshot', 'disconnect', 'reconnect', 'refresh', 'finish', 'result'].map(x => ['/v1/runs/' + x, x]));
 
 /** Injectable HTTP handler and transport-independent WS controller. Only raw, bounded wire bodies
  * enter handle(). All service instances are actual composition dependencies, not fabricated defaults.
  */
-export function createApi({ allowedOrigins = [], admission, runtime, indexer, readiness, startWitness, witness, peerConfig,
+export function createApi({ allowedOrigins = [], admission, runtime, indexer, readiness, startWitness, witness, peerConfig, portable,
   clock = Date.now, monotonicClock = () => performance.now(), limits = {}, onEvent = () => {} } = {}) {
   const config = settings(limits), origins = new Set(allowedOrigins);
   for (const origin of origins) {
@@ -52,6 +59,10 @@ export function createApi({ allowedOrigins = [], admission, runtime, indexer, re
   const gate = createPaidGate({ admission, runtime, indexer, readiness, clock });
   const internal = createInternalHandler({ runtime, witness, peerConfig, clock });
   const transports = new Map(), connections = new Set(); let closed = false;
+  // portable = { store: PortableInputStore, pager: createEvidencePager({ kind: 'portable' }) }; absent -> UNAVAILABLE, never a stub.
+  const portableRoutes = portable?.pager ? portableEvidenceRoutes(portable.pager) : [];
+  const portableRoute = path => { for (const r of portableRoutes) { const m = r.path.exec(path); if (m) return { r, params: m.slice(1) }; } return null; };
+  const isPortablePublic = path => /^\/v1\/portable\/sessions\//.test(path);
   const event = (kind, status, code) => { try { onEvent(Object.freeze({ event: kind, status, code })); } catch {} };
   const json = (data, status = 200, extra = {}, privateReply = false) => {
     const body = JSON.stringify(privateReply ? data : publicData(data));
@@ -166,7 +177,8 @@ export function createApi({ allowedOrigins = [], admission, runtime, indexer, re
   async function dispatch(req, lease) {
     const path = pathOf(req.path), headers = normalizedHeaders(req.headers), method = req.method;
     const isPeer = /^\/v1\/(verifier|witness)\//.test(path);
-    const origin = originOf(headers, !isPeer && !(path === '/v1/ready' || path === '/v1/free-play' || readPaths.has(path)));
+    const portablePublic = isPortablePublic(path);
+    const origin = originOf(headers, !isPeer && !(path === '/v1/ready' || path === '/v1/free-play' || readPaths.has(path) || (portablePublic && method === 'GET')));
     const context = { headers, origin, client: lease.client };
     if (headers.authorization) fail('UNAUTHENTICATED'); // no browser bearer fallback bypasses logout
     if (!['GET', 'POST', 'OPTIONS'].includes(method)) fail('METHOD_NOT_ALLOWED');
@@ -192,6 +204,18 @@ export function createApi({ allowedOrigins = [], admission, runtime, indexer, re
       const out = await internal({ method, path, headers, body: Buffer.isBuffer(raw) ? raw.toString('utf8') : raw });
       if (Buffer.byteLength(out.body) > 4 * 1024 * 1024) fail('UNAVAILABLE');
       return { ...out, headers: { ...BASE_HEADERS, ...out.headers } };
+    }
+    if (portablePublic) {
+      if (method !== 'GET') fail('METHOD_NOT_ALLOWED');
+      if (headers.cookie) fail('INVALID_ARGUMENT'); // public data: never mixed with a browser credential
+      const match = portableRoute(path);
+      if (!portable?.pager) fail('UNAVAILABLE');
+      if (!match) fail('NOT_FOUND');
+      let out;
+      try { out = await match.r.run({ params: match.params }); } catch (e) { fail(portableCode(e?.code)); }
+      const text = out instanceof RawJson ? out.text : JSON.stringify(out);
+      if (Buffer.byteLength(text) > PORTABLE_PAGE_BYTES) fail('UNAVAILABLE');
+      return { status: 200, headers: { ...BASE_HEADERS, ...cors(origin) }, body: text };
     }
     let value, extra = {};
     if (method === 'GET' && path === '/v1/ready') value = { freePlay: { enabled: true, mode: 'local' }, paid: await paidStatus() };
@@ -236,6 +260,10 @@ export function createApi({ allowedOrigins = [], admission, runtime, indexer, re
       const op = runPaths.get(path); check(op, body);
       value = await run(await authenticated(headers, origin), op, body);
       if (req.signal?.aborted && value?.token) { await disconnectQuiet(value); fail('CLOSED'); }
+    } else if (path === PORTABLE_RECEIPTS_PATH && method === 'POST') {
+      check('receipts', body); const s = await authenticated(headers, origin);
+      if (!portable?.store) fail('UNAVAILABLE');
+      value = receiptsFor(s, portable.store, body); sessions.assertLive(s);
     } else if (readPaths.has(path) && method === 'POST') value = await read(readPaths.get(path), body);
     else fail('NOT_FOUND');
     return json(value, 200, { ...cors(origin), ...extra });

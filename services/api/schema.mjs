@@ -30,6 +30,8 @@ export const schemas = {
   entries: obj({ wallet: WALLET, after: int(), limit: int(100, 1) }, ['wallet']),
   week: obj({ epoch: UINT }),
   leaderboard: obj({ epoch: UINT, limit: int(100, 1), after: obj({ distanceMeters: int(129600), entryId: { ...UINT, maxLength: 16 } }) }, ['epoch']),
+  // player receipt hand-off (timed transcript): resume after the last held window, optionally acknowledging it
+  receipts: obj({ entryId: UINT, after: int(Number.MAX_SAFE_INTEGER, -1), ack: int() }, ['entryId']),
   terminal: obj({ state: { enum: ['finished', 'expired', 'invalidated'] }, after: obj({ at: int(), id: str(66, '^(|0x[0-9a-f]{64})$', 0) }), limit: int(100, 1) }, []),
 };
 export function check(name, value) {
