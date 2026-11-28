@@ -6,6 +6,8 @@ export const selector = signature => keccakText(signature).slice(0, 10);
 export const SETTLE = selector('settle()');
 const submit = selector(`submitScore((${SCORE_FIELDS.map(([type]) => type).join(',')}),bytes,bytes)`);
 const word = value => encodeWord('uint256', value);
+const claim = selector('claim(address)');
+export const encodeClaim = winner => claim + encodeWord('address', winner);
 
 export function encodeScore(score, authority, replay) {
   const head = SCORE_FIELDS.map(([type, key]) => encodeWord(type, score[key])).join('');

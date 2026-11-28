@@ -235,7 +235,7 @@ export async function createApplication(config = {}, {
     });
     const projections = own(new Projections({ indexer, databasePath: db('projections'), terminalSource, clock }));
     const publication = client => ({ get: id => client.get('/v1/evidence/' + id) });
-    // Relay and settlement are payout paths: bound to canonical state and their own approvals, never to paid readiness.
+    // Score relay stays on this composition. The independent keeper owns new weekly settlements.
     const relayPolicy = createRelayPolicy({ canonicalReady, assertCurrentHead, operator, domain,
       address: config.relaySigner.address, sign: relaySign });
     const settlement = own(new Settlement({
@@ -245,7 +245,7 @@ export async function createApplication(config = {}, {
       signer: relayPolicy.signer,
       limits: config.relayLimits, broadcast: config.relayBroadcast === true, allowMainnet: config.relayBroadcast === true,
       now: () => Math.floor(clock() / 1000),
-      approveBroadcast: relayPolicy.approveBroadcast,
+      approveBroadcast: relayPolicy.approveBroadcast, settleWeeks: false,
     }));
     attachRecovery(indexer, { store: proofs.indexerSink(store), admission, projections, settlement });
     const admissionApi = Object.fromEntries(['requestChallenge', 'createSession', 'authenticateSession', 'requestAdmission'].map(name =>

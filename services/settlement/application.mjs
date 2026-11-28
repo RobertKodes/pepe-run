@@ -23,6 +23,16 @@ export function buildSettlement({ chain, runtime, witness, authority, replay, el
   });
 }
 
+/** Only the funded transaction signer and chain configuration are required for weekly settlement. */
+export function buildKeeper({ chain, signer, deploymentBlock, ...options }) {
+  if (!Number.isSafeInteger(deploymentBlock) || deploymentBlock < 0) throw new TypeError('Invalid keeper deployment block');
+  const signDigest = createRemoteSigner(createPeerClient({ ...signer?.peer, allowInsecureHttp: false }), signer?.keyId);
+  return new Settlement({
+    ...options, chain: new SettlementChain(chain), keeperStart: deploymentBlock,
+    signer: { address: signer?.address, signDigest },
+  });
+}
+
 const runPath = /^\/v1\/settlement\/runs\/(0x[0-9a-f]{64})(\/history|\/relay)?$/;
 const weekPath = /^\/v1\/settlement\/weeks\/(0|[1-9][0-9]{0,19})$/;
 const reply = (status, value) => ({

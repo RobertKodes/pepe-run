@@ -31,19 +31,39 @@ export class SettlementChain {
   }
   async next(head) { return field('nextUnsettledEpoch', 'uint256')(this, head); }
 
-  async identity(head) {
-    const [code, verifierCode, verifier, rules, verifierRules, authority, replay, admission] = await Promise.all([
+  async unpaid(winner, head) {
+    return decodeSingle('uint256', await this.view(encodeCall('unpaid', ['address'], [winner]), head));
+  }
+
+  async contractIdentity(head) {
+    const [code, verifierCode, verifier, rules, verifierRules] = await Promise.all([
       this.quorum.code(this.arcade, head.hash), this.quorum.code(this.verifier, head.hash),
       field('VERIFIER', 'address')(this, head), field('RULES_HASH', 'bytes32')(this, head),
       this.view(selector('RULES_HASH()'), head, this.verifier).then(x => decodeSingle('bytes32', x)),
-      field('SCORE_AUTHORITY', 'address')(this, head), field('REPLAY_VERIFIER', 'address')(this, head),
-      field('ADMISSION_AUTHORITY', 'address')(this, head),
     ]);
     if (code === '0x' || verifierCode === '0x' || keccak256(code) !== this.arcadeCodeHash ||
         keccak256(verifierCode) !== this.verifierCodeHash || verifier !== this.verifier || rules !== RULES_HASH ||
-        verifierRules !== RULES_HASH || ![authority, replay, admission].every(a => BigInt(a)) ||
+        verifierRules !== RULES_HASH) fail('CONTRACT_IDENTITY');
+  }
+
+  async identity(head) {
+    const [, authority, replay, admission] = await Promise.all([
+      this.contractIdentity(head),
+      field('SCORE_AUTHORITY', 'address')(this, head), field('REPLAY_VERIFIER', 'address')(this, head),
+      field('ADMISSION_AUTHORITY', 'address')(this, head),
+    ]);
+    if (![authority, replay, admission].every(a => BigInt(a)) ||
         new Set([authority, replay, admission]).size !== 3) fail('CONTRACT_IDENTITY');
     return { authority, replay, admission };
+  }
+
+  async *deferredWinners(fromBlock, toBlock) {
+    for await (const log of this.logs(fromBlock, toBlock, [EVENTS.PayoutDeferred.topic0])) {
+      const { name, args } = decodeLog(log) ?? {};
+      if (name !== 'PayoutDeferred' || !BigInt(args.amount) ||
+          (await this.quorum.blockByNumber(log.blockNumber)).hash !== log.blockHash) fail('DEFERRAL_LOG_MISMATCH');
+      yield args.winner;
+    }
   }
 
   async heads() {
@@ -171,6 +191,14 @@ export class SettlementChain {
       const marginSeconds = job.deadline - receipt.timestamp;
       if (marginSeconds <= 0) fail('SCORE_EVENT_LATE');
       return { marginSeconds };
+    }
+    if (job.kind === 'claim') {
+      const claims = events.filter(l => l.decoded?.name === 'PayoutClaimed');
+      const block = await this.quorum.blockByNumber(receipt.blockNumber);
+      if (claims.length !== 1 || claims[0].decoded.args.winner !== job.winner ||
+          !BigInt(claims[0].decoded.args.amount) || block.hash !== receipt.blockHash ||
+          !await this.canonicalLog(block, claims[0])) fail('CLAIM_EVENT_MISMATCH');
+      return claims[0].decoded.args;
     }
     const settlements = events.filter(l => ['WeekSettled', 'JackpotRolledOver'].includes(l.decoded?.name));
     if (settlements.length !== 1) fail('SETTLEMENT_EVENT_MISSING');

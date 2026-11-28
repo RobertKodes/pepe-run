@@ -71,6 +71,7 @@ function decodeType2(raw) {
 
 const SUBMIT = call('submitScore((address,bytes32,uint256,uint256,bool,bytes32,bytes32,bytes32,uint256),bytes,bytes)');
 const SETTLE = call('settle()');
+const CLAIM = call('claim(address)');
 function decodeScore(input) {
   assert.equal(input.slice(0, 10), SUBMIT);
   const bytes = input.slice(10);
@@ -110,9 +111,11 @@ export class TestChain {
     this.suppressAck = false;
     this.branch = 0;
     this.base = 10n;
+    this.payoutBlocked = false;
+    this.claimSimulations = 0;
     this.balance = 10n ** 18n;
     this.rpcLogLimit = Infinity;
-    this.state = { nonce: 0, next: epoch, weeks: { [epoch]: { ...virgin(), pot: '400' } }, entries: {} };
+    this.state = { nonce: 0, next: epoch, weeks: { [epoch]: { ...virgin(), pot: '400' } }, entries: {}, unpaid: {}, purchasesPaused: false, rolesConfigured: true };
     this.blocks.set(this.latest, this.makeBlock(this.latest, this.end - 10, []));
   }
 
@@ -142,14 +145,29 @@ export class TestChain {
   apply(input, state, timestamp) {
     const week = epoch => state.weeks[epoch] ??= virgin();
     if (input === '0x') return { result: '0x' };
+    if (input.startsWith(CLAIM)) {
+      const winner = decodeWord('address', input.slice(10));
+      const amount = state.unpaid[winner];
+      if (!BigInt(amount ?? 0) || this.payoutBlocked) throw new Error('claim unavailable');
+      delete state.unpaid[winner];
+      return { result: '0x' + word(amount), name: 'PayoutClaimed', args: { winner, amount } };
+    }
     if (input === SETTLE) {
       const epoch = state.next;
       if (timestamp < epochWindow(epoch).end) throw new Error('open');
       const w = week(epoch);
       const amount = w.pot;
       w.pot = '0'; w.settled = true; state.next++;
-      if (w.bestEntryId !== '0') return { result: '0x' + word(epoch), name: 'WeekSettled', args: {
-        epoch, winnerEntryId: w.bestEntryId, winner: state.entries[w.bestEntryId].wallet, amount } };
+      if (w.bestEntryId !== '0') {
+        const winner = state.entries[w.bestEntryId].wallet;
+        const out = { result: '0x' + word(epoch), name: 'WeekSettled', args: {
+          epoch, winnerEntryId: w.bestEntryId, winner, amount } };
+        if (this.payoutBlocked && BigInt(amount)) {
+          state.unpaid[winner] = String(BigInt(state.unpaid[winner] ?? 0) + BigInt(amount));
+          out.extra = { name: 'PayoutDeferred', args: { epoch, winner, amount } };
+        }
+        return out;
+      }
       const next = week(epoch + 1);
       next.pot = (BigInt(next.pot) + BigInt(amount)).toString();
       return { result: '0x' + word(epoch), name: 'JackpotRolledOver', args: { fromEpoch: epoch, toEpoch: epoch + 1, amount } };
@@ -179,9 +197,14 @@ export class TestChain {
     const logs = [];
     const push = (input, hash) => {
       const out = this.apply(input, this.state, timestamp);
-      if (out.name) logs.push(this.event(out.name, corrupt?.(out.args) ?? out.args, n, logs.length,
-        keccakText(`block:${n}:${this.branch}:${timestamp}`), hash));
-      return out.name ? [logs.at(-1)] : [];
+      const txLogs = [];
+      for (const event of [out, out.extra].filter(item => item?.name)) {
+        const log = this.event(event.name, corrupt?.(event.args) ?? event.args, n, logs.length,
+          keccakText(`block:${n}:${this.branch}:${timestamp}`), hash);
+        txLogs.push(log);
+        logs.push(log);
+      }
+      return txLogs;
     };
     for (const input of external) push(input, keccakText('external:' + n + ':' + logs.length));
     if (tx) {
@@ -253,14 +276,20 @@ export class TestChain {
         if (x.from) {
           assert.equal(x.from, this.sender.address);
           this.simulations.push({ data, timestamp: b.timestamp });
+          if (data.startsWith(CLAIM)) this.claimSimulations++;
           return this.apply(data, structuredClone(b.state), b.timestamp).result;
         }
         if (data === call('RULES_HASH()')) return RULES_HASH;
         if (data === call('VERIFIER()')) return '0x' + encodeWord('address', this.verifier);
-        if (data === call('SCORE_AUTHORITY()')) return '0x' + encodeWord('address', this.roles.authority.address);
-        if (data === call('REPLAY_VERIFIER()')) return '0x' + encodeWord('address', this.roles.replay.address);
-        if (data === call('ADMISSION_AUTHORITY()')) return '0x' + encodeWord('address', this.roles.admission.address);
+        if (data === call('SCORE_AUTHORITY()')) return '0x' + encodeWord('address', b.state.rolesConfigured ? this.roles.authority.address : zero);
+        if (data === call('REPLAY_VERIFIER()')) return '0x' + encodeWord('address', b.state.rolesConfigured ? this.roles.replay.address : zero);
+        if (data === call('ADMISSION_AUTHORITY()')) return '0x' + encodeWord('address', b.state.rolesConfigured ? this.roles.admission.address : zero);
         if (data === call('nextUnsettledEpoch()')) return '0x' + word(b.state.next);
+        if (data === call('rolesConfigured()')) return '0x' + word(Number(b.state.rolesConfigured));
+        if (data === call('purchasesPaused()')) return '0x' + word(Number(b.state.purchasesPaused));
+        if (data.startsWith(call('unpaid(address)'))) {
+          return '0x' + word(b.state.unpaid[decodeWord('address', data.slice(10))] ?? 0);
+        }
         const arg = BigInt('0x' + data.slice(10));
         if (data.startsWith(call('epochEnd(uint256)'))) return '0x' + word(epochWindow(Number(arg)).end);
         if (data === encodeCall('weekOf', ['uint256'], [arg])) return tuple(WEEK_TUPLE, b.state.weeks[arg] ?? virgin());

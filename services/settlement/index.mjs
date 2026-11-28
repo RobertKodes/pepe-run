@@ -4,7 +4,7 @@ import { epochWindow } from '../../backend/protocol/schedule.mjs';
 import { recoverAddress } from '../../backend/admission/secp256k1.mjs';
 import { verifyTerminal } from '../verifier/replay.mjs';
 import { decodeSingle } from '../indexer/abi.mjs';
-import { encodeScore, SETTLE, signTransaction } from './codec.mjs';
+import { encodeClaim, encodeScore, SETTLE, signTransaction } from './codec.mjs';
 import { checkRecovery } from '../../backend/store/canonical.mjs';
 export { SettlementChain } from './chain.mjs';
 
@@ -15,17 +15,19 @@ const idValid = id => typeof id === 'string' && /^0x[0-9a-f]{64}$/.test(id) && B
 
 export class Settlement {
   #db; #chain; #sources; #signer; #limits; #now; #bump; #approve; #mode;
+  #keeperStart; #settleWeeks;
   #running = false;
   #recovering = false;
   #discovery = false;
   #validating = new Set();
 
   constructor({ path, chain, sources, signer, limits, approveBroadcast, broadcast = false,
-    allowMainnet = false, now = clock, replacementSeconds = 24 }) {
+    allowMainnet = false, now = clock, replacementSeconds = 24, keeperStart, settleWeeks = true }) {
     if (!path || path === ':memory:' || path.startsWith('file:') || !chain ||
-        ![[sources?.runtime, 'reveal'], [sources?.runtime, 'index'], [sources?.witness, 'record'],
+        (keeperStart === undefined && ![[sources?.runtime, 'reveal'], [sources?.runtime, 'index'], [sources?.witness, 'record'],
           [sources?.authority, 'get'], [sources?.replay, 'get'], [sources?.eligibility, 'check']]
-          .every(([object, method]) => typeof object?.[method] === 'function') ||
+          .every(([object, method]) => typeof object?.[method] === 'function')) ||
+        (keeperStart !== undefined && (!Number.isSafeInteger(keeperStart) || keeperStart < 0 || sources || !settleWeeks)) ||
         !isHex(signer?.address, 20) || !BigInt(signer.address) || typeof signer.signDigest !== 'function' ||
         typeof approveBroadcast !== 'function' || !Number.isSafeInteger(replacementSeconds) || replacementSeconds < 1 ||
         (broadcast && chain.chainId === 1 && !allowMainnet)) fail('SETTLEMENT_CONFIG');
@@ -33,6 +35,8 @@ export class Settlement {
     if (this.#limits.gas <= 0n || this.#limits.fee <= 0n) fail('SETTLEMENT_CONFIG');
     this.#chain = chain;
     this.#sources = sources;
+    this.#keeperStart = keeperStart;
+    this.#settleWeeks = settleWeeks;
     this.#signer = { address: signer.address.toLowerCase(), signDigest: d => signer.signDigest(d) };
     this.#now = now;
     this.#bump = replacementSeconds;
@@ -69,11 +73,14 @@ export class Settlement {
       CREATE TABLE IF NOT EXISTS canonical_recoveries(id TEXT PRIMARY KEY,payload TEXT NOT NULL,complete INTEGER NOT NULL DEFAULT 0);
       CREATE TABLE IF NOT EXISTS orphaned_jobs(recovery_id TEXT NOT NULL,id TEXT NOT NULL,body TEXT NOT NULL,PRIMARY KEY(recovery_id,id));
       CREATE TABLE IF NOT EXISTS replay_quarantines(id TEXT PRIMARY KEY,recovery_id TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS claim_retries (id TEXT PRIMARY KEY, failures INTEGER NOT NULL);
       PRAGMA foreign_keys=ON;`);
     const identity = JSON.stringify([chain.chainId, chain.arcade, chain.verifier,
       chain.arcadeCodeHash, chain.verifierCodeHash, this.#signer.address]);
+    const purpose = keeperStart === undefined ? 'relay' : 'keeper:' + keeperStart;
     this.#db.prepare("INSERT OR IGNORE INTO meta VALUES ('identity', ?)").run(identity);
-    if (this.#meta('identity') !== identity) {
+    this.#db.prepare("INSERT OR IGNORE INTO meta VALUES ('purpose', ?)").run(purpose);
+    if (this.#meta('identity') !== identity || this.#meta('purpose') !== purpose) {
       this.#db.close();
       fail('OUTBOX_IDENTITY');
     }
@@ -150,6 +157,7 @@ export class Settlement {
           }
         }
         this.#set('finalized', JSON.stringify(heads.finalized));
+        if (this.#keeperStart !== undefined) this.#set('payoutCursor', String(this.#keeperStart));
       });
       return { reconciled: true };
     } finally { this.#recovering = false; }
@@ -228,6 +236,7 @@ export class Settlement {
 
   /** Public relay by session ID. Optional supplied attestations are checked against canonical evidence. */
   async relay(id, publications) {
+    if (this.#keeperStart !== undefined) fail('KEEPER_ONLY');
     if (!idValid(id)) fail('SESSION_ID');
     if (this.#db.prepare('SELECT 1 FROM replay_quarantines WHERE id=?').get(id)) fail('ORPHANED_SESSION');
     if (this.#validating.has(id)) fail('VALIDATION_IN_PROGRESS');
@@ -261,6 +270,7 @@ export class Settlement {
 
   /** Full cursor sweep catches evidence published late and inserts observations independently of attestation availability. */
   async discover({ limit = 32, pages = 1 } = {}) {
+    if (this.#keeperStart !== undefined) return;
     if (!Number.isSafeInteger(pages) || pages < 1 || !Number.isSafeInteger(limit) || limit < 1 || limit > 100) fail('DISCOVERY_PAGE');
     if (this.#discovery) return;
     this.#discovery = true;
@@ -342,6 +352,58 @@ export class Settlement {
       sessionId, score, terminalRoot });
   }
 
+  #finishClaim(id, status, outcome = null) {
+    this.#record(id, status, outcome);
+    this.#db.prepare('UPDATE jobs SET deadline=0 WHERE id=?').run(id);
+    this.#db.prepare('DELETE FROM claim_retries WHERE id=?').run(id);
+  }
+
+  #deferClaimRetry(id) {
+    const retry = this.#db.prepare(`INSERT INTO claim_retries VALUES (?,1)
+      ON CONFLICT(id) DO UPDATE SET failures=MIN(failures+1,8) RETURNING failures`).get(id);
+    const delay = Math.min(3600, 30 * 2 ** (retry.failures - 1));
+    this.#db.prepare('UPDATE jobs SET deadline=? WHERE id=?').run(this.#now() + delay, id);
+  }
+
+  async #scanDeferrals(finalized) {
+    const from = Number(this.#meta('payoutCursor') ?? this.#keeperStart);
+    const to = Math.min(from + 4999, finalized.number);
+    if (to < from) return;
+    const winners = new Set();
+    for await (const winner of this.#chain.deferredWinners(from, to)) winners.add(winner);
+    this.#atomic(() => {
+      if (Number(this.#meta('payoutCursor') ?? this.#keeperStart) !== from) fail('OUTBOX_CHANGED');
+      const queue = this.#db.prepare(`INSERT INTO jobs (id,kind,epoch,deadline,payload)
+        VALUES (?,'claim','0',0,?) ON CONFLICT(id) DO UPDATE SET status='queued',outcome=NULL
+        WHERE jobs.status='claimed'`);
+      for (const winner of winners) {
+        queue.run('claim:' + winner, JSON.stringify({ winner, data: encodeClaim(winner) }));
+      }
+      this.#set('payoutCursor', String(to + 1));
+    });
+  }
+
+  async #dispatchClaim(heads, nonce) {
+    await this.#scanDeferrals(heads.finalized);
+    const jobs = this.#db.prepare(`SELECT * FROM jobs WHERE kind='claim' AND status='queued'
+      AND deadline<=? ORDER BY deadline,rowid LIMIT 32`).all(this.#now());
+    for (const job of jobs) {
+      const { winner } = JSON.parse(job.payload);
+      if (await this.#chain.unpaid(winner, heads.finalized) === '0') {
+        this.#atomic(() => this.#finishClaim(job.id, 'claimed', {
+          blockHash: heads.finalized.hash, blockNumber: heads.finalized.number,
+        }));
+        continue;
+      }
+      if (await this.#chain.unpaid(winner, heads.latest) === '0') continue;
+      try { await this.#dispatch(job, heads.latest, nonce); return; }
+      catch (error) {
+        if (error.code !== 'SIMULATION_REJECTED') throw error;
+        this.#atomic(() => this.#deferClaimRetry(job.id));
+      }
+    }
+  }
+
   async #reconcile(job, heads, finalNonce) {
     const attempts = this.#db.prepare('SELECT body FROM attempts WHERE job=? AND nonce=? ORDER BY rowid DESC').all(job.id, job.nonce);
     for (const row of attempts) {
@@ -350,6 +412,20 @@ export class Settlement {
       if (!receipt) continue;
       if (!receipt.finalized) return true;
       const payload = JSON.parse(job.payload);
+      if (job.kind === 'claim') {
+        const verified = receipt.status && !attempt.cancel
+          ? await this.#chain.verifyOutcome({ ...job, ...payload }, receipt) : null;
+        const outcome = { ...verified, hash: attempt.hash, blockHash: receipt.blockHash, blockNumber: receipt.blockNumber };
+        const paid = await this.#chain.unpaid(payload.winner, heads.finalized) === '0';
+        this.#atomic(() => {
+          if (paid || verified) this.#finishClaim(job.id, paid ? 'claimed' : 'queued', outcome);
+          else {
+            this.#record(job.id, 'queued', outcome);
+            this.#deferClaimRetry(job.id);
+          }
+        });
+        return true;
+      }
       if (receipt.status && !attempt.cancel) {
         const verified = await this.#chain.verifyOutcome({ ...job, ...payload }, receipt);
         const outcome = { ...verified, hash: attempt.hash, blockHash: receipt.blockHash, blockNumber: receipt.blockNumber };
@@ -402,6 +478,8 @@ export class Settlement {
         if (!previous) fail('ELIGIBILITY_UNAVAILABLE');
         cancel = true;
       }
+    } else if (job.kind === 'claim') {
+      cancel = await c.unpaid(payload.winner, head) === '0';
     } else {
       cancel = await c.next(head) !== job.epoch;
     }
@@ -409,6 +487,7 @@ export class Settlement {
     if (!this.#mode || await this.#approve({ chainId: c.chainId, ledger: c.arcade, signer: from }) !== true) return;
     if (await c.signerCode(from, head) !== '0x') fail('TRANSACTION_SIGNER_NOT_EOA');
     if (previous && this.#now() - previousRow.at < this.#bump && previous.cancel === cancel) {
+      if (BigInt(previous.fee) > this.#limits.fee) fail('FUNDING_OR_FEE_CAP');
       if (cancel || job.kind !== 'score' || this.#now() < job.deadline) await c.send(previous);
       return;
     }
@@ -420,7 +499,9 @@ export class Settlement {
       let result;
       try { result = await c.simulate(data, from, head); }
       catch (e) { if (e.code === 'RPC_ERROR') fail('SIMULATION_REJECTED'); throw e; }
-      if (job.kind === 'settle' ? decodeSingle('uint256', result) !== job.epoch : result !== '0x') fail('SIMULATION_RESULT');
+      const valid = job.kind === 'settle' ? decodeSingle('uint256', result) === job.epoch :
+        job.kind === 'claim' ? BigInt(decodeSingle('uint256', result)) > 0n : result === '0x';
+      if (!valid) fail('SIMULATION_RESULT');
     }
     const { gas, tip, fee } = await c.pricing(from, to, data, head, previous, this.#limits);
     const signed = await signTransaction({ chainId: c.chainId, nonce, tip, fee, gas, to, data }, this.#signer);
@@ -446,7 +527,8 @@ export class Settlement {
       const c = this.#chain;
       const heads = await this.#heads();
       const { latest, finalized } = heads;
-      await this.#roles(finalized);
+      if (this.#keeperStart === undefined) await this.#roles(finalized);
+      else await c.contractIdentity(finalized);
       this.#db.prepare("UPDATE runs SET status='censored' WHERE status='unsubmitted' AND deadline<=?").run(finalized.timestamp);
       const from = this.#signer.address;
       const [nonce, finalNonce] = await Promise.all([c.nonce(from, latest), c.nonce(from, finalized)]);
@@ -458,19 +540,30 @@ export class Settlement {
       }
       const pending = this.#db.prepare('SELECT * FROM jobs WHERE nonce=?').get(Number(nonce));
       if (pending) {
-        if (!occupied.has(pending.nonce)) await this.#dispatch(pending, latest, nonce);
+        if (occupied.has(pending.nonce) || (pending.kind === 'claim' && pending.deadline > this.#now())) return;
+        try { await this.#dispatch(pending, latest, nonce); }
+        catch (error) {
+          if (pending.kind !== 'claim' || error.code !== 'SIMULATION_REJECTED') throw error;
+          this.#atomic(() => this.#deferClaimRetry(pending.id));
+        }
         return;
       }
       if (this.#mode && await c.hasUnknownPending(from, nonce)) fail('UNKNOWN_PENDING_NONCE');
-      const epoch = await c.next(latest);
-      const deadline = await c.end(epoch, latest);
-      if (deadline !== epochWindow(Number(epoch)).end) fail('DEADLINE_MISMATCH');
-      if (latest.timestamp >= deadline && epoch === await c.next(finalized)) {
-        const id = 'week:' + epoch;
-        this.#db.prepare('INSERT OR IGNORE INTO jobs (id,kind,epoch,deadline,payload) VALUES (?,?,?,?,?)')
-          .run(id, 'settle', epoch, deadline, JSON.stringify({ data: SETTLE }));
-        const settlement = this.#db.prepare("SELECT * FROM jobs WHERE id=? AND status='queued'").get(id);
-        if (settlement) { await this.#dispatch(settlement, latest, nonce); return; }
+      if (this.#settleWeeks) {
+        const epoch = await c.next(latest);
+        const deadline = await c.end(epoch, latest);
+        if (deadline !== epochWindow(Number(epoch)).end) fail('DEADLINE_MISMATCH');
+        if (latest.timestamp >= deadline && epoch === await c.next(finalized)) {
+          const id = 'week:' + epoch;
+          this.#db.prepare('INSERT OR IGNORE INTO jobs (id,kind,epoch,deadline,payload) VALUES (?,?,?,?,?)')
+            .run(id, 'settle', epoch, deadline, JSON.stringify({ data: SETTLE }));
+          const settlement = this.#db.prepare("SELECT * FROM jobs WHERE id=? AND status='queued'").get(id);
+          if (settlement) { await this.#dispatch(settlement, latest, nonce); return; }
+        }
+      }
+      if (this.#keeperStart !== undefined) {
+        await this.#dispatchClaim(heads, nonce);
+        return;
       }
       const scores = this.#db.prepare(`SELECT * FROM jobs WHERE kind='score'
         AND (status='queued' OR (status='late' AND outcome IS NULL)) ORDER BY deadline,rowid`).iterate();
@@ -507,6 +600,7 @@ export class Settlement {
         });
       }
     };
-    await Promise.all([loop(() => this.tick()), loop(() => this.discover())]);
+    await Promise.all([loop(() => this.tick()),
+      ...(this.#keeperStart === undefined ? [loop(() => this.discover())] : [])]);
   }
 }

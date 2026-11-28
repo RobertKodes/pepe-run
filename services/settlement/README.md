@@ -1,6 +1,28 @@
 # PEPE RUN score relay and weekly settlement
 
-This component submits independently attested scores and calls the existing permissionless `RunArcade.settle()`. Run on Node 22.13+ with `node:sqlite`. It uses the landed protocol, verifier and indexer modules and has no additional package dependencies.
+The score relay submits independently attested scores. The keeper closes weeks and retries unpaid jackpots. Both run on Node 22.13+ with `node:sqlite` and use the existing protocol, verifier and indexer modules.
+
+## Run the weekly keeper
+
+Start `node services/settlement/keeper.mjs --config=/private/peperun-keeper.json` as a separate supervised process. The operator's private JSON needs these settings.
+
+| Setting | Input |
+| --- | --- |
+| `path` | Persistent, private SQLite file in a writable directory. Keep the same file across restarts and back it up with SQLite-aware tooling. |
+| `deploymentBlock` | Block where RunArcade was deployed. The keeper scans finalized deferrals from this block, including ones created by other callers. |
+| `chain` | `chainId` (1 for mainnet), deployed `arcade` and `verifier` addresses, exact deployed `arcadeCodeHash` and `verifierCodeHash` (Keccak-256 of runtime code), and two independent HTTPS `rpc` endpoints, each with `name` and `url`. Both need finalized blocks, block-hash state reads, receipts and historical logs. |
+| `signer` | Dedicated funded EOA `address`, external signing `keyId`, and HTTPS `peer` settings (`baseUrl`, `selfId`, `peerId`, `secret`) for the authenticated `POST /v1/sign` adapter. Reserve the address and nonce stream exclusively for this keeper. Fund it with ETH. |
+| `limits` | Positive integer strings for `gas` (per-transaction gas limit cap) and `fee` (maximum EIP-1559 fee per gas, in wei). |
+| `broadcast`, `allowMainnet` | Both must be true for approved mainnet transactions. With broadcast omitted or false the keeper observes state. |
+| Timing | Optional `intervalMs` (default 5000) and `replacementSeconds` (default 24). |
+
+The main service queues scores. Start the keeper when cutting over from the combined worker. Use a separate database and signer, and let the main service reconcile any previously journaled weekly transactions. The keeper uses on-chain state and its own provider quorum. It needs no purchase readiness, role configuration, admission endpoint or score signer. It advances one mature epoch per transaction and waits for canonical advancement before sending the next. When another caller advances the cursor, the keeper reconciles against that progress.
+
+After weekly catch-up, the keeper scans finalized `PayoutDeferred` logs in bounded pages. It checks `unpaid(winner)` before attempting `claim(winner)`. Claim simulation failures and mined reverts retry after 30 seconds, doubling to a one-hour maximum. The outbox, scan cursor and retry deadlines survive restart. A shallow reorg is reconciled through canonical receipts and the durable nonce journal. A changed finalized ancestor halts signing and needs operator-led canonical recovery. Monitor the weekly cursor, outstanding liabilities, RPC agreement, ETH balance and fee-cap refusals.
+
+**Gas per week.** The offline Foundry report across eight `settle()` calls measured 62,861–105,201 gas per week (median 77,011), spanning rollovers and winner payouts. The three `claim()` calls in those fixtures measured 29,090–59,025 gas, including a failing call. Those fixture measurements vary with storage and token execution. Budget one settlement transaction per closed week plus any claim or cancellation transactions. The keeper signs with a gas limit of `ceil(estimateGas × 1.20)` within `limits.gas`. The per-attempt funding ceiling is `limits.gas × limits.fee` wei. For illustration, 105,201 gas at an effective 20 gwei costs about 0.002104 ETH.
+
+Run the offline keeper tests from the repository root with `node --test services/settlement/test/keeper.test.mjs`.
 
 The ledger keeps the 1 / 5 / 10 IMD prices and distributes 50% to the weekly pot, 25% to the irrecoverable sink `0x000000000000000000000000000000000000dEaD`, and 25% to developer `0x83027AD9d0D5374335086c539dADD1db983441B0`. The sink transfer removes tokens from circulation and leaves `totalSupply` unchanged. The ledger selects the highest verified integer score, including zero, breaks ties by lower entry ID, pays the entire pot, and rolls forward a pot when there is no winner. It also governs the 20 permanent skins and one weekly Royal revive.
 
@@ -17,11 +39,11 @@ The ledger keeps the 1 / 5 / 10 IMD prices and distributes 50% to the weekly pot
 ## Public interface and transaction behavior
 
 - `POST /v1/settlement/runs/:id/relay` requests validation by session ID with published attestations. It requires no wallet login and has no request body. In-process `relay(id, {authority, replay})` can also take publications from another party. Once validated, the public status includes `calldata`. Anybody can submit that calldata directly to the deployed ledger from their own funded wallet.
-- `GET /v1/settlement/runs?after=&limit=100` paginates observed completed runs by session ID. `GET /v1/settlement/runs/:id` includes eligibility-independent public facts, transaction hashes, current status and finalized outcome when available. `GET /v1/settlement/runs/:id/history?after=0&limit=100` exposes observation and status changes. `GET /v1/settlement/weeks/:epoch` exposes worker-tracked settlement attempts and verified outcomes.
+- `GET /v1/settlement/runs?after=&limit=100` paginates observed completed runs by session ID. `GET /v1/settlement/runs/:id` includes eligibility-independent public facts, transaction hashes, current status and finalized outcome when available. `GET /v1/settlement/runs/:id/history?after=0&limit=100` exposes observation and status changes. `GET /v1/settlement/weeks/:epoch` exposes weekly attempts recorded in the main service’s local journal. New keeper attempts are recorded in its separate SQLite journal. Canonical results remain available from the chain.
 - The durable terminal sweep observes runs before attestations arrive and rescans for late publications. It verifies the finalized purchase and seed blocks, sealed witness record and engine replay, on-chain signing roles and both recovered signatures, eligibility and the exact expiry. Scores are queued by deadline and FIFO within a deadline. The worker applies no winner selection.
 - `unsubmitted` means a terminal observation awaits successful validation. `censored` means the finalized close passed with a terminal observation and no relayable evidence found by the worker. Operators should inspect the reason and history. The label alone cannot attribute fault. `late` means a validated run lacks a matching finalized score at close or arrived after the local submission cutoff. The journal covers observations available to this worker. API and witness publication outages can delay or prevent observation.
 - The transaction outbox durably records raw bytes and hash before RPC submission. A pending attempt is retried at the same nonce, with a higher fee on replacement. `broadcast` includes an attempt committed before an RPC acknowledgement, including ambiguous provider errors. The worker can have one unmined nonce and continue past mined, unfinalized scores. It polls all outstanding hashes. A reorg that removes an unfinalized receipt returns the nonce to the retry path. Locally obsolete attempts may be replaced by a zero-value self-transaction at the same nonce. Final status requires canonical finalized receipt and matching score event/state, including when another party recorded the score.
-- Settlement targets the contract's oldest unsettled epoch. It checks the canonical block timestamp against `epochEnd`, simulates `settle()` and decodes the returned epoch before signing. The next settlement waits for finalized advancement. A cooperating or competing relay can advance the permissionless cursor after simulation. At finality, the worker reconciles the actual epoch, payout or rollover against parent state, ordered logs and post-state. A discrepancy stops that tick and leaves the attempt available for investigation.
+- The keeper targets the contract's oldest unsettled epoch. It checks the canonical block timestamp against `epochEnd`, simulates `settle()` and decodes the returned epoch before signing. The next settlement waits for finalized advancement. A cooperating or competing relay can advance the permissionless cursor after simulation. At finality, the worker reconciles the actual epoch, payout or rollover against parent state, ordered logs and post-state. A discrepancy stops that tick and leaves the attempt available for investigation.
 
 ## Check and remaining launch gates
 

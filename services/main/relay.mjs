@@ -1,7 +1,7 @@
 import { ApiError } from '../api/index.mjs';
 
 /**
- * Score relay and settlement policy for the assembled Settlement worker.
+ * Score relay policy for the assembled service.
  * A valid doubly signed score is a payout path: it never depends on purchase readiness, the paid-play
  * approval report or the contract's purchase pause. It stays bound to the live canonical guard, the
  * current agreed finalized head and the operator's independent score/broadcast approvals.
