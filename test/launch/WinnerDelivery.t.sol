@@ -198,6 +198,38 @@ contract WinnerDeliveryTest is WinnerBase {
         require(arcade.unpaid(mallory) == 0 && arcade.liabilities() == 0, "all liabilities cleared");
     }
 
+    function test_DeferredWinnerAlsoWinsNextWeekWithDonationAndPause() public {
+        uint256 firstId = _buy(mallory, 1, 0);
+        _submit(firstId, 7, keccak256("first week"));
+
+        VM.warp(arcade.epochStart(EPOCH + 1) + 3_600);
+        uint256 secondId = _buy(mallory, 1, 0);
+        _submit(secondId, 8, keccak256("second week"));
+        token.mint(address(arcade), 2 * E);
+        require(arcade.absorbDonations() == 2 * E, "donation credited once");
+        uint256 winnerBefore = token.balanceOf(mallory);
+
+        token.refuse(mallory, 3);
+        arcade.setPurchasesPaused(true);
+        VM.warp(arcade.epochEnd(EPOCH + 1));
+        arcade.settle();
+        require(arcade.unpaid(mallory) == E / 2, "first pot deferred in full");
+        require(arcade.liabilities() == 3 * E && token.balanceOf(address(arcade)) == 3 * E, "both weeks funded");
+        require(arcade.absorbDonations() == 0, "unpaid never treated as a donation");
+
+        token.refuse(address(0), 0);
+        arcade.settle();
+        require(token.balanceOf(mallory) == winnerBefore + 5 * E / 2, "second pot paid immediately");
+        require(arcade.unpaid(mallory) == E / 2 && arcade.liabilities() == E / 2, "first debt remains");
+        require(token.balanceOf(address(arcade)) == E / 2, "first debt backed");
+
+        VM.prank(bob);
+        arcade.claim(mallory);
+        require(token.balanceOf(mallory) == winnerBefore + 3 * E, "both pots paid to the winner");
+        require(arcade.unpaid(mallory) == 0 && arcade.liabilities() == 0, "all debts cleared while paused");
+        require(token.balanceOf(address(arcade)) == 0, "no funded unit lost");
+    }
+
     function test_DonationAbsorbedButNotUnpaid() public {
         _win(mallory, 1);
         token.refuse(mallory, 0);

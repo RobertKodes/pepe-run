@@ -181,4 +181,33 @@ contract TransferAccountingTest is AuditBase {
         require(token.balanceOf(DEV) == 100 * E && token.balanceOf(SINK) == 0, "split rolled back");
         require(!arcade.ownsSkin(DEV, 20) && arcade.liabilities() == 0, "skin and liabilities rolled back");
     }
+
+    function testFuzz_AtomicSplitFaultAcrossPrices(uint8 actionSeed, bool developerPays, bool sinkFault, bool shortCredit)
+        public
+    {
+        uint8 action = uint8(actionSeed % 3 + 1);
+        uint256 sku = action == 1 ? 0 : action == 2 ? 20 : 21;
+        address payer = developerPays ? DEV : alice;
+        address recipient = sinkFault ? SINK : DEV;
+        uint256 price = arcade.priceOf(action);
+        uint256 payerBefore = token.balanceOf(payer);
+        uint256 developerBefore = token.balanceOf(DEV);
+        uint256 supplyBefore = token.totalSupply();
+        uint256 nonce = nonceSeq + 1;
+
+        token.configureFault(recipient, shortCredit ? 2 : 1);
+        _expectFailedBuy(payer, action, sku, RunArcade.TokenTransferFailed.selector);
+
+        require(token.balanceOf(payer) == payerBefore && token.balanceOf(DEV) == developerBefore, "wallet rollback");
+        require(token.balanceOf(SINK) == 0 && token.balanceOf(address(arcade)) == 0, "split rollback");
+        require(token.balanceOf(address(1)) == 0 && token.totalSupply() == supplyBefore, "token rollback");
+        require(arcade.liabilities() == 0 && arcade.weekOf(arcade.currentEpoch()).pot == 0, "ledger rollback");
+        require(!arcade.nonceUsed(payer, nonce) && arcade.lastEntryId() == 0, "admission rollback");
+
+        token.configureFault(address(0), 0);
+        _buy(payer, action, sku);
+        require(token.balanceOf(address(arcade)) == price / 2 && arcade.liabilities() == price / 2, "retry funded");
+        require(token.balanceOf(SINK) == price / 4, "retry burned");
+        require(token.balanceOf(DEV) == developerBefore - (developerPays ? price : 0) + price / 4, "retry developer");
+    }
 }
