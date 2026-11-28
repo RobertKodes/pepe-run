@@ -4,13 +4,10 @@ import { AdmissionService, createSeedCustody } from '../../backend/admission/ind
 import { PaidRuntime, createRuntimeClock } from '../../backend/runtime/index.mjs';
 import { SEED_BLOCK_OFFSET } from '../../backend/protocol/index.mjs';
 import { RULES_HASH } from '../../backend/protocol/rules.mjs';
-import { ApiError, createApi } from '../api/index.mjs';
-import { createPaidGate } from '../api/readiness.mjs';
+import { ApiError } from '../api/index.mjs';
 import { ChainIndexer, createRuntimeEntryResolver, JsonRpcClient, ProviderQuorum, validateConfig } from '../indexer/index.mjs';
-import { mountProjectionReads } from '../projections/api.mjs';
 import { Projections, createVerifiedTerminalSource } from '../projections/index.mjs';
 import { Settlement, SettlementChain } from '../settlement/index.mjs';
-import { createSettlementHandler } from '../settlement/application.mjs';
 import { createRemoteSigner, createPublicClient, createWitnessClient, createWitnessRecordClient,
   runtimeFromPaidRuntime } from '../verifier/transport.mjs';
 import { maskImmutables } from '../../web/js/chain/contract.mjs';
@@ -18,6 +15,9 @@ import { PINNED } from '../../web/js/chain/pinned.mjs';
 import { missingPaid, validatePaid } from './config.mjs';
 import { APPROVALS, createOperatorAdapters } from './operator.mjs';
 import { createProofs } from './proofs.mjs';
+import { attachRecovery, createCanonicalGuard } from './canonical.mjs';
+import { createAssembledApi } from './public.mjs';
+import { createRelayPolicy } from './relay.mjs';
 
 const componentCode = code => /^[A-Z_]{1,64}$/.test(code ?? '') ? code : 'UNAVAILABLE';
 const boundedLoop = (interval, step, fault) => {
@@ -31,38 +31,6 @@ const boundedLoop = (interval, step, fault) => {
   return async () => { stopped = true; clearTimeout(timer); await pending; };
 };
 
-function mountPublic(api, { settlement, status, deployment }) {
-  const relay = settlement && createSettlementHandler(settlement);
-  return {
-    ...api,
-    async handle(request, existingLease) {
-      const path = request.path.split('?')[0];
-      if (!['/v1/health', '/v1/config'].includes(path) && !path.startsWith('/v1/settlement/')) {
-        return api.handle(request, existingLease);
-      }
-      let lease = existingLease;
-      try {
-        lease ??= api.begin(request);
-        // The public journal is read-only. Discovery and verification run in bounded workers.
-        if (request.method !== 'GET' || request.body?.length) throw new ApiError('METHOD_NOT_ALLOWED');
-        if (path.startsWith('/v1/settlement/')) {
-          if (!relay) throw new ApiError('UNAVAILABLE');
-          return await relay(request);
-        }
-        const ready = await status();
-        return {
-          status: 200,
-          headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' },
-          body: JSON.stringify(path === '/v1/health'
-            ? { ok: true, freePlay: true, paidReady: ready.enabled, paidReasons: ready.reasons }
-            : { chainId: 1, rulesHash: RULES_HASH, deployment, freePlay: true, paidReady: ready.enabled }),
-        };
-      } catch (error) { return api.errorReply(error); }
-      finally { lease?.release(); }
-    },
-  };
-}
-
 export async function createApplication(config = {}, {
   publicRoot, fetchImpl = globalThis.fetch, clock = Date.now,
   monotonicClock = () => performance.now(), onFault = () => {},
@@ -71,39 +39,7 @@ export async function createApplication(config = {}, {
   const allowedOrigins = (config.allowedOrigins ?? []).filter(origin => origin != null);
   const missing = missingPaid(config);
   let api;
-  const finishApi = options => {
-    const underlying = createApi({ ...options, allowedOrigins, clock, monotonicClock });
-    let closed;
-    const base = { ...underlying, close: () => closed ??= underlying.close() };
-    const projections = mountProjectionReads(base, { projections: options.projections, allowedOrigins });
-    const gate = createPaidGate({ ...options, clock });
-    const mounted = mountPublic(projections, {
-      settlement: options.settlement, deployment: options.deployment ?? null,
-      async status() {
-        const result = await gate.inspect();
-        if (!options.startWitness) {
-          result.enabled = false;
-          result.reasons.push({ code: 'WITNESS_ANCHOR_UNAVAILABLE', component: 'witness' });
-        }
-        return result;
-      },
-    });
-    const pending = new Set();
-    const track = handle => async (...args) => {
-      const task = handle(...args);
-      pending.add(task);
-      try { return await task; } finally { pending.delete(task); }
-    };
-    return {
-      ...mounted,
-      handle: track(mounted.handle),
-      message: track(mounted.message),
-      async close() {
-        await mounted.close();
-        await Promise.allSettled(pending);
-      },
-    };
-  };
+  const finishApi = options => createAssembledApi(options, { allowedOrigins, clock, monotonicClock });
   if (missing.length) {
     api = finishApi({});
     return { api, missing, start() {}, async close() { await api.close(); } };
@@ -146,7 +82,7 @@ export async function createApplication(config = {}, {
     const proofs = createProofs();
     const timeSource = createRuntimeClock({ initialUnixMs: clock(), wallClock: clock, monotonicClock });
     let indexer;
-    const canonicalReady = () => accepting && indexer?.canonicalStatus().ready === true;
+    const canonicalReady = createCanonicalGuard({ indexer: () => indexer, accepting: () => accepting });
     function assertCanonicalReady() {
       if (!canonicalReady()) throw new ApiError('UNAVAILABLE');
     }
@@ -299,25 +235,19 @@ export async function createApplication(config = {}, {
     });
     const projections = own(new Projections({ indexer, databasePath: db('projections'), terminalSource, clock }));
     const publication = client => ({ get: id => client.get('/v1/evidence/' + id) });
+    // Relay and settlement are payout paths: bound to canonical state and their own approvals, never to paid readiness.
+    const relayPolicy = createRelayPolicy({ canonicalReady, assertCurrentHead, operator, domain,
+      address: config.relaySigner.address, sign: relaySign });
     const settlement = own(new Settlement({
       path: db('settlement'), chain,
       sources: { runtime: runtimeReader, witness: witnessRecord, authority: publication(authority), replay: publication(replay),
-        eligibility: { async check(input) {
-          try { await assertReady(); return await operator.allowScore(input) === true && canonicalReady(); } catch { return false; }
-        } } },
-      signer: { address: config.relaySigner.address, async signDigest(digest) {
-        await assertReady();
-        if (!await operator.allowBroadcast({ ...domain, signer: config.relaySigner.address })) throw new ApiError('PAID_DISABLED');
-        await assertCurrentHead();
-        return relaySign(digest);
-      } },
+        eligibility: relayPolicy.eligibility },
+      signer: relayPolicy.signer,
       limits: config.relayLimits, broadcast: config.relayBroadcast === true, allowMainnet: config.relayBroadcast === true,
       now: () => Math.floor(clock() / 1000),
-      async approveBroadcast(input) {
-        try { await assertReady(); return await operator.allowBroadcast(input) === true && canonicalReady(); } catch { return false; }
-      },
+      approveBroadcast: relayPolicy.approveBroadcast,
     }));
-    indexer.attachRecoverySinks({ store: proofs.indexerSink(store), admission, projections, settlement });
+    attachRecovery(indexer, { store: proofs.indexerSink(store), admission, projections, settlement });
     const admissionApi = Object.fromEntries(['requestChallenge', 'createSession', 'authenticateSession', 'requestAdmission'].map(name =>
       [name, async (...args) => {
         if (name === 'authenticateSession') return admission[name](...args);
