@@ -13,7 +13,7 @@ contract AccountingToken {
     mapping(address => mapping(address => uint256)) public allowance;
     uint256 public totalSupply;
     address public faultRecipient;
-    uint8 public faultMode; // 0 exact, 1 false, 2 short credit, 3 unrelated mint
+    uint8 public faultMode; // 0 exact, 1 false, 2 short credit, 3 unrelated mint, 4 revert, 5 transferFrom false
 
     function decimals() external pure returns (uint8) {
         return 18;
@@ -36,14 +36,16 @@ contract AccountingToken {
 
     function transfer(address to, uint256 amount) external returns (bool) {
         if (to == faultRecipient && faultMode == 1) return false;
+        if (to == faultRecipient && faultMode == 4) revert("refused");
         _move(msg.sender, to, amount);
         return true;
     }
 
     function transferFrom(address from, address to, uint256 amount) external returns (bool) {
+        if (to == faultRecipient && faultMode == 4) revert("refused");
         allowance[from][msg.sender] -= amount;
         _move(from, to, amount);
-        return true;
+        return to != faultRecipient || faultMode != 5;
     }
 
     function _move(address from, address to, uint256 amount) private {
@@ -209,5 +211,148 @@ contract TransferAccountingTest is AuditBase {
         require(token.balanceOf(address(arcade)) == price / 2 && arcade.liabilities() == price / 2, "retry funded");
         require(token.balanceOf(SINK) == price / 4, "retry burned");
         require(token.balanceOf(DEV) == developerBefore - (developerPays ? price : 0) + price / 4, "retry developer");
+    }
+
+    // ------------------------------------------------------------ recheck regressions (e5 accounting-recheck)
+
+    function _assertUntouched(address payer, uint256 payerBefore, uint256 developerBefore, uint256 supplyBefore)
+        internal
+        view
+    {
+        require(token.balanceOf(payer) == payerBefore && token.balanceOf(DEV) == developerBefore, "wallets restored");
+        require(token.balanceOf(SINK) == 0 && token.balanceOf(address(arcade)) == 0, "split restored");
+        require(token.balanceOf(address(1)) == 0 && token.totalSupply() == supplyBefore, "token restored");
+        require(arcade.liabilities() == 0 && arcade.weekOf(arcade.currentEpoch()).pot == 0, "ledger restored");
+        require(arcade.lastEntryId() == 0, "no entry recorded");
+    }
+
+    function testFuzz_RevertingTransferRevertsEveryPriceAtomically(uint8 actionSeed, uint8 target, bool developerPays)
+        public
+    {
+        uint8 action = uint8(actionSeed % 3 + 1);
+        uint256 sku = action == 1 ? 0 : action == 2 ? 7 : 21;
+        address payer = developerPays ? DEV : alice;
+        address recipient = target % 3 == 0 ? SINK : target % 3 == 1 ? DEV : address(arcade);
+        uint256 payerBefore = token.balanceOf(payer);
+        uint256 developerBefore = token.balanceOf(DEV);
+        uint256 supplyBefore = token.totalSupply();
+        token.configureFault(recipient, 4);
+
+        _expectFailedBuy(payer, action, sku, RunArcade.TokenTransferFailed.selector);
+        _assertUntouched(payer, payerBefore, developerBefore, supplyBefore);
+        require(!arcade.ownsSkin(payer, 7) && !arcade.royalActive(payer), "no entitlement");
+    }
+
+    function testFuzz_FalseInboundTransferFromRevertsEveryPrice(uint8 actionSeed, bool developerPays) public {
+        uint8 action = uint8(actionSeed % 3 + 1);
+        uint256 sku = action == 1 ? 0 : action == 2 ? 3 : 21;
+        address payer = developerPays ? DEV : alice;
+        uint256 payerBefore = token.balanceOf(payer);
+        uint256 developerBefore = token.balanceOf(DEV);
+        uint256 supplyBefore = token.totalSupply();
+        token.configureFault(address(arcade), 5);
+
+        _expectFailedBuy(payer, action, sku, RunArcade.TokenTransferFailed.selector);
+        _assertUntouched(payer, payerBefore, developerBefore, supplyBefore);
+    }
+
+    function testFuzz_SupplyChangeOnAnySplitLegReverts(uint8 actionSeed, uint8 target) public {
+        uint8 action = uint8(actionSeed % 3 + 1);
+        uint256 sku = action == 1 ? 0 : action == 2 ? 11 : 21;
+        address recipient = target % 3 == 0 ? SINK : target % 3 == 1 ? DEV : address(arcade);
+        uint256 payerBefore = token.balanceOf(alice);
+        uint256 developerBefore = token.balanceOf(DEV);
+        uint256 supplyBefore = token.totalSupply();
+        token.configureFault(recipient, 3);
+
+        _expectFailedBuy(alice, action, sku, RunArcade.TokenSupplyChanged.selector);
+        _assertUntouched(alice, payerBefore, developerBefore, supplyBefore);
+    }
+
+    /// @dev Developer pays every price, wins the week, and the full pot is paid to DEV as winner with
+    ///      no extra fee: the 25% developer leg is taken at purchase only.
+    function test_DeveloperPayerWinsFullPot() public {
+        uint256 id = _buy(DEV, 1, 0);
+        _buy(DEV, 2, 5);
+        _buy(DEV, 3, 21);
+        _submit(id, 42, keccak256("dev run"));
+        uint256 pot = (E + 5 * E + 10 * E) / 2;
+        uint256 epoch = arcade.currentEpoch();
+        require(arcade.weekOf(epoch).pot == pot, "pot");
+        uint256 developerBefore = token.balanceOf(DEV);
+        VM.warp(arcade.epochEnd(epoch));
+        VM.prank(bob);
+        arcade.settle();
+        require(token.balanceOf(DEV) == developerBefore + pot, "developer paid whole pot as winner");
+        require(arcade.liabilities() == 0 && token.balanceOf(address(arcade)) == 0, "nothing left");
+        require(arcade.unpaid(DEV) == 0 && arcade.weekOf(epoch).settled, "settled");
+    }
+
+    /// @dev Supply-changing payout is rolled back by the self-call, recorded as fully funded unpaid
+    ///      debt, a claim under the same fault reverts with the debt kept, and a permissionless claim
+    ///      during a purchase pause pays exactly once.
+    function test_SupplyChangingPayoutDefersFullyFundedDebtClaimableWhilePaused() public {
+        uint256 id = _buy(alice, 1, 0);
+        _buy(DEV, 3, 21);
+        _submit(id, 10, keccak256("alice"));
+        uint256 epoch = arcade.currentEpoch();
+        uint256 pot = (E + 10 * E) / 2;
+        uint256 aliceBefore = token.balanceOf(alice);
+        uint256 supplyBefore = token.totalSupply();
+
+        token.configureFault(alice, 3);
+        VM.warp(arcade.epochEnd(epoch));
+        arcade.settle();
+        require(arcade.nextUnsettledEpoch() == epoch + 1 && arcade.weekOf(epoch).settled, "queue advanced");
+        require(arcade.unpaid(alice) == pot && arcade.liabilities() == pot, "full debt recorded");
+        require(token.balanceOf(address(arcade)) == pot, "debt fully funded");
+        require(token.balanceOf(alice) == aliceBefore && token.totalSupply() == supplyBefore, "payout rolled back");
+        require(arcade.absorbDonations() == 0, "debt is not a donation");
+
+        VM.expectRevert(RunArcade.TokenSupplyChanged.selector);
+        arcade.claim(alice);
+        require(arcade.unpaid(alice) == pot && arcade.liabilities() == pot, "debt kept after failed claim");
+
+        token.configureFault(address(0), 0);
+        arcade.setPurchasesPaused(true);
+        VM.prank(bob);
+        require(arcade.claim(alice) == pot, "claim amount");
+        require(token.balanceOf(alice) == aliceBefore + pot && token.balanceOf(bob) == 0, "only winner paid");
+        require(arcade.unpaid(alice) == 0 && arcade.liabilities() == 0, "cleared");
+        require(token.balanceOf(address(arcade)) == 0, "no residue");
+    }
+
+    /// @dev Donations are credited exactly once to the current week; an empty week rolls donation and
+    ///      jackpot forward; later weeks settle in order and a later winner receives the rolled total.
+    function test_DonationRolloverAndLaterWeekProgress() public {
+        uint256 epoch = arcade.currentEpoch();
+        _buy(DEV, 2, 1);
+        token.mint(address(arcade), 3 * E);
+        require(arcade.absorbDonations() == 3 * E, "donation absorbed");
+        require(arcade.absorbDonations() == 0, "absorbed once");
+        uint256 firstPot = 5 * E / 2 + 3 * E;
+        require(arcade.weekOf(epoch).pot == firstPot && arcade.liabilities() == firstPot, "week pot");
+
+        // two empty weeks roll forward; settlement is permissionless and in order
+        VM.warp(arcade.epochEnd(epoch + 1) + 1);
+        VM.prank(bob);
+        arcade.settle();
+        require(arcade.weekOf(epoch + 1).pot == firstPot && arcade.weekOf(epoch).pot == 0, "rolled once");
+        VM.prank(bob);
+        arcade.settle();
+        require(arcade.nextUnsettledEpoch() == epoch + 2 && arcade.weekOf(epoch + 2).pot == firstPot, "rolled twice");
+        require(arcade.liabilities() == firstPot && token.balanceOf(address(arcade)) == firstPot, "rollover funded");
+
+        // later week: purchase + score + pause; settlement and payout still happen
+        uint256 id = _buy(alice, 1, 0);
+        _submit(id, 3, keccak256("later"));
+        arcade.setPurchasesPaused(true);
+        uint256 total = firstPot + E / 2;
+        uint256 aliceBefore = token.balanceOf(alice);
+        VM.warp(arcade.epochEnd(epoch + 2));
+        arcade.settle();
+        require(token.balanceOf(alice) == aliceBefore + total, "later winner receives rolled total");
+        require(arcade.liabilities() == 0 && token.balanceOf(address(arcade)) == 0, "fully paid");
+        require(token.balanceOf(SINK) == (5 * E + E) / 4, "sink only from purchases");
     }
 }
