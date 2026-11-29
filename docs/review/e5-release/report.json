@@ -1,0 +1,878 @@
+{
+  "schema": "peperun.e5-release-matrix/1",
+  "target": "e5-final-recovery/release-matrix",
+  "startingCommit": "9576aaffbffeef023fac82691ef42758fe2e35ea",
+  "ledgerCommit": "c9a2083452dada411fa476537af6f965c7bcf424",
+  "generatedAt": "2026-11-29T03:34:56.599Z",
+  "evidenceClasses": {
+    "fixture": "local tests, local EVM and current-lane rerun (docs/review/e5-release/checks.json)",
+    "fork": "docs/review/e5-mainnet/report.json read-only mainnet fork pin 26517200; local execution only",
+    "live": "one-time HTTPS reads of peperun.imd.site and api.imd.fun job 6c283b0c on 2026-11-29; no deployments exist"
+  },
+  "hashes": {
+    "src/RunArcade.sol": "23ec1e17e79f52f8906089a8bbe35855b7a70f8ea1752826b6778f9bf9f941ee",
+    "src/RunVerifier.sol": "a28860d211bf295bf8df755c4bdb1493e6cc550ad89d7638926e236a5369a293",
+    "src/arcade/IArcadeToken.sol": "db9816ec090ebd26d154b4478e6d2489ca00882f88f286277b56f10b054f2c35",
+    "deployments/compiled/RunArcade.json": "e33cc52d939c32902fe5365c805428db5a4372b48b0f6c35c067a36abf275163",
+    "deployments/compiled/RunVerifier.json": "f972b665ecf78b18160610d3e61bb1e460446c80457e39dd9016a9714d03b951",
+    "deployments/chain-1.json": "8f1e4e175451cac4c8d3db6e290e36da4c19a6c624f466e6c7d3a8998bd158af",
+    "deployments/manifest.json": "1125384875f8a5911e6d7eeaaf45ad6eba46b7908ec648e2c1b7cee5ec479fa5",
+    "game/engine.mjs": "ff86b317423b0a05dc7df6f7520ada3c3df4e1c001afc386d45e4692e171074f",
+    "docs/review/ledger/ledger.json": "1d6556fcdfd4c27463a3eecaa9c7ada8cbd5b9fa707b481e60f21ba7b7a05237",
+    "docs/review/e5-contracts/report.json": "7b85edd04cf959261cdb8617a25c4c6542c4d0373ffb7c7cad0516ad83fccc3e",
+    "docs/review/e5-services/report.json": "28c80514b8439a27effadd75c74fc7c28ae109b2e049d2907794a1e5cf4eabbd",
+    "docs/review/e5-game/report.json": "cd2111b306f420c7e471e999bdab8f5b9e084641863e8695da54f3152661e955",
+    "docs/review/e5-protocol/report.json": "913da7674e997464f70faa9a19453a07438e5fe3c4da02273350ea72e50e000a",
+    "docs/review/e5-mainnet/report.json": "f4189c5e2340987dcb4584c5afc9921d809fc342af08cc8422de23e9f3fe73c1",
+    "docs/review/e5-checks/report.json": "b1251b1eb38cd4e617df9aa450a82b4a834c31aff21c51fbd205c9a13ded4f7e",
+    "docs/review/e5-release/checks.json": "f613b9778d2fc181fb52272e7063c347365e80d5848dbe384522a8d5df475bb3"
+  },
+  "reviewedHashDrift": {
+    "e5-contracts": {
+      "files": 15,
+      "drifted": []
+    },
+    "e5-game": {
+      "files": 351,
+      "drifted": []
+    },
+    "e5-services": {
+      "files": 51,
+      "drifted": []
+    },
+    "e5-mainnet": {
+      "files": 9,
+      "drifted": []
+    }
+  },
+  "currentLane": {
+    "report": "docs/review/e5-release/checks.json",
+    "command": "node tools/check.mjs --lane current --report docs/review/e5-release/checks.json",
+    "status": "blocked",
+    "counts": {
+      "total": 12,
+      "pass": 10,
+      "fail": 2,
+      "unperformed": 0
+    },
+    "failed": [
+      {
+        "category": "payment",
+        "command": "/opt/node/bin/node test/arcade/check.mjs",
+        "exitCode": 1,
+        "cause": "local forge could not install solc 0.8.26 offline (machine limit; not a pass)"
+      },
+      {
+        "category": "artifact",
+        "command": "/opt/node/bin/node test/artifact-refresh/check.mjs",
+        "exitCode": 1,
+        "cause": "artifact refresh check failed locally (offline Forge build; 8 pass/12 fail); not a pass"
+      }
+    ]
+  },
+  "ledger": {
+    "ids": 59,
+    "counts": {
+      "fixed": 32,
+      "partial": 2,
+      "open": 21,
+      "disclosure": 4
+    },
+    "policy": "statuses carried unchanged; no open PoC or skipped lane converted to fixed"
+  },
+  "findings": [
+    {
+      "id": "F-00",
+      "ledgerStatus": "fixed",
+      "releaseStatus": "fixed",
+      "converted": false,
+      "needs": "",
+      "responsible": "",
+      "evidence": "forge test: ContractAudit.t.sol::test_REG_F00_F09_RoleSeparation; RolesAndPause.t.sol role tests"
+    },
+    {
+      "id": "F-01",
+      "ledgerStatus": "open",
+      "releaseStatus": "open",
+      "converted": false,
+      "needs": "Independent score verification with non-colluding operators and an on-chain or independently attestable replay proof",
+      "responsible": "code here plus independent security/operator service",
+      "evidence": "forge test: ContractAudit.t.sol::test_POC_F01_CollusionArbitraryWinner and ::test_POC_F01_CeilingTieGoesToEarlierColluder pass as reproductions; node attack EVM collusion case"
+    },
+    {
+      "id": "F-02",
+      "ledgerStatus": "open",
+      "releaseStatus": "open",
+      "converted": false,
+      "needs": "Authenticated, durable score availability/inclusion and a fair cutoff policy that cannot be censored by score signers",
+      "responsible": "code here plus operator service and security sign-off",
+      "evidence": "forge test: ::test_POC_F02_WithholdingBestScoreLowerWins, ::test_POC_F02_WithholdAllForcesRollover, ::test_POC_F02_LateDeliveredSignaturesRejected; score-path late/withheld case"
+    },
+    {
+      "id": "F-03",
+      "ledgerStatus": "partial",
+      "releaseStatus": "partial",
+      "converted": false,
+      "needs": "Bind and independently verify the seed opening and prevent admission custody from knowing/re-salting a playable seed",
+      "responsible": "code here plus independent custody/operator and security sign-off",
+      "evidence": "forge test: ::test_REG_F03_SeedRulesAndBounds passes; ::test_POC_F03_SeedOpeningNeverCheckedOnChain and ::test_POC_F03_ResaltedKnownSeedAccepted remain passing reproductions"
+    },
+    {
+      "id": "F-04",
+      "ledgerStatus": "fixed",
+      "releaseStatus": "fixed",
+      "converted": false,
+      "needs": "",
+      "responsible": "",
+      "evidence": "forge test: ::test_REG_F04_DomainSeparation and ::test_REG_F04_Malleability"
+    },
+    {
+      "id": "F-05",
+      "ledgerStatus": "fixed",
+      "releaseStatus": "fixed",
+      "converted": false,
+      "needs": "",
+      "responsible": "",
+      "evidence": "forge test: ::test_REG_F05_F07_F11_EconomicsAndSink; invariant_SplitExact"
+    },
+    {
+      "id": "F-06",
+      "ledgerStatus": "fixed",
+      "releaseStatus": "fixed",
+      "converted": false,
+      "needs": "",
+      "responsible": "",
+      "evidence": "forge test: ::test_REG_F05_F07_F11_EconomicsAndSink; invariant_SplitExact"
+    },
+    {
+      "id": "F-07",
+      "ledgerStatus": "fixed",
+      "releaseStatus": "fixed",
+      "converted": false,
+      "needs": "",
+      "responsible": "",
+      "evidence": "forge test: ::test_REG_F05_F07_F11_EconomicsAndSink; invariant_SplitExact"
+    },
+    {
+      "id": "F-08",
+      "ledgerStatus": "fixed",
+      "releaseStatus": "fixed",
+      "converted": false,
+      "needs": "",
+      "responsible": "",
+      "evidence": "forge test: ::test_REG_F08_SingleUse"
+    },
+    {
+      "id": "F-09",
+      "ledgerStatus": "fixed",
+      "releaseStatus": "fixed",
+      "converted": false,
+      "needs": "",
+      "responsible": "",
+      "evidence": "forge test: ::test_REG_F00_F09_RoleSeparation and RolesAndPause signer-separation fuzz"
+    },
+    {
+      "id": "F-10",
+      "ledgerStatus": "fixed",
+      "releaseStatus": "fixed",
+      "converted": false,
+      "needs": "",
+      "responsible": "",
+      "evidence": "forge test: ::test_REG_F10_RoyalPersistenceAndExpiry; testRoyalWeeklyNoStackingSnapshot"
+    },
+    {
+      "id": "F-11",
+      "ledgerStatus": "fixed",
+      "releaseStatus": "fixed",
+      "converted": false,
+      "needs": "",
+      "responsible": "",
+      "evidence": "forge test: ::test_REG_F05_F07_F11_EconomicsAndSink; invariant_SplitExact"
+    },
+    {
+      "id": "F-12",
+      "ledgerStatus": "fixed",
+      "releaseStatus": "fixed",
+      "converted": false,
+      "needs": "",
+      "responsible": "",
+      "evidence": "forge test: ::test_REG_F12_F15_LiabilitiesAndReentrancy; invariant_BackedAndConserved"
+    },
+    {
+      "id": "F-13",
+      "ledgerStatus": "fixed",
+      "releaseStatus": "fixed",
+      "converted": false,
+      "needs": "",
+      "responsible": "",
+      "evidence": "forge test: ::test_REG_F13_CutoffsTiesRollover"
+    },
+    {
+      "id": "F-14",
+      "ledgerStatus": "fixed",
+      "releaseStatus": "fixed",
+      "converted": false,
+      "needs": "",
+      "responsible": "",
+      "evidence": "forge test: ::test_REG_F14_NoAdminSurface and ::test_REG_F14_PermissionlessSettlement"
+    },
+    {
+      "id": "F-15",
+      "ledgerStatus": "fixed",
+      "releaseStatus": "fixed",
+      "converted": false,
+      "needs": "",
+      "responsible": "",
+      "evidence": "forge test: ::test_REG_F12_F15_LiabilitiesAndReentrancy; invariant_BackedAndConserved"
+    },
+    {
+      "id": "CR-01",
+      "ledgerStatus": "fixed",
+      "releaseStatus": "fixed",
+      "converted": false,
+      "needs": "",
+      "responsible": "",
+      "evidence": "forge test: ::test_REG_CR01_MaliciousVerifierRejected; RolesAndPause codehash test"
+    },
+    {
+      "id": "CR-02",
+      "ledgerStatus": "fixed",
+      "releaseStatus": "fixed",
+      "converted": false,
+      "needs": "",
+      "responsible": "",
+      "evidence": "forge test: code-free constructor and exact verifier runtime tests"
+    },
+    {
+      "id": "CR-03",
+      "ledgerStatus": "open",
+      "releaseStatus": "open",
+      "converted": false,
+      "needs": "Change admission/cutoff protocol and replay timing evidence so every legal run has a fair authenticated inclusion window",
+      "responsible": "code here plus operator/security approval",
+      "evidence": "forge test: ::test_POC_CR03_LateEntryFullRunCannotBeScored reproduces 300-second inclusion/cutoff mismatch"
+    },
+    {
+      "id": "CR-04",
+      "ledgerStatus": "fixed",
+      "releaseStatus": "fixed",
+      "converted": false,
+      "needs": "",
+      "responsible": "",
+      "evidence": "forge test: ::test_REG_CR04_RepeatedCommitmentRejectedAtomically"
+    },
+    {
+      "id": "CR-05",
+      "ledgerStatus": "fixed",
+      "releaseStatus": "fixed",
+      "converted": false,
+      "needs": "",
+      "responsible": "",
+      "evidence": "forge test: WinnerDelivery.t.sol (7 passed), including test_DeferOnRevert, test_DeferOnFalse, test_DeferOnShortDelivery, claim and fuzz cases"
+    },
+    {
+      "id": "CR-06",
+      "ledgerStatus": "disclosure",
+      "releaseStatus": "disclosure",
+      "converted": false,
+      "needs": "Disclose developer eligibility and obtain release/security acceptance",
+      "responsible": "requester plus security/legal sign-off",
+      "evidence": "forge test: ContractAudit.t.sol::test_POC_CR06_DeveloperMayWin passes as the documented behavior"
+    },
+    {
+      "id": "CR-07",
+      "ledgerStatus": "disclosure",
+      "releaseStatus": "disclosure",
+      "converted": false,
+      "needs": "Document and independently verify the deployed token, ownership, decimals, and supply",
+      "responsible": "requester/operator plus security sign-off",
+      "evidence": "No local test proves production bridged-token ownership/supply; triage disclosure retained"
+    },
+    {
+      "id": "CR-08",
+      "ledgerStatus": "disclosure",
+      "releaseStatus": "disclosure",
+      "converted": false,
+      "needs": "Publish Royal advantage/expiry policy and obtain security/legal acceptance",
+      "responsible": "requester plus security/legal sign-off",
+      "evidence": "forge test: testRoyalWeeklyNoStackingSnapshot covers implementation; per-run advantage policy remains a disclosure"
+    },
+    {
+      "id": "CR-09",
+      "ledgerStatus": "disclosure",
+      "releaseStatus": "disclosure",
+      "converted": false,
+      "needs": "Publish ABI/event compatibility decision and regenerate consumers if required",
+      "responsible": "requester decision plus deployment/security review",
+      "evidence": "No code test can resolve the legacy sink-event field-name compatibility disclosure"
+    },
+    {
+      "id": "CR-10",
+      "ledgerStatus": "open",
+      "releaseStatus": "open",
+      "converted": false,
+      "needs": "Regenerate and verify both contract artifacts, bytecode pins and client ABI together, then rerun deployment/verification evidence",
+      "responsible": "code/deploy operator plus security sign-off",
+      "evidence": "forge test validates current Solidity, but no landed deployment-config check proves generated artifacts and client pins match this source"
+    },
+    {
+      "id": "SR-01",
+      "ledgerStatus": "open",
+      "releaseStatus": "open",
+      "converted": false,
+      "needs": "Independent score/replay authorities with enforceable non-collusion and independently verifiable replay",
+      "responsible": "code here plus independent operators/security",
+      "evidence": "node attack EVM collusion case and forge F-01 PoCs pass as reproductions"
+    },
+    {
+      "id": "SR-02",
+      "ledgerStatus": "open",
+      "releaseStatus": "open",
+      "converted": false,
+      "needs": "Bot-resistance signal or policy and independent anti-automation review without harming accessibility",
+      "responsible": "code here plus security/product decision",
+      "evidence": "node score-path test `RESIDUAL: a real-time bot transcript ... is accepted` passes as a reproduction"
+    },
+    {
+      "id": "SR-03",
+      "ledgerStatus": "open",
+      "releaseStatus": "open",
+      "converted": false,
+      "needs": "Commit authenticated seed opening and arrival timing, with independent custody",
+      "responsible": "code here plus operator/security",
+      "evidence": "node score-path test `RESIDUAL: witness timing is not committed` passes; forge F-03 opening PoCs pass"
+    },
+    {
+      "id": "SR-04",
+      "ledgerStatus": "open",
+      "releaseStatus": "open",
+      "converted": false,
+      "needs": "Durable, independently observed score publication and anti-censorship inclusion",
+      "responsible": "code here plus operator service/security",
+      "evidence": "node score-path withheld/backdated case passes; forge F-02 withholding PoCs pass"
+    },
+    {
+      "id": "SR-05",
+      "ledgerStatus": "partial",
+      "releaseStatus": "partial",
+      "converted": false,
+      "needs": "Run and retain a current end-to-end live-network rehearsal with production capacity/recovery evidence",
+      "responsible": "operator service plus security sign-off",
+      "evidence": "node canonical-recovery and attack suites pass local assembled components; no current full live-network/Sepolia rehearsal"
+    },
+    {
+      "id": "SR-06",
+      "ledgerStatus": "fixed",
+      "releaseStatus": "fixed",
+      "converted": false,
+      "needs": "",
+      "responsible": "",
+      "evidence": "node EVM/attack suite and forge economics tests verify sink split/disclosure path"
+    },
+    {
+      "id": "SR-07",
+      "ledgerStatus": "open",
+      "releaseStatus": "open",
+      "converted": false,
+      "needs": "Include timing/finality evidence in the committed score and independently attest availability",
+      "responsible": "code here plus operator/security",
+      "evidence": "node score-path timing test passes with identical commitments for differently timed arrivals"
+    },
+    {
+      "id": "SR-08",
+      "ledgerStatus": "open",
+      "releaseStatus": "open",
+      "converted": false,
+      "needs": "Protected shared durable journal or independent witness preventing replacement across journals",
+      "responsible": "operator infrastructure plus security",
+      "evidence": "node attack test `equivocation protection is per-operator file` passes as a reproduction"
+    },
+    {
+      "id": "SR-09",
+      "ledgerStatus": "open",
+      "releaseStatus": "open",
+      "converted": false,
+      "needs": "Independent RPC/provider agreement and retained production evidence",
+      "responsible": "operator service plus security",
+      "evidence": "node canonical-recovery provider tests pass while documenting joint-provider trust; no independent production provider evidence"
+    },
+    {
+      "id": "SR-10",
+      "ledgerStatus": "open",
+      "releaseStatus": "open",
+      "converted": false,
+      "needs": "Independent canonical views, finalized receipts, and production fail-closed evidence",
+      "responsible": "code here plus operator/security",
+      "evidence": "node attack suite covers fail-closed API and canonical-view cases but leaves joint-provider trust and production proof open"
+    },
+    {
+      "id": "SR-11",
+      "ledgerStatus": "open",
+      "releaseStatus": "open",
+      "converted": false,
+      "needs": "Current generated artifacts, deployment addresses, verification and client-pin evidence",
+      "responsible": "deploy operator plus security",
+      "evidence": "No current deployment artifact/pin verification landed in this trunk review; CR-10 remains open"
+    },
+    {
+      "id": "BR-01",
+      "ledgerStatus": "fixed",
+      "releaseStatus": "fixed",
+      "converted": false,
+      "needs": "",
+      "responsible": "",
+      "evidence": "Existing browser audit evidence: keyboard-accessibility; no regression in current source/tests"
+    },
+    {
+      "id": "BR-02",
+      "ledgerStatus": "fixed",
+      "releaseStatus": "fixed",
+      "converted": false,
+      "needs": "",
+      "responsible": "",
+      "evidence": "Existing browser audit evidence: practice-terminal-animation"
+    },
+    {
+      "id": "BR-03",
+      "ledgerStatus": "fixed",
+      "releaseStatus": "fixed",
+      "converted": false,
+      "needs": "",
+      "responsible": "",
+      "evidence": "Existing browser audit evidence: practice-game-over-music and six-media-packs"
+    },
+    {
+      "id": "BR-04",
+      "ledgerStatus": "open",
+      "releaseStatus": "open",
+      "converted": false,
+      "needs": "Fix/verify landscape audio loading and rerun current Chromium/other-engine evidence",
+      "responsible": "code here plus browser QA",
+      "evidence": "Existing Chromium landscape/practice probe records cancelled run.ogg requests; no current browser rerun closes it"
+    },
+    {
+      "id": "BR-05",
+      "ledgerStatus": "open",
+      "releaseStatus": "open",
+      "converted": false,
+      "needs": "Repair mounted paid-touch input lifecycle and rerun mobile/desktop browser evidence",
+      "responsible": "code here plus browser QA",
+      "evidence": "Existing mounted purchase/runtime probes show zero input frames after purchase/start"
+    },
+    {
+      "id": "BR-06",
+      "ledgerStatus": "fixed",
+      "releaseStatus": "fixed",
+      "converted": false,
+      "needs": "",
+      "responsible": "",
+      "evidence": "Existing mounted API projection evidence covers this finding"
+    },
+    {
+      "id": "BR-07",
+      "ledgerStatus": "fixed",
+      "releaseStatus": "fixed",
+      "converted": false,
+      "needs": "",
+      "responsible": "",
+      "evidence": "Existing stale-projection browser evidence"
+    },
+    {
+      "id": "BR-08",
+      "ledgerStatus": "fixed",
+      "releaseStatus": "fixed",
+      "converted": false,
+      "needs": "",
+      "responsible": "",
+      "evidence": "Existing disconnect/cancellation browser evidence"
+    },
+    {
+      "id": "BR-09",
+      "ledgerStatus": "fixed",
+      "releaseStatus": "fixed",
+      "converted": false,
+      "needs": "",
+      "responsible": "",
+      "evidence": "Existing full-configured-swap fixture covers configured wiring; live wallet/route remains separately gated"
+    },
+    {
+      "id": "BR-10",
+      "ledgerStatus": "open",
+      "releaseStatus": "open",
+      "converted": false,
+      "needs": "Publish valid root/manifest/module and rerun browser publication checks",
+      "responsible": "code/deploy operator",
+      "evidence": "Existing browser report records root/manifest/main-module 404"
+    },
+    {
+      "id": "BR-11",
+      "ledgerStatus": "open",
+      "releaseStatus": "open",
+      "converted": false,
+      "needs": "Run cross-engine/device and human-audio acceptance review",
+      "responsible": "browser QA plus requester",
+      "evidence": "Existing report lacks current Firefox, WebKit, physical iOS/Android, and human listening evidence"
+    },
+    {
+      "id": "CR-ADMISSION-USE",
+      "ledgerStatus": "fixed",
+      "releaseStatus": "fixed",
+      "converted": false,
+      "needs": "",
+      "responsible": "",
+      "evidence": "node canonical-recovery tests cover re-mined admission use, durable evidence and quarantine"
+    },
+    {
+      "id": "CR-PURCHASE-IDENTITY",
+      "ledgerStatus": "fixed",
+      "releaseStatus": "fixed",
+      "converted": false,
+      "needs": "",
+      "responsible": "",
+      "evidence": "node canonical-recovery tests preserve immutable purchase identity across reorg"
+    },
+    {
+      "id": "CR-SETTLEMENT-RETENTION",
+      "ledgerStatus": "fixed",
+      "releaseStatus": "fixed",
+      "converted": false,
+      "needs": "",
+      "responsible": "",
+      "evidence": "node canonical-recovery tests cover orphaned settlement revocation and retention"
+    },
+    {
+      "id": "CR-NON-GAME-OMISSION",
+      "ledgerStatus": "fixed",
+      "releaseStatus": "fixed",
+      "converted": false,
+      "needs": "",
+      "responsible": "",
+      "evidence": "node canonical-recovery tests detect missing skin/Royal receipts"
+    },
+    {
+      "id": "CR-EXPOSURE-WINDOW",
+      "ledgerStatus": "fixed",
+      "releaseStatus": "fixed",
+      "converted": false,
+      "needs": "",
+      "responsible": "",
+      "evidence": "node canonical-recovery tests cover crash/reorg seed exposure quarantine"
+    },
+    {
+      "id": "CR-OUTCOME-PROPAGATION",
+      "ledgerStatus": "fixed",
+      "releaseStatus": "fixed",
+      "converted": false,
+      "needs": "",
+      "responsible": "",
+      "evidence": "node canonical-recovery tests cover projection/relay rollback"
+    },
+    {
+      "id": "CR-DELIVERY-ORDER",
+      "ledgerStatus": "fixed",
+      "releaseStatus": "fixed",
+      "converted": false,
+      "needs": "",
+      "responsible": "",
+      "evidence": "node canonical-recovery tests cover ordered delivery and completion ACKs"
+    },
+    {
+      "id": "CR-PROVIDER-TRUST",
+      "ledgerStatus": "open",
+      "releaseStatus": "open",
+      "converted": false,
+      "needs": "Independent provider agreement and operational evidence",
+      "responsible": "operator service plus security",
+      "evidence": "node canonical-recovery provider tests pass but explicitly retain joint-provider trust"
+    },
+    {
+      "id": "CR-LEGACY-HISTORY",
+      "ledgerStatus": "open",
+      "releaseStatus": "open",
+      "converted": false,
+      "needs": "Evidence-based operator reconciliation of legacy proof and ACK history",
+      "responsible": "operator service/requester",
+      "evidence": "node canonical-recovery legacy-history test latches recovery when proof/ACK history is missing"
+    },
+    {
+      "id": "CR-ASSEMBLY",
+      "ledgerStatus": "open",
+      "releaseStatus": "open",
+      "converted": false,
+      "needs": "Wire all recovery guards and revoke/ACK sinks into mounted composition, then run assembled recovery test",
+      "responsible": "code here plus security",
+      "evidence": "Current composition audit retains missing live canonical recovery guard/sinks; component harness alone is insufficient"
+    },
+    {
+      "id": "CR-DEPLOYMENT-EVIDENCE",
+      "ledgerStatus": "open",
+      "releaseStatus": "open",
+      "converted": false,
+      "needs": "Fresh pinned mainnet/Sepolia receipts, provider/capacity and recovery evidence",
+      "responsible": "deploy/operator service plus security/legal",
+      "evidence": "Local tests do not establish live RPC, capacity/recovery, finalized rehearsal, or deployment receipts"
+    }
+  ],
+  "additionalOpenFindings": {
+    "contracts": [
+      "F-01 High open",
+      "F-02 High open",
+      "F-03 Medium open",
+      "CR-03 Medium open",
+      "SYS-D1 High unverified",
+      "PE-01 Medium open",
+      "lane slither unavailable"
+    ],
+    "services": {
+      "services": "unresolved material findings: SR-01, SR-02, SR-03, SR-04, SR-05, SR-07, SR-10, SR-11, SR-12, SR-13, SR-14, SR-16, SR-17, SR-18; no live/production evidence",
+      "infrastructure": "no provisioned backend, database tenancy, KMS/custody, independent RPC contracts, funded keeper, HTTPS ingress or external fencing (SR-18, SR-04)"
+    },
+    "game": [
+      "GR-01",
+      "GR-02",
+      "GR-03",
+      "GR-04",
+      "GR-05",
+      "GR-06"
+    ],
+    "protocol": [
+      "F-01:open",
+      "F-02:open",
+      "F-03:open",
+      "CR-03:open",
+      "PE-01:new",
+      "PE-02:new"
+    ]
+  },
+  "features": [
+    {
+      "feature": "gameplay physics/2",
+      "status": "preserved",
+      "evidence": "game/engine.mjs RULES_VERSION peperun-physics/2; game lane pass"
+    },
+    {
+      "feature": "original graphics/music",
+      "status": "preserved, no new media",
+      "evidence": "e5-game sourceHashes, no drift"
+    },
+    {
+      "feature": "jump/duck keyboard+touch",
+      "status": "fixture/browser pass",
+      "evidence": "e5-game features"
+    },
+    {
+      "feature": "rapid difficulty, distance scoring",
+      "status": "fixture pass",
+      "evidence": "game lane"
+    },
+    {
+      "feature": "mobile support",
+      "status": "browser emulation pass",
+      "evidence": "e5-game"
+    },
+    {
+      "feature": "free practice",
+      "status": "built; not publicly live",
+      "evidence": "peperun.imd.site 404"
+    },
+    {
+      "feature": "MetaMask/Rabby wallet",
+      "status": "fixture pass; writes closed",
+      "evidence": "web/js/chain/check.mjs"
+    },
+    {
+      "feature": "payments 1/5/10 IMD, 50/25/25 atomic split",
+      "status": "fixture pass in prior lanes; local rerun failed (solc offline)",
+      "evidence": "test/arcade; e5-contracts"
+    },
+    {
+      "feature": "20 cosmetic skins / inventory restore",
+      "status": "implemented; paid closed",
+      "evidence": "e5-contracts preserved"
+    },
+    {
+      "feature": "Royal weekly nonstacking extra life",
+      "status": "implemented; paid closed",
+      "evidence": "e5-contracts preserved"
+    },
+    {
+      "feature": "leaderboard / weekly jackpot settlement Sunday 20:00 UTC",
+      "status": "implemented; F-01/F-02/F-03/CR-03 open",
+      "evidence": "e5-protocol blocked"
+    },
+    {
+      "feature": "achievements, profiles, burn tracker",
+      "status": "partial; GR-02 sink totals missing from UI",
+      "evidence": "e5-game"
+    },
+    {
+      "feature": "IMD swap",
+      "status": "fixture pass; swap policy empty/closed",
+      "evidence": "web/js/swap/check.mjs"
+    }
+  ],
+  "components": {
+    "website": "blocked: peperun.imd.site returns 404 No such site for /, /web/ and /SHA256SUMS",
+    "contracts": "not deployed; chain-1 deployed RunVerifier/RunArcade null; not Etherscan-verified",
+    "backend": "code only; not provisioned (SR-18, SR-04)",
+    "database": "not provisioned",
+    "verifiers": "no independent operators; F-01 collusion open",
+    "keeper": "no funded keeper",
+    "swap": "client fixture only; policy empty"
+  },
+  "publication": {
+    "job": "6c283b0c-103c-43a4-a4f8-bb78284b009e",
+    "jobState": "completed",
+    "delivery": {
+      "mode": "repository",
+      "repo": "identity-md-launches/launch-3523-publish-existing-pepe-run",
+      "commit": "0cffce2e27e9817c7244b9819e01638208680469"
+    },
+    "expectedManifestSha256": "f30483fd0b9bfea8c13695f71b351200766b8cb1be7f1987438dfbbf2b6e531a",
+    "expectedFiles": 71,
+    "observed": {
+      "/": 404,
+      "/web/": 404,
+      "/SHA256SUMS": 404,
+      "checkedAt": "2026-11-29"
+    },
+    "comparedFiles": 0,
+    "status": "blocked",
+    "reason": "job completed as repository-only delivery; no HTTPS binding exists, so manifest is unavailable and no file comparison is possible",
+    "recovery": "in-place: the requester re-runs the publisher for the same spent website allocation against launch-3523 commit 0cffce2e, binding exactly peperun.imd.site, zero incremental charge, then post-publication checks of / , /web/, SHA256SUMS digest and all 71 files. Nothing purchased, messaged, published or deployed by this target."
+  },
+  "allocations": {
+    "contracts": {
+      "allocated": 2,
+      "used": 0,
+      "names": [
+        "RunVerifier",
+        "RunArcade"
+      ],
+      "chain": 1
+    },
+    "website": {
+      "allocated": 1,
+      "spent": 1,
+      "hostname": "peperun.imd.site",
+      "state": "spent on job 6c283b0c, not live"
+    }
+  },
+  "costs": {
+    "authorizedCaps": {
+      "website": "zero incremental charge (job 6c283b0c)",
+      "contracts": "existing two prepaid deployment allocations",
+      "other": "no cap authorized for backend, DB, RPC, KMS, verifiers or keeper"
+    },
+    "scenarios": [
+      {
+        "scenario": "free-play republish in place",
+        "incremental": "0 expected; must be confirmed by publisher before incurring",
+        "withinCap": true
+      },
+      {
+        "scenario": "two-contract deploy",
+        "incremental": "covered by existing allocations; held by gates",
+        "withinCap": "held"
+      },
+      {
+        "scenario": "paid infrastructure (backend, DB, RPC, independent verifiers, funded keeper)",
+        "incremental": "unquoted; must be disclosed before spending",
+        "withinCap": false
+      }
+    ],
+    "spendIncurred": false
+  },
+  "approvals": {
+    "security": "absent",
+    "infrastructure": "absent",
+    "legal": "absent"
+  },
+  "preserved": {
+    "rules": "peperun-physics/2",
+    "media": "original only",
+    "skins": 20,
+    "royal": "one extra life per game, weekly expiry, no stacking",
+    "pricesIMD": {
+      "game": 1,
+      "skin": 5,
+      "royal": 10
+    },
+    "split": {
+      "jackpot": 50,
+      "sink": 25,
+      "developer": 25,
+      "immutable": true
+    },
+    "sink": "0x000000000000000000000000000000000000dEaD",
+    "developer": "0x83027AD9d0D5374335086c539dADD1db983441B0",
+    "imd": "0xD34a99Bc0f67aE1bbd63C660e6d0b0dd03E263B7",
+    "paidAdmission": "closed"
+  },
+  "roles": {
+    "requester/owner": "security, infrastructure and legal approvals; publisher re-run; operator selection",
+    "independent security auditor": "F-01, F-02, F-03, CR-03 closure and sign-off",
+    "operators": "independent verifiers, custody/KMS, keeper, RPC",
+    "contract-review/service-review/protocol targets": "code fixes for open findings"
+  },
+  "gates": {
+    "launch": {
+      "status": "hold",
+      "reasons": [
+        "F-01 open",
+        "F-02 open",
+        "F-03 partial",
+        "CR-03 open",
+        "security approval absent",
+        "infrastructure approval absent",
+        "legal approval absent",
+        "current lane blocked (2 fail)",
+        "website not published (404)",
+        "no provisioned backend/DB/verifiers/keeper"
+      ]
+    },
+    "paid": {
+      "status": "hold",
+      "reasons": [
+        "F-01 open",
+        "F-02 open",
+        "F-03 partial",
+        "CR-03 open",
+        "security approval absent",
+        "infrastructure approval absent",
+        "legal approval absent",
+        "current lane blocked (2 fail)",
+        "paid admission closed by policy"
+      ]
+    },
+    "contracts": {
+      "status": "hold",
+      "reasons": [
+        "F-01 High open",
+        "F-02 High open",
+        "F-03 Medium open",
+        "CR-03 Medium open",
+        "SYS-D1 High unverified",
+        "PE-01 Medium open",
+        "lane slither unavailable"
+      ]
+    }
+  },
+  "deploymentOrder": {
+    "status": "withheld",
+    "reason": "gates.launch and gates.paid hold; no evm_contracts/chain-1 order is issued",
+    "holdReasons": [
+      "F-01 open",
+      "F-02 open",
+      "F-03 partial",
+      "CR-03 open",
+      "security approval absent",
+      "infrastructure approval absent",
+      "legal approval absent",
+      "current lane blocked (2 fail)",
+      "website not published (404)",
+      "no provisioned backend/DB/verifiers/keeper"
+    ],
+    "conditionalShape": "when gates pass: RunVerifier then RunArcade from source trunk with current constructors as recorded in deployments/compiled; role addresses must come from approved operators (currently null), never placeholders"
+  }
+}
