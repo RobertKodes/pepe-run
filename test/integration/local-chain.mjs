@@ -152,7 +152,7 @@ export async function localChain(timestamp) {
     finalized = blocks.length - 1;
   }
   return {
-    rpc, network, deploy, finalize,
+    rpc, network, deploy, finalize, tx,
     async rewind(height) {
       await serialized(async () => {
         assert.ok(blocks[height]);

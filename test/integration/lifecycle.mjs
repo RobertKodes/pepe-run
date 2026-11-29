@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { ChainIndexer } from '../../services/indexer/index.mjs';
 import { PaidRuntime } from '../../backend/runtime/index.mjs';
-import { Settlement } from '../../services/settlement/index.mjs';
+import { Settlement, SettlementChain } from '../../services/settlement/index.mjs';
 import { SessionStore } from '../../backend/store/index.mjs';
 import { fork } from 'node:child_process';
 import { randomBytes, randomUUID } from 'node:crypto';
@@ -20,6 +20,7 @@ import { testKey } from '../../services/settlement/check-chain.mjs';
 import { browser, key, ORIGIN, sign } from '../../services/api/test/fixture.mjs';
 import { missingPaid } from '../../services/main/config.mjs';
 import { localChain } from './local-chain.mjs';
+import { encodeCall, selector } from '../../web/js/chain/abi.mjs';
 
 const secret = () => '0x' + randomBytes(32).toString('hex');
 const roles = ['replay-verifier', 'score-authority'];
@@ -99,13 +100,17 @@ export async function lifecycle(dir, publicRoot, { recovery = false } = {}) {
   const week = epochWindow(epoch);
   const genesis = week.start + 3600;
   const chain = await localChain(genesis);
-  const auth = testKey(), relay = testKey(), deploymentKey = await newKey();
+  const auth = testKey(), relay = testKey(), keeperSigner = testKey(), deploymentKey = await newKey();
   const deployer = { ...deploymentKey, signDigest: digest => sign(digest, deploymentKey.priv) };
   const identity = key(), player = { address: identity.wallet, signDigest: digest => sign(digest, identity.secret) };
   let now = genesis * 1000;
   let online = true, custodyOnline = true, kmsOnline = true, stale = false, storage = true, eligible = true, roleEligible = true, relayAllowed = true;
   const approvals = Object.fromEntries(APPROVALS.map(name => [name, true]));
   const clock = () => now, move = ms => { now += ms; };
+  async function catchUpClock() {
+    const head = await chain.rpc('eth_getBlockByNumber', ['latest', false]);
+    now = Math.max(now, (Number(head.timestamp) + 1) * 1000);
+  }
   const net = peerNet(clock, chain);
   const active = [];
   let app;
@@ -114,14 +119,22 @@ export async function lifecycle(dir, publicRoot, { recovery = false } = {}) {
     const [replay, score] = active;
     assert.equal(new Set([process.pid, replay.pid, score.pid]).size, 3);
     assert.notEqual(replay.address, score.address);
-    for (const signer of [deployer, relay, player]) await chain.fund(signer);
+    for (const signer of [deployer, relay, keeperSigner, player]) await chain.fund(signer);
     const verifier = (await chain.deploy(deployer, 'RunVerifier')).contractAddress;
-    const contract = await chain.deploy(deployer, 'RunArcade', [verifier, auth.address, score.address, replay.address, MAINNET_IMD]);
+    const contract = await chain.deploy(deployer, 'RunArcade', [verifier, deployer.address, MAINNET_IMD]);
     const ledger = contract.contractAddress;
     assert.ok(ledger);
+    const roleFlag = () => chain.rpc('eth_call', [{ to: ledger, data: encodeCall('rolesConfigured()') }, 'latest']).then(BigInt);
+    assert.equal(await roleFlag(), 0n);
+    const configure = encodeCall('configureRoles(address,address,address)',
+      ['address', 'address', 'address'], [auth.address, score.address, replay.address]);
+    await chain.tx(deployer, ledger, configure);
+    assert.equal(await roleFlag(), 1n);
+    await assert.rejects(chain.rpc('eth_call', [{ from: deployer.address, to: ledger, data: configure }, 'latest']),
+      { message: 'Fixture eth_call reverted ' + selector('RolesAlreadyConfigured()') });
     await chain.mint(deployer, player.address, 30n * UNIT);
     await chain.finalize();
-    now = (Number((await chain.rpc('eth_getBlockByNumber', ['latest', false])).timestamp) + 1) * 1000;
+    await catchUpClock();
     const timeAnchor = now;
     const providerEntries = [{ name: 'rpc-a', url: 'https://rpc-a.test' }, { name: 'rpc-b', url: 'https://rpc-b.test' }];
     const domain = { chainId: 1, ledger };
@@ -263,6 +276,7 @@ export async function lifecycle(dir, publicRoot, { recovery = false } = {}) {
       assert.equal(out.data.paid.enabled, expected, out.body);
       if (reason) assert.ok(out.data.paid.reasons.some(item => item.code === reason), out.body);
     };
+    assert.equal(app.portable, null, 'no experimental journal in the two-contract fixture');
     await readiness(browserFor(), false, 'SERVICES_NOT_APPROVED');
     await app.jobs.sync();
     await app.jobs.probe();
@@ -281,12 +295,15 @@ export async function lifecycle(dir, publicRoot, { recovery = false } = {}) {
     await readiness(browserFor(), false, 'INFRASTRUCTURE_NOT_APPROVED');
     storage = true;
     online = false;
+    assert.equal(app.portable, null, 'no experimental journal in the two-contract fixture');
     await readiness(browserFor(), false, 'SERVICES_NOT_APPROVED');
     online = true;
     custodyOnline = false;
+    assert.equal(app.portable, null, 'no experimental journal in the two-contract fixture');
     await readiness(browserFor(), false, 'SERVICES_NOT_APPROVED');
     custodyOnline = true;
     kmsOnline = false;
+    assert.equal(app.portable, null, 'no experimental journal in the two-contract fixture');
     await readiness(browserFor(), false, 'SERVICES_NOT_APPROVED');
     kmsOnline = true;
     await readiness(browserFor(), true);
@@ -298,8 +315,15 @@ export async function lifecycle(dir, publicRoot, { recovery = false } = {}) {
     async function buy(b, action, sku, tokens) {
       const quote = await b.call('/v1/admission/quote', { action, sku });
       assert.equal(quote.status, 200, quote.body);
-      await chain.approve(player, ledger, tokens * UNIT);
-      return { quote: quote.data, receipt: await chain.buy(player, ledger, quote.data) };
+      const wallets = [player.address, ledger, SINK, DEV];
+      const balances = () => Promise.all(wallets.map(wallet => chain.tokenRead('balanceOf', ['address'], [wallet])));
+      const before = await balances();
+      const cost = tokens * UNIT;
+      await chain.approve(player, ledger, cost);
+      const receipt = await chain.buy(player, ledger, quote.data);
+      assert.deepEqual((await balances()).map((balance, i) => balance - before[i]),
+        [-cost, cost / 2n, cost / 4n, cost / 4n]);
+      return { quote: quote.data, receipt };
     }
     await buy(playerBrowser, 2, 7, 5n);
     await playerBrowser.login(3, 21);
@@ -307,7 +331,7 @@ export async function lifecycle(dir, publicRoot, { recovery = false } = {}) {
     await playerBrowser.login(1, 0);
     const game = await buy(playerBrowser, 1, 0, 1n);
     await chain.finalize();
-    now = (Number((await chain.rpc('eth_getBlockByNumber', ['latest', false])).timestamp) + 1) * 1000;
+    await catchUpClock();
     await app.jobs.sync();
     await app.jobs.probe();
     const inv = await playerBrowser.call('/v1/projections/inventory', { wallet: player.address });
@@ -369,6 +393,8 @@ export async function lifecycle(dir, publicRoot, { recovery = false } = {}) {
       }
     }
     assert.equal(ended?.reason, 'death');
+    assert.equal(ended.royalUsed, true);
+    assert.ok(ended.distanceM > 0);
     const record = await witnessReader.record(run.sessionId);
     assert.equal(record.events[0].seq, 1);
     assert.ok(record.terminalRoot);
@@ -402,7 +428,20 @@ export async function lifecycle(dir, publicRoot, { recovery = false } = {}) {
     assert.equal(pending.data.data.items[0].entryId, '1', pending.body);
     const achievements = await playerBrowser.call('/v1/projections/achievements', { wallet: player.address });
     assert.ok(achievements.data.data.items.find(item => item.id === 'royal-revive')?.unlocked, achievements.body);
-    await app.jobs.discover();
+    const relayPath = '/v1/settlement/runs/' + run.sessionId + '/relay';
+    assert.equal((await playerBrowser.call(relayPath)).status, 405);
+    assert.equal((await playerBrowser.call(relayPath, {})).status, 400);
+    await chain.tx(deployer, ledger, encodeCall('setPurchasesPaused(bool)', ['bool'], [true]));
+    await chain.finalize();
+    await catchUpClock();
+    await app.jobs.sync();
+    const pauseFlag = await chain.rpc('eth_call', [{ to: ledger, data: encodeCall('purchasesPaused()') }, 'finalized']);
+    assert.equal(BigInt(pauseFlag), 1n);
+    approvals.security = false;
+    await readiness(browserFor(), false);
+    const queued = await playerBrowser.call(relayPath, undefined, { method: 'POST' });
+    assert.equal(queued.status, 200, queued.body);
+    assert.equal(queued.data.status, 'queued', queued.body);
     relayAllowed = false;
     await app.jobs.relay();
     assert.equal(await chain.rpc('eth_getTransactionCount', [relay.address, 'latest']), '0x0');
@@ -410,30 +449,45 @@ export async function lifecycle(dir, publicRoot, { recovery = false } = {}) {
     await app.jobs.relay();
     assert.equal(await chain.rpc('eth_getTransactionCount', [relay.address, 'latest']), '0x1');
     await chain.finalize();
+    await catchUpClock();
     await app.jobs.relay();
     await app.jobs.sync();
     const leaderboard = await playerBrowser.call('/v1/projections/leaderboard', { epoch: String(epoch) });
     assert.equal(leaderboard.data.data.items[0].wallet, player.address, leaderboard.body);
+    assert.equal(leaderboard.data.data.items[0].distanceMeters, ended.distanceM, leaderboard.body);
     const relayStatus = await playerBrowser.call('/v1/settlement/runs/' + run.sessionId);
     assert.equal(relayStatus.data.status, 'recorded', relayStatus.body);
-    assert.equal((await playerBrowser.call('/v1/settlement/runs/' + run.sessionId + '/relay', {})).status, 405);
 
+    const priorWriter = app.writer;
     await app.close();
-    // Reopen the five SQLite databases and continue the original saga by durable cursors.
+    assert.equal(priorWriter.check(), false);
+    // Reopen the fenced SQLite databases and continue the original saga by durable cursors.
     app = await start();
     app.start({ schedule: false });
     await app.jobs.sync();
     await app.jobs.probe();
+    assert.equal(app.writer.token.generation, priorWriter.token.generation + 1);
     const returning = browserFor();
     const retained = await returning.call('/v1/projections/inventory', { wallet: player.address });
     assert.deepEqual(retained.data.data.skins, [0, 7], retained.body);
     await chain.advance(week.end + 1);
     now = (week.end + 15) * 1000;
     await app.jobs.sync();
-    await app.jobs.relay();
-    const settlementBlock = Number((await chain.rpc('eth_getBlockByNumber', ['latest'])).number);
-    await chain.finalize();
-    await app.jobs.relay();
+    const keeperOptions = {
+      path: join(dir, 'keeper.sqlite'), keeperStart: options.indexer.deploymentBlock,
+      chain: new SettlementChain({ ...domain, arcade: ledger, verifier, rpc: providerEntries, fetchImpl,
+        arcadeCodeHash: options.arcadeCodeHash, verifierCodeHash: options.verifierCodeHash }),
+      signer: keeperSigner, limits: options.relayLimits, broadcast: true, allowMainnet: true,
+      approveBroadcast: async () => true, now: () => Math.floor(now / 1000),
+    };
+    const keeper = new Settlement(keeperOptions);
+    let settlementBlock;
+    try {
+      await keeper.tick();
+      settlementBlock = Number((await chain.rpc('eth_getBlockByNumber', ['latest', false])).number);
+      await chain.finalize();
+      await keeper.tick();
+    } finally { keeper.close(); }
     await app.jobs.sync();
     const payout = await returning.call('/v1/projections/week', { epoch: String(epoch) });
     assert.equal(payout.data.data.winner, player.address, payout.body);
@@ -444,7 +498,30 @@ export async function lifecycle(dir, publicRoot, { recovery = false } = {}) {
     assert.equal(expired.data.data.royal.active, false, expired.body);
     assert.deepEqual(expired.data.data.skins, [0, 7], expired.body);
 
+    if (!recovery) {
+      await chain.tx(player, MAINNET_IMD, encodeCall('transfer(address,uint256)', ['address', 'uint256'], [ledger, UNIT]));
+      await chain.tx(player, ledger, encodeCall('absorbDonations()'));
+      await chain.advance(epochWindow(epoch + 1).end);
+      await catchUpClock();
+      const restartedKeeper = new Settlement(keeperOptions);
+      try {
+        await restartedKeeper.tick();
+        await chain.finalize();
+        await restartedKeeper.tick();
+      } finally { restartedKeeper.close(); }
+      await catchUpClock();
+      await app.jobs.sync();
+      const empty = await returning.call('/v1/projections/week', { epoch: String(epoch + 1) });
+      const next = await returning.call('/v1/projections/week', { epoch: String(epoch + 2) });
+      assert.equal(empty.data.data.scoredRuns, 0, empty.body);
+      assert.equal(empty.data.data.winner, null, empty.body);
+      assert.equal(next.data.data.rolledIn, String(UNIT), next.body);
+      assert.equal(await chain.tokenRead('balanceOf', ['address'], [ledger]), UNIT);
+      console.log('PASS keeper restart and no-winner rollover of 1 IMD while purchases are paused');
+    }
+
     if (recovery) {
+      approvals.security = true;
       // Use the mounted coordinator and durable databases, injecting a lost ACK
       // only after the real sink has committed its work.
       const inspect = (file, sql) => {
@@ -480,9 +557,11 @@ export async function lifecycle(dir, publicRoot, { recovery = false } = {}) {
       const lastRecovery = () => inspect('indexer', 'SELECT * FROM recoveries ORDER BY generation DESC LIMIT 1')[0];
       const ackCount = () => inspect('indexer', 'SELECT * FROM recovery_acks WHERE recovery_id=(SELECT id FROM recoveries ORDER BY generation DESC LIMIT 1)').length;
       try {
-        const originalHeight = Number((await chain.rpc('eth_getBlockByNumber', ['finalized'])).number);
         await chain.rewind(settlementBlock - 1);
         await chain.advance(week.end + 10);
+        await chain.tx(deployer, ledger, encodeCall('setPurchasesPaused(bool)', ['bool'], [false]));
+        await chain.finalize();
+        await catchUpClock();
         await app.jobs.sync();
         const recoveryId = lastRecovery().id;
         assert.equal(inspect('store', 'SELECT id FROM canonical_recoveries')[0]?.id, recoveryId, 'store revoke committed before lost ACK');
@@ -508,6 +587,7 @@ export async function lifecycle(dir, publicRoot, { recovery = false } = {}) {
         await readiness(browserFor(), true);
         assert.throws(() => capturedStore.prepareArchive(run.sessionId), { code: 'RETENTION_HOLD' });
 
+        const originalHeight = Number((await chain.rpc('eth_getBlockByNumber', ['finalized'])).number);
         // Use authenticated real peer requests on opposite sides of the reorg.
         // One peer has a cached manifest while another build holds an old export.
         const peer = role => createPeerClient({ baseUrl: 'https://runtime.test', selfId: role, peerId: 'runtime',
@@ -610,7 +690,7 @@ export async function lifecycle(dir, publicRoot, { recovery = false } = {}) {
       console.log('PASS assembled SQLite recovery with lost revoke and completion ACKs, missing sink, settlement rollback, seed/purchase reorgs, re-mining, stale page/build refusal and quarantine');
     }
 
-    console.log('PASS local chain-1 EVM: signed purchases, independent role processes and witness, two attestations, relay, full pot, Royal revive and expiry, persistent skin');
+    console.log(`PASS local chain-1 EVM: independent replay of ${ended.distanceM} m, two attestations, relay, 8 IMD payout, Royal revive and expiry, persistent skin`);
     console.log('PASS readiness and backpressure: missing settings, approvals, storage, witness, custody, signer, eligibility, broadcast and pre-ACK concurrency');
   } finally {
     await app?.close();

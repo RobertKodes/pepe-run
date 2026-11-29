@@ -235,7 +235,8 @@ test('CR-ASSEMBLY: live canonical retention guard and all recovery sinks are wir
 
   // The composition uses exactly these: store constructed with the live guard, sinks through attachRecovery.
   const source = readFileSync(new URL('../application.mjs', import.meta.url), 'utf8');
-  assert.match(source, /const canonicalReady = createCanonicalGuard\(\{ indexer: \(\) => indexer, accepting: \(\) => accepting \}\);/);
+  assert.match(source, /const canonicalGuard = createCanonicalGuard\(\{ indexer: \(\) => indexer, accepting: \(\) => accepting \}\);/);
+  assert.match(source, /const canonicalReady = \(\) => writer\.check\(\) && canonicalGuard\(\);/);
   assert.match(source, /openStore\(db\('store'\), \{[^}]*canonicalGuard: canonicalReady/);
   assert.match(source, /attachRecovery\(indexer, \{ store: proofs\.indexerSink\(store\), admission, projections, settlement \}\);/);
   assert.doesNotMatch(source, /eligibility: \{ async check\(input\) \{\s*try \{ await assertReady\(\)/, 'relay eligibility no longer waits for paid readiness');

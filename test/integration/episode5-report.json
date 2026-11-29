@@ -1,0 +1,149 @@
+{
+  "schema": "peperun.episode5-integrated-lifecycle/1",
+  "startingCommit": "005062711a564b53a79a451e933be29782daf810",
+  "requiredCheck": {
+    "command": "node test/integration/check.mjs && node test/assembled-recovery/check.mjs && node --test services/main/test/assembly.test.mjs",
+    "exitCode": 0
+  },
+  "fixture": {
+    "boundary": "Isolated EthereumJS Cancun EVM with chain ID 1 and local fixture IMD code at the canonical address. RPC/finality, approvals, custody, signer transport, wallet and clock are fixture-controlled. Contract execution, API, runtime, independent role processes, replay and SQLite use shipped implementations. Keeper uses the shipped worker with a dedicated fixture signer.",
+    "commands": [
+      {
+        "command": "node test/integration/check.mjs",
+        "exitCode": 0,
+        "scenarioPass": 4,
+        "pass": 4,
+        "fail": 0,
+        "skip": 1,
+        "coverage": "Public site/free practice, signed entry/skin/Royal purchases, independent terminal replay, permissionless API POST relay, paid-closed guards, writer restart, full-pot payout, Royal expiry, no-winner rollover and four SQLite migration tests. Optional historical fork skipped."
+      },
+      {
+        "command": "node test/assembled-recovery/check.mjs",
+        "exitCode": 0,
+        "scenarioPass": 4,
+        "fail": 0,
+        "skip": 0,
+        "coverage": "Proof sizing/single use, shared lifecycle, lost revoke/completion acknowledgments, missing sink, stale page/build refusal, settlement and seed/purchase branch changes, durable quarantine and re-mining."
+      },
+      {
+        "command": "node --test services/main/test/assembly.test.mjs",
+        "exitCode": 0,
+        "pass": 6,
+        "fail": 0,
+        "skip": 0,
+        "coverage": "API routing and refusals, concurrent/repeated relay requests, durable outbox and canonical writer/retention wiring. This suite uses a simulated chain."
+      },
+      {
+        "command": "forge test --offline --match-path 'test/arcade/RunArcade.t.sol'",
+        "exitCode": 0,
+        "pass": 43,
+        "fail": 0,
+        "skip": 0,
+        "coverage": "Lower entry ID wins an equal-distance tie regardless of submission order, whole pot delivery, 20 skin bounds, nonstacking Royal, multiweek rollover, exact economics and deferred payout."
+      },
+      {
+        "command": "forge test --offline --match-path 'test/launch/*.t.sol'",
+        "exitCode": 0,
+        "pass": 40,
+        "fail": 0,
+        "skip": 0,
+        "coverage": "Contract-level fault injection for deferred claims, exact liabilities and permissionless claims while paused. Tie and deferred claims are covered by contract suites separately from the assembled runtime."
+      },
+      {
+        "command": "forge test --offline --match-path 'test/audit-contracts/ContractAudit.t.sol'",
+        "exitCode": 0,
+        "pass": 25,
+        "fail": 0,
+        "skip": 0,
+        "coverage": "Five passing F-01/F-02 reproductions confirm open findings."
+      },
+      {
+        "command": "TMPDIR=\"$PWD/test/scratch\" node script/check-artifacts.mjs && TMPDIR=\"$PWD/test/scratch\" node test/artifact-refresh/check.mjs && node web/js/chain/build-pinned.mjs --check",
+        "exitCode": 0,
+        "passCounts": [
+          7,
+          20,
+          1
+        ],
+        "fail": 0,
+        "skip": 0,
+        "coverage": "Fresh offline compilation matches committed ABI/bytecode and browser pins; exactly two deployables. Without TMPDIR the first process exited 1 at script/build.mjs:77 because /tmp was unavailable."
+      }
+    ],
+    "measurements": {
+      "publicFiles": 71,
+      "siteBytes": 1730617,
+      "rules": "peperun-physics/2",
+      "terminalDistanceMetresByScenario": {
+        "lifecycle": 46,
+        "recovery": 39
+      },
+      "distanceVariesWithGeneratedFixtureSeed": true,
+      "purchasePricesIMD": {
+        "entry": 1,
+        "skin": 5,
+        "royal": 10
+      },
+      "balanceDeltasIMDByPurchase": {
+        "entry": [
+          -1,
+          0.5,
+          0.25,
+          0.25
+        ],
+        "skin": [
+          -5,
+          2.5,
+          1.25,
+          1.25
+        ],
+        "royal": [
+          -10,
+          5,
+          2.5,
+          2.5
+        ]
+      },
+      "balanceDeltaOrder": [
+        "payer",
+        "jackpot",
+        "sink",
+        "developer"
+      ],
+      "aggregatePayoutIMD": 8,
+      "walletAfterPayoutIMD": 22,
+      "fixtureSupplyIMD": 30,
+      "noWinnerRolloverIMD": 1,
+      "recoveryAcknowledgements": 8,
+      "preAckConcurrentRequests": 20
+    }
+  },
+  "findings": [
+    {
+      "id": "F-01",
+      "status": "open",
+      "detail": "Both score keys can collude to sign a fabricated winner."
+    },
+    {
+      "id": "F-02",
+      "status": "open",
+      "detail": "Either role can withhold a score; passing adversarial tests reproduce censorship."
+    }
+  ],
+  "gaps": {
+    "fork": "Not run in this target. The separate historical accounting evidence in docs/review/e5-mainnet/report.json does not cover the assembled gameplay lifecycle.",
+    "browser": "The static graph, guest engine and API are exercised. Chromium desktop/mobile, native keyboard/touch, WebSockets and real MetaMask/Rabby flows were not run.",
+    "live": "No deployment, live RPC, production database/hosting, keeper funding, real signer custody or operations exercised. Legal, security, infrastructure and release approvals remain required.",
+    "admission": "Null configuration stays paid-closed with free practice. In the approved fixture, contract pause enforces the on-chain gate; the API readiness indicator by itself did not turn off from the pause, so the test separately revokes fixture security approval and verifies both layers. No third journal is configured. Fixture seed custody and private replay evidence establish fixture behavior only; production availability, anti-bot effectiveness and independent signer operations remain unverified."
+  },
+  "evidence": [
+    "test/integration/lifecycle.mjs",
+    "test/integration/local-chain.mjs",
+    "test/assembled-recovery/check.mjs",
+    "services/main/test/assembly.test.mjs",
+    "test/arcade/RunArcade.t.sol",
+    "test/launch/WinnerDelivery.t.sol",
+    "test/audit-contracts/ContractAudit.t.sol",
+    "docs/review/e5-mainnet/report.json"
+  ]
+}
