@@ -18,11 +18,11 @@
       "viaIR": false
     }
   },
-  "standardJsonInputSha256": "0x03d41229b5955b93841b9d0b594b429c0207dfb63ab5691753605acd52288f1f",
+  "standardJsonInputSha256": "0xa754b67d3c5853cbd392ada44f09cc8c1fce6002714cd271b0b0cf21ef4f44df",
   "sourceHashes": {
     "src/RunArcade.sol": {
-      "sha256": "0x9946c7527ade07e37cf1ea3b2409e7c2e3d78dbfadbadbd8335fdd9b8801c7c5",
-      "keccak256": "0x2020aa2ef82d02f6c93a604c3ea81d14315559d7eee9c3dfe09a5686c3708d36"
+      "sha256": "0x23ec1e17e79f52f8906089a8bbe35855b7a70f8ea1752826b6778f9bf9f941ee",
+      "keccak256": "0xa6b0c136710dcc7686fc387755b94bea9a0b018b9a3864903639312a2969f1a1"
     },
     "src/RunVerifier.sol": {
       "sha256": "0xa28860d211bf295bf8df755c4bdb1493e6cc550ad89d7638926e236a5369a293",

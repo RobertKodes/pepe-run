@@ -6,60 +6,40 @@ export const PINNED = Object.freeze({
  "rulesVersion": "peperun-physics/2",
  "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
  "compiler": "0.8.26+commit.8a97fa7a",
- "standardJsonInputSha256": "0x03d41229b5955b93841b9d0b594b429c0207dfb63ab5691753605acd52288f1f",
+ "standardJsonInputSha256": "0xa754b67d3c5853cbd392ada44f09cc8c1fce6002714cd271b0b0cf21ef4f44df",
  "sources": {
-  "src/RunArcade.sol": "0x9946c7527ade07e37cf1ea3b2409e7c2e3d78dbfadbadbd8335fdd9b8801c7c5",
+  "src/RunArcade.sol": "0x23ec1e17e79f52f8906089a8bbe35855b7a70f8ea1752826b6778f9bf9f941ee",
   "src/RunVerifier.sol": "0xa28860d211bf295bf8df755c4bdb1493e6cc550ad89d7638926e236a5369a293",
   "src/arcade/IArcadeToken.sol": "0xdb9816ec090ebd26d154b4478e6d2489ca00882f88f286277b56f10b054f2c35"
  },
  "RunArcade": {
-  "runtimeBytecodeKeccak256": "0x83f9ca96c36228b934d9a61350e4822787b67113f4a024b3f7c60ba12ba3fd82",
-  "runtimeBytes": 16901,
+  "runtimeBytecodeKeccak256": "0x5b62f65cf34808eaae0fc905e799fac87dad106b9edca7a8c13a3f76757791e7",
+  "runtimeBytes": 13893,
   "immutables": {
    "IMD": [
-    1921,
-    2480,
-    2629,
-    2740,
-    3026,
-    3253,
-    3697,
-    3846,
-    4067,
-    4231,
-    7341,
-    7383,
-    8044,
-    9281,
-    9567,
-    9708,
-    9867,
-    10008,
-    10118,
-    10363,
-    10535,
-    10676,
-    10904,
-    11050,
-    11285,
-    11476,
-    11704,
-    11853
+    1966,
+    5934,
+    5976,
+    6637,
+    8488,
+    8631,
+    8743,
+    8882
    ],
    "VERIFIER": [
-    776,
-    4940,
-    7017,
-    7260,
-    8905
+    802,
+    3545,
+    5610,
+    5853,
+    7498
    ],
    "GENESIS_EPOCH": [
-    867
+    893
    ],
    "owner": [
-    1499,
-    6644,
-    6902
+    1544,
+    5237,
+    5495
    ]
   },
   "immutableTypes": {
@@ -106,6 +86,7 @@ export const PINNED = Object.freeze({
    "UNIT()": "9d8e2177",
    "VERIFIER()": "08c84e70",
    "WEEK()": "f4359ce5",
+   "_deliverExact(address,uint256)": "1992c0ac",
    "absorbDonations()": "c3a341e9",
    "claim(address)": "1e83409a",
    "configureRoles(address,address,address)": "6c4cd0d4",
@@ -525,6 +506,10 @@ export const PINNED = Object.freeze({
    "NothingUnpaid": {
     "signature": "NothingUnpaid()",
     "selector": "0xabcbfdb1"
+   },
+   "OnlySelf": {
+    "signature": "OnlySelf()",
+    "selector": "0x14d4a4e8"
    },
    "OutOfOrder": {
     "signature": "OutOfOrder()",
