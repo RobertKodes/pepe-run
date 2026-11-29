@@ -1,7 +1,8 @@
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
-import { basename, extname, join } from 'node:path';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { basename, dirname, extname, isAbsolute, join } from 'node:path';
 import { parseArgs } from 'node:util';
+import { fileURLToPath } from 'node:url';
 import { cli, filesIn, ROOT } from './common.mjs';
 import { vendoredSolc } from '../script/lib.mjs';
 
@@ -11,6 +12,80 @@ const generated = new Set(['dist', 'out', 'cache', 'artifacts', '.cache']);
 const transportCheck = 'test/evidence-transport/check.mjs';
 const transportSuite = 'test/evidence-transport/transport.test.mjs';
 const node = process.execPath;
+
+export const CURRENT_REPLACEMENTS = Object.freeze([
+  { historical: 'docs/audit/browser/episode-2/check.mjs', replacement: 'test/browser-review/run.mjs', reason: 'episode-2 snapshot is historical; browser review is current-only' },
+  { historical: 'docs/operations/check.mjs', replacement: 'test/integration/check.mjs + test/assembled-recovery/check.mjs', reason: 'old pinned operations snapshot is not a current-source claim' },
+  { historical: 'test/release-e4/handoff.mjs', replacement: 'tools/check.mjs --lane current --report <path>', reason: 'release-e4 handoff records its tested snapshot and is not rerun as approval' },
+]);
+
+const CURRENT_STEPS = Object.freeze([
+  ['game', 'game/check.mjs', [node, ['game/check.mjs']]],
+  ['game-regressions', 'game/test/*.test.mjs', [node, ['--test', '--test-reporter=tap', 'game/test/*.test.mjs']]],
+  ['payment', 'test/arcade/check.mjs', [node, ['test/arcade/check.mjs']]],
+  ['artifact', 'test/artifact-refresh/check.mjs', [node, ['test/artifact-refresh/check.mjs']]],
+  ['wallet-runtime', 'web/js/chain/check.mjs', [node, ['web/js/chain/check.mjs']]],
+  ['wallet-swap', 'web/js/swap/check.mjs', [node, ['web/js/swap/check.mjs']]],
+  ['runtime-integrity', 'test/input-integrity/runtime.test.mjs', [node, ['--test', '--test-reporter=tap', 'test/input-integrity/runtime.test.mjs']]],
+  ['portable-evidence', 'test/portable-evidence/*.test.mjs', [node, ['--test', '--test-reporter=tap', 'test/portable-evidence/*.test.mjs']]],
+  ['recovery', 'test/assembled-recovery/check.mjs', [node, ['test/assembled-recovery/check.mjs']]],
+  ['recovery-regressions', 'test/operational-restore/*.test.mjs', [node, ['--test', '--test-reporter=tap', 'test/operational-restore/*.test.mjs']]],
+  ['lifecycle', 'test/integration/check.mjs', [node, ['test/integration/check.mjs']]],
+  ['lifecycle-assembly', 'services/main/test/assembly.test.mjs', [node, ['--test', '--test-reporter=tap', 'services/main/test/assembly.test.mjs']]],
+]);
+
+export function parseTapCounts(output = '') {
+  const pass = [...output.matchAll(/^# pass (\d+)$/gm)].pop()?.[1];
+  const fail = [...output.matchAll(/^# fail (\d+)$/gm)].pop()?.[1];
+  const skip = [...output.matchAll(/^# skipped (\d+)$/gm)].pop()?.[1];
+  return { pass: Number(pass ?? 0), fail: Number(fail ?? 0), skip: Number(skip ?? 0) };
+}
+
+export function currentStatus(result, output = '') {
+  const counts = parseTapCounts(output);
+  const missing = result.error?.code === 'ENOENT' || /not found|no test files discovered|no tests? matched|0 tests?\b/i.test(output);
+  const timedOut = /deadline exceeded|timeout/i.test(result.error?.message ?? '') || result.signal === 'SIGKILL';
+  const hasTap = /^(?:TAP version|# (?:tests|pass|fail|skipped) |1\.\.|not ok )/m.test(output);
+  const unperformed = missing || timedOut || (hasTap && counts.pass === 0 && counts.fail === 0 && counts.skip === 0 && result.status === 0);
+  return { status: result.status === 0 && !unperformed && counts.fail === 0 && counts.skip === 0 ? 'pass' : unperformed ? 'unperformed' : 'fail', counts, missing, timedOut };
+}
+
+function currentReportPath(value) { return value ? (isAbsolute(value) ? value : join(ROOT, value)) : join(ROOT, 'docs/review/e5-checks/report.json'); }
+
+async function runCurrent(reportPath) {
+  const env = { ...process.env, PEPERUN_AGGREGATE_CHECK_ACTIVE: '1' };
+  const records = [];
+  for (const [category, label, [command, args]] of CURRENT_STEPS) {
+    const started = Date.now();
+    const result = await timedRun(command, args, env, 600_000);
+    const output = `${result.stdout ?? ''}${result.stderr ?? ''}`;
+    const verdict = currentStatus(result, output);
+    records.push({ category, command: [command, ...args].join(' '), ...verdict, exitCode: result.status ?? 1, durationSeconds: Math.round((Date.now() - started) / 100) / 10, tail: output.slice(-2000), source: label });
+    console.log(`${verdict.status.toUpperCase()} current step ${category}: ${label}`);
+  }
+  const counts = records.reduce((a, r) => { a[r.status]++; a.total++; return a; }, { total: 0, pass: 0, fail: 0, unperformed: 0 });
+  const report = {
+    schema: 'peperun.e5-current-check/1', lane: 'current', generatedAt: new Date().toISOString(),
+    candidate: 'current source and landed artifacts', status: counts.fail || counts.unperformed ? 'blocked' : 'candidate',
+    counts, steps: records, historicalExcluded: CURRENT_REPLACEMENTS,
+    excludedHistoricalCommands: CURRENT_REPLACEMENTS.map(item => item.historical),
+    lanes: {
+      current: { status: counts.fail || counts.unperformed ? 'blocked' : 'candidate', evidence: 'fixture/current source' },
+      fork: { status: 'not-run', command: 'node tools/check.mjs --lane fork', evidence: 'fork-only; no claim made here' },
+      browser: { status: 'not-run', command: 'node tools/check.mjs --lane browser --driver <path>', evidence: 'browser-only; no claim made here' },
+      staticAnalysis: { status: 'covered-by-artifact-and-integrity-steps', evidence: 'current artifact and runtime-integrity steps above' },
+      live: { status: 'not-run', evidence: 'no live deployment or approval implied' },
+    },
+    evidenceClasses: { fixture: 'local fixtures and local EVM only', fork: 'not run by current lane; use --lane fork', live: 'not run by current lane; no live approval implied' },
+    paidPlay: 'closed', approval: 'This report is execution evidence, not release approval.',
+  };
+  const destination = currentReportPath(reportPath);
+  mkdirSync(dirname(destination), { recursive: true });
+  writeFileSync(destination, JSON.stringify(report, null, 2) + '\n');
+  console.log(`current report: ${destination}`);
+  console.log(`current lane complete: ${counts.pass} pass, ${counts.fail} fail, ${counts.unperformed} unperformed`);
+  return counts.fail || counts.unperformed ? 1 : 0;
+}
 
 function commandFor(file) {
   if (file === 'media/sfx/check.js') return [node, ['tools/run-commonjs.mjs', file]];
@@ -55,14 +130,19 @@ function timedRun(command, args, env, timeout) {
   });
 }
 
-cli(async () => {
-  const { values: { lane = 'offline', driver } } = parseArgs({
-    options: { lane: { type: 'string' }, driver: { type: 'string' } },
+async function main() {
+  const { values: { lane = 'offline', driver, report } } = parseArgs({
+    options: { lane: { type: 'string' }, driver: { type: 'string' }, report: { type: 'string' } },
   });
-  if (!['offline', 'fork', 'browser', 'sepolia'].includes(lane) || (driver && lane !== 'browser')) {
-    throw new Error('Usage: node tools/check.mjs [--lane offline|fork|browser|sepolia] [--driver /path/to/playwright-core/index.mjs]');
+  if (!['offline', 'fork', 'browser', 'sepolia', 'current'].includes(lane) || (driver && lane !== 'browser') || (report && lane !== 'current')) {
+    throw new Error('Usage: node tools/check.mjs --lane offline|fork|browser|sepolia|current [--report path] [--driver /path/to/playwright-core/index.mjs]');
   }
   if (process.env.PEPERUN_AGGREGATE_CHECK_ACTIVE === '1') throw new Error('Recursive aggregate check invocation');
+
+  if (lane === 'current') {
+    process.exitCode = await runCurrent(report);
+    return;
+  }
 
   const scratch = join(ROOT, 'test/scratch');
   mkdirSync(scratch, { recursive: true });
@@ -192,4 +272,6 @@ cli(async () => {
 
   console.log(`\n${lane} lane complete: ${failures} failed or missing required step(s).`);
   process.exitCode = failures ? 1 : 0;
-});
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) cli(main);

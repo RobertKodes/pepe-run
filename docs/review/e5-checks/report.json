@@ -1,0 +1,260 @@
+{
+  "schema": "peperun.e5-current-check/1",
+  "lane": "current",
+  "generatedAt": "2026-11-29T01:00:53.553Z",
+  "candidate": "current source and landed artifacts",
+  "status": "blocked",
+  "counts": {
+    "total": 12,
+    "pass": 10,
+    "fail": 2,
+    "unperformed": 0
+  },
+  "steps": [
+    {
+      "category": "game",
+      "command": "node game/check.mjs",
+      "status": "pass",
+      "counts": {
+        "pass": 0,
+        "fail": 0,
+        "skip": 0
+      },
+      "missing": false,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationSeconds": 36.1,
+      "tail": "determinism, geometry, replay security, migration and protocol: PASS\n# min jump window (ticks) by speed band (m/s): [[6,22],[8,23],[10,24],[12,25],[14,26],[16,27],[18,27]]\nℹ tests 54\nℹ pass 54\nℹ fail 0\nℹ skipped 0\nSolidity vectors, domain separation, signature validation and fuzzing: PASS\nSuite result: ok. 13 passed; 0 failed; 0 skipped; finished in 38.15ms (71.82ms CPU time)\nRan 1 test suite in 39.81ms (38.15ms CPU time): 13 tests passed, 0 failed, 0 skipped (13 total tests)\nrules check: 2/2 steps passed\n",
+      "source": "game/check.mjs"
+    },
+    {
+      "category": "game-regressions",
+      "command": "node --test --test-reporter=tap game/test/*.test.mjs",
+      "status": "pass",
+      "counts": {
+        "pass": 38,
+        "fail": 0,
+        "skip": 0
+      },
+      "missing": false,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationSeconds": 41,
+      "tail": "24\n  type: 'test'\n  ...\n# Subtest: serialization round-trips and a restored state continues identically\nok 31 - serialization round-trips and a restored state continues identically\n  ---\n  duration_ms: 17.858192\n  type: 'test'\n  ...\n# Subtest: input encoding round-trips and rejects malformed runs\nok 32 - input encoding round-trips and rejects malformed runs\n  ---\n  duration_ms: 1.240324\n  type: 'test'\n  ...\n# Subtest: F1: full 256-bit seed is the keyed PRF input, all upper 224 bits affect eight visible obstacles\nok 33 - F1: full 256-bit seed is the keyed PRF input, all upper 224 bits affect eight visible obstacles\n  ---\n  duration_ms: 215.39122\n  type: 'test'\n  ...\n# Subtest: E-03/04: canonical RLE, strict masks, length bounds before allocation, no unbounded maxTicks\nok 34 - E-03/04: canonical RLE, strict masks, length bounds before allocation, no unbounded maxTicks\n  ---\n  duration_ms: 242.92088\n  type: 'test'\n  ...\n# Subtest: E-05: every checkpoint field is exact, typed, bounded and internally consistent\nok 35 - E-05: every checkpoint field is exact, typed, bounded and internally consistent\n  ---\n  duration_ms: 40.367011\n  type: 'test'\n  ...\n# Subtest: E-06: plausible forged checkpoints cannot become a replay initial state or authorize a score\nok 36 - E-06: plausible forged checkpoints cannot become a replay initial state or authorize a score\n  ---\n  duration_ms: 3.859517\n  type: 'test'\n  ...\n# Subtest: explicit archive migration: every unchanged v1 fixture and checkpoint still verifies\nok 37 - explicit archive migration: every unchanged v1 fixture and checkpoint still verifies\n  ---\n  duration_ms: 27.071196\n  type: 'test'\n  ...\n# Subtest: rules manifest hashes the current engine and its complete browser import closure\nok 38 - rules manifest hashes the current engine and its complete browser import closure\n  ---\n  duration_ms: 3.402824\n  type: 'test'\n  ...\n1..38\n# tests 38\n# suites 0\n# pass 38\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 40903.435999\n",
+      "source": "game/test/*.test.mjs"
+    },
+    {
+      "category": "payment",
+      "command": "node test/arcade/check.mjs",
+      "status": "pass",
+      "counts": {
+        "pass": 0,
+        "fail": 0,
+        "skip": 0
+      },
+      "missing": false,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationSeconds": 0.8,
+      "tail": "tonic() (gas: 1901868)\n[PASS] testFalseTransferFromReverts() (gas: 477216)\n[PASS] testFalseTransferReverts() (gas: 516104)\n[PASS] testFeeTokenReverts() (gas: 532647)\n[PASS] testFuzzConservation(uint8,uint256) (runs: 256, μ: 1685141, ~: 1350633)\n[PASS] testMainnetRejectsAlternateToken() (gas: 1098041)\n[PASS] testMultiweekRolloverNoLoss() (gas: 1666309)\n[PASS] testNoAdminSurface() (gas: 114607)\n[PASS] testPayerSurchargeReverts() (gas: 532386)\n[PASS] testReentrancyBlocked() (gas: 1020552)\n[PASS] testRejectedTransferDoesNotConsumeSeedCommitment() (gas: 430206)\n[PASS] testRejectsBadRoles() (gas: 25396583)\n[PASS] testRoyalWeeklyNoStackingSnapshot() (gas: 2394418)\n[PASS] testScoreCeilingUsesRuntimeBounds() (gas: 754988)\n[PASS] testScoreDeadlineStrictBeforeClose() (gas: 1155817)\n[PASS] testScoreMutationsAndReplay() (gas: 1220791)\n[PASS] testSepoliaAcceptsAlternateToken() (gas: 4020463)\n[PASS] testSettleFailedPayoutDefers() (gas: 924722)\n[PASS] testSettlePaysWholePotOnce() (gas: 1578263)\n[PASS] testSettlementSupplyChangeDoesNotStall() (gas: 864552)\n[PASS] testShortDeveloperPaymentReverts() (gas: 594916)\n[PASS] testShortSinkPaymentReverts() (gas: 563654)\n[PASS] testSkinAndRoyalDoNotConsumeSeedCommitment() (gas: 357507)\n[PASS] testSkinsOnceAndBounds() (gas: 6204726)\n[PASS] testSupplyChangeOnCollectionReverts() (gas: 534924)\n[PASS] testSupplyChangeOnDeveloperPaymentReverts() (gas: 597054)\n[PASS] testSupplyChangeOnSinkPaymentReverts() (gas: 565641)\n[PASS] testTieLowerEntryWinsRegardlessOfOrder() (gas: 2089724)\n[PASS] testUnsignedAdmissionAndScoreRejected() (gas: 920424)\n[PASS] testWrongEpochAndCutoff() (gas: 950238)\n[PASS] testZeroMeterScoreStillWins() (gas: 724750)\nSuite result: ok. 43 passed; 0 failed; 0 skipped; finished in 198.40ms (259.12ms CPU time)\n\nRan 1 test suite in 200.42ms (198.40ms CPU time): 43 tests passed, 0 failed, 0 skipped (43 total tests)\nOFFLINE: PASSED (RunArcadeTest; 0 skipped expected)\nFORK: NOT RUN — IMD_FORK_RPC is required; this is not a fork success.\n",
+      "source": "test/arcade/check.mjs"
+    },
+    {
+      "category": "artifact",
+      "command": "node test/artifact-refresh/check.mjs",
+      "status": "fail",
+      "counts": {
+        "pass": 0,
+        "fail": 0,
+        "skip": 0
+      },
+      "missing": false,
+      "timedOut": false,
+      "exitCode": 1,
+      "durationSeconds": 0.4,
+      "tail": "d84c6cd20200/e323dfee-108a-4470-8574-128a8c407995/test/artifact-refresh/check.mjs:258:1\nFAIL NEG wrong immutable mapping: swapped names or offsets are rejected\n     TypeError: Cannot convert undefined or null to object\n         at Object.entries (<anonymous>)\n         at compare (file:///home/seat/.identitymd/work/e2de0335-d56b-4997-8a3c-d84c6cd20200/e323dfee-108a-4470-8574-128a8c407995/script/build.mjs:293:41)\n         at file:///home/seat/.identitymd/work/e2de0335-d56b-4997-8a3c-d84c6cd20200/e323dfee-108a-4470-8574-128a8c407995/test/artifact-refresh/check.mjs:275:13\n         at t (file:///home/seat/.identitymd/work/e2de0335-d56b-4997-8a3c-d84c6cd20200/e323dfee-108a-4470-8574-128a8c407995/test/artifact-refresh/check.mjs:21:9)\n         at file:///home/seat/.identitymd/work/e2de0335-d56b-4997-8a3c-d84c6cd20200/e323dfee-108a-4470-8574-128a8c407995/test/artifact-refresh/check.mjs:273:1\nFAIL NEG third manifest deployment: LiveInputs in deployOrder/contracts or the Standard JSON is rejected\n     TypeError: Cannot convert undefined or null to object\n         at Object.entries (<anonymous>)\n         at compare (file:///home/seat/.identitymd/work/e2de0335-d56b-4997-8a3c-d84c6cd20200/e323dfee-108a-4470-8574-128a8c407995/script/build.mjs:293:41)\n         at file:///home/seat/.identitymd/work/e2de0335-d56b-4997-8a3c-d84c6cd20200/e323dfee-108a-4470-8574-128a8c407995/test/artifact-refresh/check.mjs:291:13\n         at t (file:///home/seat/.identitymd/work/e2de0335-d56b-4997-8a3c-d84c6cd20200/e323dfee-108a-4470-8574-128a8c407995/test/artifact-refresh/check.mjs:21:9)\n         at file:///home/seat/.identitymd/work/e2de0335-d56b-4997-8a3c-d84c6cd20200/e323dfee-108a-4470-8574-128a8c407995/test/artifact-refresh/check.mjs:283:1\nok   docs/deployment.md records the exact tested hashes and current reproduction commands (1 ms)\n\n8 passed, 12 failed, 0 skipped. Evidence: fixture (local offline Forge build). Fork: NOT RUN. Live Sepolia/mainnet: NOT RUN (no deployment exists; none is claimed).\n",
+      "source": "test/artifact-refresh/check.mjs"
+    },
+    {
+      "category": "wallet-runtime",
+      "command": "node web/js/chain/check.mjs",
+      "status": "pass",
+      "counts": {
+        "pass": 0,
+        "fail": 0,
+        "skip": 0
+      },
+      "missing": false,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationSeconds": 1,
+      "tail": " closes purchases only\nok   old runtime (superseded 8-immutable RunArcade build) is refused and paid readiness stays closed\nok   wrong RunArcade/RunVerifier pair (genuine RunVerifier code, not this arcade's VERIFIER) is refused\nok   identity and storage state are read at one pinned block; a reorg during the reads is refused\nok   paused purchases: reads, inventory and payouts-facing views stay available; every purchase path fails closed\nok   unconfigured roles: deployment verifies for reads, roles null, purchases refused; unpublished/inconsistent roles fail closed\nok   EIP-6963 Rabby/MetaMask flow: wrong chain -> switch -> verify -> read-only skin restore -> wallet change, no signature/tx\nok   production configuration stays closed: repository descriptor and site meta tags open nothing\nok   closed server gates: no signature and no transaction path\nok   SIWE: wrong domain, wrong chain, wrong/altered nonce, wrong wallet and expired challenges are refused\nok   SIWE: rejected signature and declined confirmation leave the client signed out\nok   quote validation: ledger, digest, epoch, rules, scope, signature authority, expiry\nok   quote request for a price/action outside the signed scope is refused by the API\nok   account change mid-purchase aborts before any further wallet request\nok   account change between approval and purchase aborts the purchase\nok   declined confirmation sends nothing\nok   successful game entry lifecycle: exact 1 IMD approval, simulation, receipt, finality, indexer entry\nok   skin (5 IMD) and Royal (10 IMD) purchases finalize into on-chain inventory\nok   reverted purchase receipt is reported as PURCHASE_REVERTED, never success\nok   replaced purchase transaction is resolved from on-chain nonce consumption\nok   insufficient balance is refused before any approval\nok   paid runtime: auth frame, start, witness-ACKed inputs, lost ACK -> reconnect -> same-seq retry\nok   paid runtime refuses to start while gates are closed or signed out\n\n34 passed, 0 failed\n",
+      "source": "web/js/chain/check.mjs"
+    },
+    {
+      "category": "wallet-swap",
+      "command": "node web/js/swap/check.mjs",
+      "status": "pass",
+      "counts": {
+        "pass": 0,
+        "fail": 0,
+        "skip": 0
+      },
+      "missing": false,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationSeconds": 0.2,
+      "tail": "ok   pool id = keccak(abi.encode(PoolKey)) = cast vector = pinned\nok   V4Quoter.quoteExactOutputSingle calldata = cast vector\nok   Universal Router execute calldata = cast vector and verifies\nok   abi codec round-trips and rejects non-canonical data\nok   guard: wrong recipient -> PLAN_MISMATCH\nok   guard: unknown hook -> UNKNOWN_HOOK\nok   guard: flagged/extra command -> PLAN_MISMATCH\nok   guard: deadline/amount/max mismatch -> PLAN_MISMATCH\nok   max input rounds up and slippage is bounded\nok   recipient validation\nok   decimal units without floats\nok   recorded runtime code matches pinned code hashes\nok   no static price or quote value in client source\nok   readiness: no policy / disabled / no approval / not eligible / eligibility error / wrong chain\nok   route: wrong chain id / unexpected code -> refused\nok   quote: requires max ETH, enforces cap, binds live block\nok   execute: stale (time, blocks, superseded), account change, missing confirm\nok   execute: failed simulation never reaches the wallet; declined confirm sends nothing\nok   execute: submits exactly the verified plan and checks the receipt\nok   receipt: output mismatch / wrong pool / wrong recipient / extra transfer / revert\nok   scope: delivered files compact, no network imports\noffline: 21 passed, 0 failed\nmainnet fork swap: UNAVAILABLE (SWAP_FORK_RPC_URL not set) — not run, not a pass\n",
+      "source": "web/js/swap/check.mjs"
+    },
+    {
+      "category": "runtime-integrity",
+      "command": "node --test --test-reporter=tap test/input-integrity/runtime.test.mjs",
+      "status": "fail",
+      "counts": {
+        "pass": 0,
+        "fail": 9,
+        "skip": 0
+      },
+      "missing": false,
+      "timedOut": false,
+      "exitCode": 1,
+      "durationSeconds": 0.3,
+      "tail": "me.test.mjs:20:13)\n    TestContext.<anonymous> (file:///home/seat/.identitymd/work/e2de0335-d56b-4997-8a3c-d84c6cd20200/e323dfee-108a-4470-8574-128a8c407995/test/input-integrity/runtime.test.mjs:194:15)\n    Test.runInAsyncScope (node:async_hooks:227:14)\n    Test.run (node:internal/test_runner/test:1402:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n    Test.postRun (node:internal/test_runner/test:1542:19)\n    Test.run (node:internal/test_runner/test:1467:12)\n    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)\n  ...\n# Subtest: measured false positives for legitimate rapid jump/duck with bounded jitter (fixture simulation)\nnot ok 9 - measured false positives for legitimate rapid jump/duck with bounded jitter (fixture simulation)\n  ---\n  duration_ms: 0.58217\n  type: 'test'\n  location: '/home/seat/.identitymd/work/e2de0335-d56b-4997-8a3c-d84c6cd20200/e323dfee-108a-4470-8574-128a8c407995/test/input-integrity/runtime.test.mjs:253:1'\n  failureType: 'testCodeFailure'\n  error: \"ENOENT: no such file or directory, mkdtemp '/tmp/input-integrity-XXXXXX'\"\n  code: 'ENOENT'\n  stack: |-\n    mkdtempSync (node:fs:3134:18)\n    envAt (file:///home/seat/.identitymd/work/e2de0335-d56b-4997-8a3c-d84c6cd20200/e323dfee-108a-4470-8574-128a8c407995/test/input-integrity/runtime.test.mjs:20:13)\n    TestContext.<anonymous> (file:///home/seat/.identitymd/work/e2de0335-d56b-4997-8a3c-d84c6cd20200/e323dfee-108a-4470-8574-128a8c407995/test/input-integrity/runtime.test.mjs:254:15)\n    Test.runInAsyncScope (node:async_hooks:227:14)\n    Test.run (node:internal/test_runner/test:1402:25)\n    Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n    Test.postRun (node:internal/test_runner/test:1542:19)\n    Test.run (node:internal/test_runner/test:1467:12)\n    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)\n  ...\n1..9\n# tests 9\n# suites 0\n# pass 0\n# fail 9\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 174.746884\n",
+      "source": "test/input-integrity/runtime.test.mjs"
+    },
+    {
+      "category": "portable-evidence",
+      "command": "node --test --test-reporter=tap test/portable-evidence/*.test.mjs",
+      "status": "pass",
+      "counts": {
+        "pass": 17,
+        "fail": 0,
+        "skip": 0
+      },
+      "missing": false,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationSeconds": 5.8,
+      "tail": "ype: 'test'\n  ...\n# Subtest: bounds: a maximal two-hour run with 3600-tick windows stays under the export ceiling\nok 11 - bounds: a maximal two-hour run with 3600-tick windows stays under the export ceiling\n  ---\n  duration_ms: 1681.241072\n  type: 'test'\n  ...\n# \\# measurement: pages=2 bytes=278978 maxResponseBytes=260609 requests=3\n# Subtest: bounded paged export: multiple pages, each response under its ceiling, reassembled exactly and verified\nok 12 - bounded paged export: multiple pages, each response under its ceiling, reassembled exactly and verified\n  ---\n  duration_ms: 1826.055183\n  type: 'test'\n  ...\n# Subtest: interrupted delivery retries, a dead mirror falls through, a tampering mirror is refused\nok 13 - interrupted delivery retries, a dead mirror falls through, a tampering mirror is refused\n  ---\n  duration_ms: 1659.355913\n  type: 'test'\n  ...\n# Subtest: opening released during a transfer: stale manifest restarts and the client gets the released record\nok 14 - opening released during a transfer: stale manifest restarts and the client gets the released record\n  ---\n  duration_ms: 1513.314378\n  type: 'test'\n  ...\n# Subtest: unsealed and unknown sessions are not exported; the live run is never paged\nok 15 - unsealed and unknown sessions are not exported; the live run is never paged\n  ---\n  duration_ms: 49.310693\n  type: 'test'\n  ...\n# Subtest: both legacy score services unavailable: retrieval and verification still succeed through the portable routes\nok 16 - both legacy score services unavailable: retrieval and verification still succeed through the portable routes\n  ---\n  duration_ms: 381.771923\n  type: 'test'\n  ...\n# Subtest: receipts are handed to the authenticated wallet during play and resume idempotently\nok 17 - receipts are handed to the authenticated wallet during play and resume idempotently\n  ---\n  duration_ms: 51.406546\n  type: 'test'\n  ...\n1..17\n# tests 17\n# suites 0\n# pass 17\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 5709.389367\n",
+      "source": "test/portable-evidence/*.test.mjs"
+    },
+    {
+      "category": "recovery",
+      "command": "node test/assembled-recovery/check.mjs",
+      "status": "pass",
+      "counts": {
+        "pass": 0,
+        "fail": 0,
+        "skip": 0
+      },
+      "missing": false,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationSeconds": 6.1,
+      "tail": "PASS exact single-use recovery proofs and 16 MiB encoding fence\nPASS assembled SQLite recovery with lost revoke and completion ACKs, missing sink, settlement rollback, seed/purchase reorgs, re-mining, stale page/build refusal and quarantine\nPASS local chain-1 EVM: independent replay of 42 m, two attestations, relay, 8 IMD payout, Royal revive and expiry, persistent skin\nPASS readiness and backpressure: missing settings, approvals, storage, witness, custody, signer, eligibility, broadcast and pre-ACK concurrency\n",
+      "source": "test/assembled-recovery/check.mjs"
+    },
+    {
+      "category": "recovery-regressions",
+      "command": "node --test --test-reporter=tap test/operational-restore/*.test.mjs",
+      "status": "pass",
+      "counts": {
+        "pass": 14,
+        "fail": 0,
+        "skip": 0
+      },
+      "missing": false,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationSeconds": 7,
+      "tail": "\n  duration_ms: 658.649648\n  type: 'test'\n  ...\n# Subtest: online backup of the running service directory and the signer journal is consistent and verifiable\nok 9 - online backup of the running service directory and the signer journal is consistent and verifiable\n  ---\n  duration_ms: 978.491916\n  type: 'test'\n  ...\n# Subtest: work after the backup point, then primary failure: the data-loss interval is measured, not assumed\nok 10 - work after the backup point, then primary failure: the data-loss interval is measured, not assumed\n  ---\n  duration_ms: 186.682356\n  type: 'test'\n  ...\n# Subtest: restore refuses an unfenced source, a corrupt backup, an existing target and a mid-restore crash\nok 11 - restore refuses an unfenced source, a corrupt backup, an existing target and a mid-restore crash\n  ---\n  duration_ms: 132.488597\n  type: 'test'\n  ...\n# Subtest: a stale provider blocks restart before any writer claim; agreeing current providers allow it\nok 12 - a stale provider blocks restart before any writer claim; agreeing current providers allow it\n  ---\n  duration_ms: 65.795904\n  type: 'test'\n  ...\n# Subtest: evidence, score reservations and the index cursor survive; the lost run is the only missing session\nok 13 - evidence, score reservations and the index cursor survive; the lost run is the only missing session\n  ---\n  duration_ms: 79.864542\n  type: 'test'\n  ...\n# DRILL_RESULT {\"backupMs\":114,\"backupBytes\":708608,\"failureAt\":1795914041578,\"dataLossIntervalMs\":302,\"fenceAt\":1795914041583,\"restoreMs\":42,\"duplicateTransactions\":0,\"restoredWorkerBroadcasts\":2,\"recoveredAt\":1795914042054,\"recoveryTimeMs\":471}\n# Subtest: restored worker: no duplicate relay, the backlog settles alone, and the fenced writer stays out\nok 14 - restored worker: no duplicate relay, the backlog settles alone, and the fenced writer stays out\n  ---\n  duration_ms: 268.537454\n  type: 'test'\n  ...\n1..14\n# tests 14\n# suites 0\n# pass 14\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 6837.526232\n",
+      "source": "test/operational-restore/*.test.mjs"
+    },
+    {
+      "category": "lifecycle",
+      "command": "node test/integration/check.mjs",
+      "status": "pass",
+      "counts": {
+        "pass": 0,
+        "fail": 0,
+        "skip": 0
+      },
+      "missing": false,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationSeconds": 6,
+      "tail": "PASS site: 71 public files, 1730617 bytes\nPASS source and built resource graph, HTTP media, security headers and null-config guest mode (71 public files)\nPASS keeper restart and no-winner rollover of 1 IMD while purchases are paused\nPASS local chain-1 EVM: independent replay of 41 m, two attestations, relay, 8 IMD payout, Royal revive and expiry, persistent skin\nPASS readiness and backpressure: missing settings, approvals, storage, witness, custody, signer, eligibility, broadcast and pre-ACK concurrency\n✔ v1 database migrates to v4 once, preserving legacy evidence and digests across restarts (54.389191ms)\n✔ fresh database is created at v4 and newer schemas are refused (21.906951ms)\n✔ v4 store refuses to be opened by the frozen v1 code (19.600496ms)\n✔ v2 staged database keeps held events and never re-admits legacy purchases (34.948304ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 292.434778\nMAINNET FORK NOT RUN: supply IMD_FORK_RPC for the pinned historical conformance test.\n",
+      "source": "test/integration/check.mjs"
+    },
+    {
+      "category": "lifecycle-assembly",
+      "command": "node --test --test-reporter=tap services/main/test/assembly.test.mjs",
+      "status": "pass",
+      "counts": {
+        "pass": 6,
+        "fail": 0,
+        "skip": 0
+      },
+      "missing": false,
+      "timedOut": false,
+      "exitCode": 0,
+      "durationSeconds": 0.8,
+      "tail": "TAP version 13\n# Subtest: relay route regression: the unprovisioned composition reaches POST before read-only refusal\nok 1 - relay route regression: the unprovisioned composition reaches POST before read-only refusal\n  ---\n  duration_ms: 244.843373\n  type: 'test'\n  ...\n# Subtest: relay: a valid doubly signed score is relayed while paid play / purchases are closed\nok 2 - relay: a valid doubly signed score is relayed while paid play / purchases are closed\n  ---\n  duration_ms: 75.802655\n  type: 'test'\n  ...\n# Subtest: relay: refused cases (wrong method, unsigned, singly signed, body, oversized, query, origin)\nok 3 - relay: refused cases (wrong method, unsigned, singly signed, body, oversized, query, origin)\n  ---\n  duration_ms: 34.238164\n  type: 'test'\n  ...\n# Subtest: relay: repeated requests reuse the stored record; concurrent duplicates and floods are refused\nok 4 - relay: repeated requests reuse the stored record; concurrent duplicates and floods are refused\n  ---\n  duration_ms: 13.651326\n  type: 'test'\n  ...\n# Subtest: restart: relayed calldata survives a worker restart without the publishers\nok 5 - restart: relayed calldata survives a worker restart without the publishers\n  ---\n  duration_ms: 25.218478\n  type: 'test'\n  ...\n# Subtest: CR-ASSEMBLY: live canonical retention guard and all recovery sinks are wired (regression)\nok 6 - CR-ASSEMBLY: live canonical retention guard and all recovery sinks are wired (regression)\n  ---\n  duration_ms: 5.64278\n  type: 'test'\n  ...\n1..6\n# tests 6\n# suites 0\n# pass 6\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 723.488683\n",
+      "source": "services/main/test/assembly.test.mjs"
+    }
+  ],
+  "historicalExcluded": [
+    {
+      "historical": "docs/audit/browser/episode-2/check.mjs",
+      "replacement": "test/browser-review/run.mjs",
+      "reason": "episode-2 snapshot is historical; browser review is current-only"
+    },
+    {
+      "historical": "docs/operations/check.mjs",
+      "replacement": "test/integration/check.mjs + test/assembled-recovery/check.mjs",
+      "reason": "old pinned operations snapshot is not a current-source claim"
+    },
+    {
+      "historical": "test/release-e4/handoff.mjs",
+      "replacement": "tools/check.mjs --lane current --report <path>",
+      "reason": "release-e4 handoff records its tested snapshot and is not rerun as approval"
+    }
+  ],
+  "excludedHistoricalCommands": [
+    "docs/audit/browser/episode-2/check.mjs",
+    "docs/operations/check.mjs",
+    "test/release-e4/handoff.mjs"
+  ],
+  "lanes": {
+    "current": {
+      "status": "blocked",
+      "evidence": "fixture/current source"
+    },
+    "fork": {
+      "status": "not-run",
+      "command": "node tools/check.mjs --lane fork",
+      "evidence": "fork-only; no claim made here"
+    },
+    "browser": {
+      "status": "not-run",
+      "command": "node tools/check.mjs --lane browser --driver <path>",
+      "evidence": "browser-only; no claim made here"
+    },
+    "staticAnalysis": {
+      "status": "covered-by-artifact-and-integrity-steps",
+      "evidence": "current artifact and runtime-integrity steps above"
+    },
+    "live": {
+      "status": "not-run",
+      "evidence": "no live deployment or approval implied"
+    }
+  },
+  "evidenceClasses": {
+    "fixture": "local fixtures and local EVM only",
+    "fork": "not run by current lane; use --lane fork",
+    "live": "not run by current lane; no live approval implied"
+  },
+  "paidPlay": "closed",
+  "approval": "This report is execution evidence, not release approval."
+}

@@ -14,6 +14,16 @@ const json = p => JSON.parse(read(p));
 export const EV = 'docs/operations/release-e4';
 export const FORK = { block: 26511406, blockHash: '0x93631a0b503fc9593bc0dc9c9b3482a4f2feada79e9e305bc914e661aed7f7b9', parentHash: '0xd32edf7a9a89a8498f601c6ed51651d871e120bfbfebcc54e1aed091a63f325a' };
 
+// E4 is a historical snapshot serializer. Current-source execution belongs to
+// tools/check.mjs --lane current; this helper deliberately does not read or
+// rewrite that report and cannot turn NOT RUN into approval.
+export function executionReleaseStatus(report) {
+  const steps = report?.steps ?? [];
+  const unperformed = steps.filter(s => ['unperformed', 'skip', 'timeout'].includes(s.status));
+  const failed = steps.filter(s => s.status === 'fail');
+  return { status: failed.length || unperformed.length ? 'blocked' : 'candidate', failed: failed.length, unperformed: unperformed.length };
+}
+
 export function manifestPaths() {
   const compiled = readdirSync(join(ROOT, 'deployments/compiled')).sort().map(f => `deployments/compiled/${f}`);
   return [
