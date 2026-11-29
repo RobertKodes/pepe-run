@@ -1,0 +1,948 @@
+{
+  "schema": "peperun-e5-service-review/1",
+  "target": "service-review",
+  "batch": "e5-final-recovery",
+  "startingCommit": "525be288b51387f8b77cc57c456c8cc4447e1cd0",
+  "generatedBy": "node test/review-e5-services/report.mjs",
+  "checkedBy": "node docs/review/e5-services/check.mjs",
+  "property": "The assembled persistence/verification/settlement boundary refuses stale writers, never double-signs or double-relays, never blocks valid payouts during pause or unconfigured roles, and its paid gates stay on hold until every material finding is resolved and production evidence exists.",
+  "productionCodeChanged": false,
+  "evidencePolicy": {
+    "classes": {
+      "fixture": "local SQLite / in-process stubs / local EVM on this checkout",
+      "static": "source trace at a hashed line",
+      "record": "repository record comparison",
+      "fork": "none in this review",
+      "live": "none exists"
+    },
+    "operationalBackend": false,
+    "operationalBackendReason": "local drills are fixture durability; no hosted service, tenancy or on-call operation exists",
+    "independentControlEstablished": false,
+    "independentControlReason": "distinct addresses and hostnames in config/fixtures do not show independent custodians (SR-12)"
+  },
+  "sourceHashes": {
+    "backend/store/recovery/fence.mjs": "db36cfcf1c7c5d73e6f19242182250255663e6535287d70352516e06eff2ba45",
+    "backend/store/recovery/index.mjs": "d1dc679f97db29df49893f21307e74611c30c18675c8358839babe5356961dc9",
+    "backend/store/recovery/sqlite.mjs": "8247a8403c419cedc34ed44ffec77c051cf7cf71e83a23a5322919a1eaabd55c",
+    "backend/store/portable-inputs.mjs": "45728cf30e3e5d8d49e70c3cd6dea66f58a90f3369df4b1e5624536193ded1de",
+    "backend/store/score-reservations.mjs": "c9e8c94ce78badf0de48ab32527b4788dadff79728ba9318e78b9abce1032f1a",
+    "backend/protocol/portable-inputs.mjs": "461a30f5ff5d6bb22dd5aa3af5e897e6a728be5ec9fb6e7d40195cf7e1ef6f40",
+    "backend/admission/index.mjs": "f7e34ca65cce92fa9f7b36ab5e66fef7a9be91e1a2034b623e104d422002f671",
+    "backend/runtime/index.mjs": "6c7fd5a80ef4af5507173d28886bf40d9f1712dc0f54d6043d5def189fbd4d1d",
+    "services/main/application.mjs": "9bee5b8c5555e4e0586e4f022188cf37ea5efb3e02fa2a4394c04aae3026bf9b",
+    "services/main/config.mjs": "5bf2ff7bad54026c5eaf79b6ece61c7a940e12bc316725b13407c6d437eb626a",
+    "services/main/operator.mjs": "0d246ff38874456514ee7cf2ac366f9491ed729f5cf03d013d251281f051ae32",
+    "services/main/role.mjs": "b8e37c6a58df64db903e0b96d7f4b9bbb499911a02e904f00239340559bc511c",
+    "services/main/relay.mjs": "0a46f1c3443b8263ebd90f9731d02c654652880476c7a871bbd25ab7937c25ff",
+    "services/main/server.mjs": "0defd8b59cd97c200e2e5da507e673c3c510d58f3ac1b99f764b18fed00d63b2",
+    "services/main/main.mjs": "d60841be597227ced6ef6d559fe38df02614695e48a87858c78da21548e78c4e",
+    "services/main/canonical.mjs": "cb931d659e63ba193dd3fd3e11c3b761069839ada6fa8663acf979de504b3044",
+    "services/main/recovery/index.mjs": "bb14478abdb21813f29c01922ad3c226a7bd180ec70b1bd7c6fce8bb4a68e46b",
+    "services/main/recovery/cli.mjs": "8c1165c8bd0a3fac52c36bdd8897ce48282063e5eaf05ff142d6d0576bcaee9c",
+    "services/verifier/service.mjs": "031d37d698f537b1699a39ee0f5cd366c63a911fe2525e63f66ec5f8c564ceef",
+    "services/verifier/main.mjs": "4e80c2e8e22e60a35795656b9e3a345c874bdf40e2898f4ca4ee52d99b989557",
+    "services/verifier/check.mjs": "744c88361500658ed512cde60b7d663fccb31229e41fc83930083b65592eed20",
+    "services/verifier/transport.mjs": "57302bda564819b15d18150c641b0fd7d73aca39bf6de2f872208bcdae6a5d6f",
+    "services/api/server.mjs": "477c140ec9972dded982bf47f879956ff368c989dcc739cdbbf716e924f32886",
+    "services/api/limits.mjs": "1bfd15d83e8beed4594743ebf2dfd7c26e3806e8db64e63157a368348b129c3d",
+    "services/indexer/rpc.mjs": "6eb1e971b65e66c4642abf081255c0892dc0b13352b26fbc564a2b4bdeb2a751",
+    "services/indexer/index.mjs": "168a562056368f4171e8ec8b1987d053ed28d74c4c6a95f54f8b568775d29f87",
+    "services/settlement/chain.mjs": "d7392cddc6648aa649ff82abe688c2163f2b0a7e2b6c9c58eeb8d5b2be17fb24",
+    "services/settlement/index.mjs": "5d14cca219e552000646ea68fd9bc7d63fdd338a423e7f72b3cf42e26c08e355",
+    "services/settlement/keeper.mjs": "dd51f7fe3476df17dd059ee791fe6bdb26be67f61c577bdcc94445b0591be325",
+    "services/settlement/check.mjs": "abd12a0274efb43e5f7eff443e96dea4a94f80c09e2f89e11719f25f7c998741",
+    "services/settlement/test/keeper.test.mjs": "bca7ff1c3695132f05bbde041a3526570d9e32b054286cf89fc75b95cac0aebc",
+    "src/RunArcade.sol": "23ec1e17e79f52f8906089a8bbe35855b7a70f8ea1752826b6778f9bf9f941ee",
+    "script/build.mjs": "b3cd334021035032186ec304ec1643fd9438272027aa8b58920ded30542263d8",
+    "deployments/chain-1.json": "8f1e4e175451cac4c8d3db6e290e36da4c19a6c624f466e6c7d3a8998bd158af",
+    "deployments/evidence/sepolia-rehearsal.json": "5dcffd0c67e3fc04868c674459d4ac570aaef7ff17f8f0f966cd95271e75e03e",
+    "docs/operations/service-restore/results.json": "fb35672823a68dcc016acced983f8080c17700214fbc5e5db1da965ef149611e",
+    "docs/review/e5-checks/report.json": "b1251b1eb38cd4e617df9aa450a82b4a834c31aff21c51fbd205c9a13ded4f7e",
+    "docs/review/e5-protocol/report.json": "913da7674e997464f70faa9a19453a07438e5fe3c4da02273350ea72e50e000a",
+    "test/operational-restore/restore.test.mjs": "3fb0fb608a1c6a1b76997327307233311b74bd9dad4b18f2c83dc63815b63578",
+    "test/operational-restore/assembly.test.mjs": "d6c35bda6082a46ca4dd29ef0cf31b9dee96eacef8bd7f0ba0cffe8a2f338eab",
+    "test/operational-restore/boundaries.test.mjs": "c2b64ddde40a25098a685eb9b8084886fb5542becafc7673f89d4147f863e79e",
+    "test/operational-restore/cli.test.mjs": "67944a6eb0f37de42724aeb7b007961e2a6801e7bfd0aa31bbb8698780dc77c7",
+    "services/main/test/recovery-fence.test.mjs": "d348559bd3716bb97a42cd11784ce5c592cce9aff7540ef35f070c11351797ce",
+    "services/main/test/assembly.test.mjs": "499292c4de89ded3ce326e3291c779ef47a59a671a96436e9fdd08c5c439681e",
+    "test/review-e5-services/lib.mjs": "d44f167fa70fa35d54c85e10d98279b97beb4720456739d0ec809bf9cb1d6a8b",
+    "test/review-e5-services/findings.mjs": "027de14796677e666cd0828921fb4738fb32cf077e54d2cfe807136ff7aa292f",
+    "test/review-e5-services/report.mjs": "d8d8591badea1b4ba9802952cb0138228318078aea3af9c2c66bd8e75a12b50d",
+    "test/review-e5-services/fencing.test.mjs": "2583ab211f880cfac693f9cd43938bf7421dd27b88d0b0642a8e087e0c7c7cef",
+    "test/review-e5-services/wiring.test.mjs": "e97d2b3cea28d0b0870dc045a22420fcd78eaca90dd699a00fe17d02ade78721",
+    "test/review-e5-services/checker.test.mjs": "6aa1cec78da1b4e5b73cdf3bd9bf311403af536f2b4f32448bd508dd5b4c1de3",
+    "docs/review/e5-services/check.mjs": "f9d8ed6a07a4216835bda07e08888c814a35456c2336d304f6c738e56a28894c"
+  },
+  "lanes": [
+    {
+      "id": "fence-backup",
+      "command": "node --test test/operational-restore/*.test.mjs services/main/test/recovery-fence.test.mjs",
+      "class": "fixture",
+      "covers": "stale open writers, pending ACK callbacks, seven-store backup, restore, duplicate relay after restore, stale provider before restart",
+      "exitCode": 0,
+      "tests": 18,
+      "pass": 18,
+      "fail": 0,
+      "skip": 0,
+      "cancelled": 0,
+      "durationMs": 2703
+    },
+    {
+      "id": "assembly",
+      "command": "node --test services/main/test/assembly.test.mjs",
+      "class": "fixture",
+      "covers": "assembled composition; DA-06 recheck",
+      "exitCode": 0,
+      "tests": 6,
+      "pass": 6,
+      "fail": 0,
+      "skip": 0,
+      "cancelled": 0,
+      "durationMs": 255
+    },
+    {
+      "id": "keeper",
+      "command": "node --test services/settlement/test/keeper.test.mjs",
+      "class": "fixture",
+      "covers": "keeper settles while paused and with roles unconfigured; claims once through restart and reorg",
+      "exitCode": 0,
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skip": 0,
+      "cancelled": 0,
+      "durationMs": 410
+    },
+    {
+      "id": "settlement",
+      "command": "node services/settlement/check.mjs",
+      "class": "fixture",
+      "covers": "outbox restart, lost ACK, unknown pending nonce, unfinalized reorg, finalized reorg refusal",
+      "exitCode": 0,
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "skip": 0,
+      "cancelled": 0,
+      "counted": "script ok/PASS lines",
+      "durationMs": 468
+    },
+    {
+      "id": "indexer",
+      "command": "node --test services/indexer/test/*.test.mjs",
+      "class": "fixture",
+      "covers": "reorg rollback, two-provider disagreement halts progress, missed logs",
+      "exitCode": 0,
+      "tests": 24,
+      "pass": 24,
+      "fail": 0,
+      "skip": 0,
+      "cancelled": 0,
+      "durationMs": 401
+    },
+    {
+      "id": "portable-evidence",
+      "command": "node --test test/portable-evidence/*.test.mjs",
+      "class": "fixture",
+      "covers": "portable evidence API/export/transport",
+      "exitCode": 0,
+      "tests": 17,
+      "pass": 17,
+      "fail": 0,
+      "skip": 0,
+      "cancelled": 0,
+      "durationMs": 2574
+    },
+    {
+      "id": "canonical-recovery",
+      "command": "node --test test/canonical-recovery/*.test.mjs",
+      "class": "fixture",
+      "covers": "canonical recovery, REORG_TOO_DEEP",
+      "exitCode": 0,
+      "tests": 20,
+      "pass": 20,
+      "fail": 0,
+      "skip": 0,
+      "cancelled": 0,
+      "durationMs": 1336
+    },
+    {
+      "id": "assembled-recovery",
+      "command": "node test/assembled-recovery/check.mjs",
+      "class": "fixture",
+      "covers": "assembled recovery drill on local EVM",
+      "exitCode": 0,
+      "tests": 4,
+      "pass": 4,
+      "fail": 0,
+      "skip": 0,
+      "cancelled": 0,
+      "counted": "script ok/PASS lines",
+      "durationMs": 2386
+    },
+    {
+      "id": "store",
+      "command": "node --test backend/store/test/*.test.mjs",
+      "class": "fixture",
+      "covers": "store migrations, crash worker, score reservations",
+      "exitCode": 0,
+      "tests": 15,
+      "pass": 15,
+      "fail": 0,
+      "skip": 0,
+      "cancelled": 0,
+      "durationMs": 574
+    },
+    {
+      "id": "integration",
+      "command": "node test/integration/check.mjs",
+      "class": "fixture",
+      "covers": "local chain-1 EVM lifecycle; mainnet fork sub-lane reports NOT RUN",
+      "exitCode": 0,
+      "tests": 4,
+      "pass": 4,
+      "fail": 0,
+      "skip": 0,
+      "cancelled": 0,
+      "durationMs": 2075,
+      "notes": "mainnet fork sub-lane printed NOT RUN (IMD_FORK_RPC not supplied)"
+    },
+    {
+      "id": "review-attacks",
+      "command": "node --test test/review-e5-services/fencing.test.mjs test/review-e5-services/wiring.test.mjs",
+      "class": "fixture",
+      "covers": "this review",
+      "exitCode": 0,
+      "tests": 22,
+      "pass": 22,
+      "fail": 0,
+      "skip": 0,
+      "cancelled": 0,
+      "durationMs": 1278
+    },
+    {
+      "id": "checker-selftest",
+      "command": "node --test test/review-e5-services/checker.test.mjs",
+      "class": "fixture",
+      "covers": "checker refuses tampered reports, pass gates without evidence, stale hashes",
+      "exitCode": 0,
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skip": 0,
+      "cancelled": 0,
+      "durationMs": 501
+    }
+  ],
+  "lanesNotRun": [
+    {
+      "lane": "integration mainnet fork (IMD_FORK_RPC)",
+      "reason": "owned by integrated-lifecycle/real-imd-compatibility; services review is offline",
+      "class": "fork"
+    },
+    {
+      "lane": "multi-host fencing / volume-detach drill",
+      "reason": "no second host or external fencing authority exists",
+      "class": "live"
+    },
+    {
+      "lane": "real KMS/HSM signing and custody",
+      "reason": "no signer or custody service provisioned",
+      "class": "live"
+    },
+    {
+      "lane": "Sepolia or mainnet rehearsal",
+      "reason": "deployments/evidence/sepolia-rehearsal.json status not-run; no deployment allowed",
+      "class": "live"
+    },
+    {
+      "lane": "production database tenancy, backups off-host, HTTPS ingress, bot load test",
+      "reason": "no provisioned infrastructure (no paid provisioning allowed)",
+      "class": "live"
+    },
+    {
+      "lane": "tools/check.mjs --lane current",
+      "reason": "owned by execution-harness; its report docs/review/e5-checks/report.json is hashed as input instead",
+      "class": "fixture"
+    }
+  ],
+  "attackTests": {
+    "command": "node --test --test-reporter=tap test/review-e5-services/fencing.test.mjs test/review-e5-services/wiring.test.mjs",
+    "exitCode": 0,
+    "pass": 22,
+    "fail": 0,
+    "skip": 0
+  },
+  "measurements": {
+    "fixture": {
+      "review": {
+        "fenceToRefusalMs": 13.968,
+        "backupMs": 101.8,
+        "verifyMs": 39.7,
+        "stores": 7,
+        "rowsPerStore": 5000,
+        "restoreMs": 135.4,
+        "plainInsertUs": 0.62,
+        "guardedInsertUs": 43.89,
+        "fenceOverheadUsPerStatement": 43.27
+      },
+      "restoreDrill": {
+        "backupMs": 145,
+        "backupBytes": 708608,
+        "failureAt": 1795915119008,
+        "dataLossIntervalMs": 192,
+        "fenceAt": 1795915119010,
+        "restoreMs": 74,
+        "duplicateTransactions": 0,
+        "restoredWorkerBroadcasts": 2,
+        "recoveredAt": 1795915119272,
+        "recoveryTimeMs": 262
+      },
+      "notes": "fenceToRefusalMs includes fenceWriter (record write + chmod); backup/restore on 7 stores x rowsPerStore rows; restoreDrill is the DRILL_RESULT of test/operational-restore/restore.test.mjs (dataLossIntervalMs = RPO of an online backup in the drill)"
+    },
+    "fork": null,
+    "live": null
+  },
+  "traces": {
+    "journalIngestion": "Production inputs enter POST /v1/runs/{start,input,finish} (services/api/index.mjs) -> runtimeApi (services/main/application.mjs) -> PaidRuntime.input, committed in runtime/store SQLite and mirrored to the replay-verifier-hosted witness before ACK. The portable LiveInputs journal store is composed only when portableEvidence.journal is set and nothing in production writes it (SR-10).",
+    "seedRelease": "AdmissionService commits seedCommitment, seals the secret with a custody AES key (admission.sqlite); runs/start -> createRuntimeEntryResolver -> openUsedGameSeed after a finalized recorded use and finalized seed block. The opening goes to the operator runtime only; releaseOpening has no production caller (SR-11).",
+    "signers": "All roles sign via createRemoteSigner (HMAC POST /v1/sign); no local keys. Admission and relay sign from the main process, score authority and replay verifier from separate role processes gated by the same operator approvals/eligibility peers; score authority requires the replay verifier verdict first. Nothing compares KMS origins (SR-12). Seed custody returns a raw key (SR-17). Keeper signs via its own KMS config (services/settlement/keeper.mjs).",
+    "unwired": [
+      "PortableInputStore.begin/appendWindow/seal/releaseOpening",
+      "verifyExport",
+      "recoverFromLogs/decodeJournalLog",
+      "createPortableEvidenceClient/createPublicPagedClient",
+      "weekly settlement in main (settleWeeks:false; separate keeper process with no recovery sink, SR-16)",
+      "src/replay/LiveInputs.sol (EXPERIMENTAL, not deployed)"
+    ]
+  },
+  "distinctions": {
+    "fixtureDurability": "fence/backup/restore/sign-once/relay idempotency proven on local files in one process and one host",
+    "productionTenancy": "not provisioned; no database host, volume, off-host backup or access control evidence",
+    "custody": "no KMS/HSM or custody service exists; fixtures use test keys",
+    "independentRpcs": "two-provider quorum is implemented and fixture-tested (indexer; CTRL-02); no provider contracts or endpoints configured (deployments/chain-1.json rpcEndpoint null)",
+    "fundedOperation": "no funded keeper or relay EOA; no broadcast has ever happened"
+  },
+  "limitations": {
+    "bots": "Wallet-signed sessions, per-client/wallet/global rate limits and replay verification only. Scripted play that obeys physics is indistinguishable from a human; behind a proxy the per-client bucket is shared (SR-14).",
+    "censorship": "Operator approvals/eligibility gate both signatures and the relay; a score delayed past epoch close is lost. settle()/claim() are permissionless, so a recorded winner cannot be withheld, but a score can be kept from being recorded (SR-13)."
+  },
+  "findings": [
+    {
+      "id": "SR-01",
+      "severity": "medium",
+      "area": "fencing",
+      "class": "fixture",
+      "owner": "durable-assembly",
+      "title": "Fence generation is not anchored: deleting writer.json revives a fenced directory and the stale holder token",
+      "evidence": [
+        {
+          "kind": "test",
+          "file": "test/review-e5-services/fencing.test.mjs",
+          "name": "SR-01: deleting writer.json after a fence revives the directory and the stale holder token",
+          "result": "pass"
+        },
+        {
+          "kind": "source",
+          "path": "backend/store/recovery/fence.mjs",
+          "excerpt": "if (!existsSync(path)) return { generation: 0, state: 'unclaimed', holder: null };",
+          "line": 32,
+          "sha256": "db36cfcf1c7c5d73e6f19242182250255663e6535287d70352516e06eff2ba45"
+        }
+      ],
+      "remediation": "Anchor the generation outside the data directory (lease service / volume attachment) and treat a missing writer record in a directory with databases as FENCED.",
+      "material": true,
+      "status": "open"
+    },
+    {
+      "id": "SR-02",
+      "severity": "medium",
+      "area": "fencing",
+      "class": "fixture",
+      "owner": "durable-assembly",
+      "title": "A stale writer.lock blocks both claim and fence; no owner/pid or stale-lock recovery, undocumented",
+      "evidence": [
+        {
+          "kind": "test",
+          "file": "test/review-e5-services/fencing.test.mjs",
+          "name": "SR-02: a stale writer.lock (crash inside the lock) blocks claim AND fence with no stale-lock recovery",
+          "result": "pass"
+        },
+        {
+          "kind": "source",
+          "path": "backend/store/recovery/fence.mjs",
+          "excerpt": "if (e.code === 'EEXIST') fail('WRITER_LOCKED');",
+          "line": 43,
+          "sha256": "db36cfcf1c7c5d73e6f19242182250255663e6535287d70352516e06eff2ba45"
+        }
+      ],
+      "remediation": "Record holder/pid in the lock, allow an operator-forced fence, and document lock removal in the runbook.",
+      "material": true,
+      "status": "open"
+    },
+    {
+      "id": "SR-03",
+      "severity": "medium",
+      "area": "recovery",
+      "class": "fixture",
+      "owner": "durable-assembly",
+      "title": "Any unclean crash leaves an active random holder; the only exit is an irreversible fence + restore, which holds purchases permanently",
+      "evidence": [
+        {
+          "kind": "test",
+          "file": "test/review-e5-services/fencing.test.mjs",
+          "name": "SR-03: an unclean crash leaves an active random holder; the only exit is fence + restore, which holds purchases forever",
+          "result": "pass"
+        },
+        {
+          "kind": "source",
+          "path": "services/main/application.mjs",
+          "excerpt": "writer = createWriterGate(writerToken ?? claimWriter(dataDir, 'main:' + randomUUID(), { clock }));",
+          "line": 115,
+          "sha256": "9bee5b8c5555e4e0586e4f022188cf37ea5efb3e02fa2a4394c04aae3026bf9b"
+        },
+        {
+          "kind": "source",
+          "path": "services/main/application.mjs",
+          "excerpt": "recoveryHold ||= typeof readWriter(dataDir).restoredFrom === 'string';",
+          "line": 114,
+          "sha256": "9bee5b8c5555e4e0586e4f022188cf37ea5efb3e02fa2a4394c04aae3026bf9b"
+        }
+      ],
+      "remediation": "Stable per-host holder identity or lease expiry, plus an audited approval path that releases recoveryHold after verifyRestored.",
+      "material": true,
+      "status": "open"
+    },
+    {
+      "id": "SR-04",
+      "severity": "high",
+      "area": "fencing",
+      "class": "fixture",
+      "owner": "durable-assembly",
+      "title": "Lost-host restore trusts an operator-typed generation; an unfenced old host and the restored copy both pass assertWriter and both write (split brain)",
+      "evidence": [
+        {
+          "kind": "test",
+          "file": "test/review-e5-services/fencing.test.mjs",
+          "name": "SR-04: lost-host restore trusts the operator generation; the unfenced source and the restored copy both accept writes",
+          "result": "pass"
+        },
+        {
+          "kind": "source",
+          "path": "backend/store/recovery/fence.mjs",
+          "excerpt": "This is the local, file-level half of fencing",
+          "line": 5,
+          "sha256": "db36cfcf1c7c5d73e6f19242182250255663e6535287d70352516e06eff2ba45"
+        },
+        {
+          "kind": "source",
+          "path": "backend/store/recovery/index.mjs",
+          "excerpt": "if (fencedGeneration < manifest.source.writer.generation) fail('FENCE_GENERATION_MISMATCH');",
+          "line": 149,
+          "sha256": "d1dc679f97db29df49893f21307e74611c30c18675c8358839babe5356961dc9"
+        }
+      ],
+      "remediation": "Production needs an external fencing authority (volume detach / cloud lease / STONITH) whose evidence restore must verify. Not present in the repository.",
+      "material": true,
+      "status": "open"
+    },
+    {
+      "id": "SR-05",
+      "severity": "medium",
+      "area": "duplicate-sign",
+      "class": "fixture",
+      "owner": "durable-assembly",
+      "title": "Signer sign-once journal restore does not require fencing the source journal; two live journals reserve conflicting digests for one session",
+      "evidence": [
+        {
+          "kind": "test",
+          "file": "test/review-e5-services/fencing.test.mjs",
+          "name": "SR-05: a signer journal restored without fencing its source forks sign-once: two conflicting digests reserved",
+          "result": "pass"
+        },
+        {
+          "kind": "source",
+          "path": "test/operational-restore/restore.test.mjs",
+          "excerpt": "const signerRestore = restoreBackup({ backupPath: join(backups, 'drill-signer'), targetDir: join(root, 'signer-restored'), fencedGeneration: 1 });",
+          "line": 214,
+          "sha256": "3fb0fb608a1c6a1b76997327307233311b74bd9dad4b18f2c83dc63815b63578"
+        }
+      ],
+      "remediation": "Signer hosts must claim/fence their journal directory like the main assembly; restore must take sourceDir or external fence evidence.",
+      "material": true,
+      "status": "open"
+    },
+    {
+      "id": "SR-06",
+      "severity": "low",
+      "area": "fencing",
+      "class": "fixture",
+      "owner": "durable-assembly",
+      "title": "SQLite guards are cooperative: applyChangeset and connections first used after construction bypass the fence on open handles",
+      "evidence": [
+        {
+          "kind": "test",
+          "file": "test/review-e5-services/fencing.test.mjs",
+          "name": "SR-06: SQLite guards are cooperative: applyChangeset on an enrolled connection writes after the fence",
+          "result": "pass"
+        },
+        {
+          "kind": "source",
+          "path": "backend/store/recovery/sqlite.mjs",
+          "excerpt": "// connections during synchronous construction only; never leave a global hook across an await.",
+          "line": 4,
+          "sha256": "8247a8403c419cedc34ed44ffec77c051cf7cf71e83a23a5322919a1eaabd55c"
+        }
+      ],
+      "remediation": "Guard (or delete) every mutating DatabaseSync API on enrolled handles and enrol at open rather than at first use.",
+      "material": false,
+      "status": "open"
+    },
+    {
+      "id": "SR-07",
+      "severity": "medium",
+      "area": "portable-evidence",
+      "class": "fixture",
+      "owner": "durable-assembly",
+      "title": "Portable evidence lost before backup is silently omitted from the default \"complete\" backup; the backup verifies clean",
+      "evidence": [
+        {
+          "kind": "test",
+          "file": "test/review-e5-services/fencing.test.mjs",
+          "name": "SR-07: portable evidence lost before backup is silently omitted from a \"complete\" default backup",
+          "result": "pass"
+        },
+        {
+          "kind": "source",
+          "path": "backend/store/recovery/fence.mjs",
+          "excerpt": "return Object.freeze([...DATABASE_FILES, ...OPTIONAL_DATABASE_FILES.filter(n => existsSync(join(dir, n + '.sqlite')))]);",
+          "line": 104,
+          "sha256": "db36cfcf1c7c5d73e6f19242182250255663e6535287d70352516e06eff2ba45"
+        }
+      ],
+      "remediation": "Derive the inventory from configuration (portableEvidence.journal) or a persisted inventory record, not from files that happen to exist.",
+      "material": true,
+      "status": "open"
+    },
+    {
+      "id": "SR-08",
+      "severity": "low",
+      "area": "backup",
+      "class": "fixture",
+      "owner": "durable-assembly",
+      "title": "A killed backup/restore leaves .partial / .restoring-* staging that prune never removes and that blocks reuse of the id",
+      "evidence": [
+        {
+          "kind": "test",
+          "file": "test/review-e5-services/fencing.test.mjs",
+          "name": "SR-08: a killed backup leaves .partial staging that prune never removes and that blocks reuse of the id",
+          "result": "pass"
+        },
+        {
+          "kind": "source",
+          "path": "backend/store/recovery/index.mjs",
+          "excerpt": "const all = readdirSync(backupRoot).filter(n => !n.endsWith('.partial') && existsSync(join(backupRoot, n, MANIFEST)))",
+          "line": 201,
+          "sha256": "d1dc679f97db29df49893f21307e74611c30c18675c8358839babe5356961dc9"
+        }
+      ],
+      "remediation": "Sweep stale staging on start/prune; the prune comment claims verification it does not perform.",
+      "material": false,
+      "status": "open"
+    },
+    {
+      "id": "SR-09",
+      "severity": "low",
+      "area": "slo",
+      "class": "fixture",
+      "owner": "durable-assembly",
+      "title": "The writer gate re-reads and parses writer.json on every SQL statement (measured overhead per statement in measurements)",
+      "evidence": [
+        {
+          "kind": "test",
+          "file": "test/review-e5-services/fencing.test.mjs",
+          "name": "MEASURE: seven-store backup/verify/restore and per-statement fence overhead (fixture SLO inputs)",
+          "result": "pass"
+        },
+        {
+          "kind": "source",
+          "path": "backend/store/recovery/fence.mjs",
+          "excerpt": "const current = readWriter(token.dir);",
+          "line": 63,
+          "sha256": "db36cfcf1c7c5d73e6f19242182250255663e6535287d70352516e06eff2ba45"
+        }
+      ],
+      "remediation": "Acceptable for launch load at fixture scale; production SLO must be measured on the real volume.",
+      "material": false,
+      "status": "open"
+    },
+    {
+      "id": "SR-10",
+      "severity": "high",
+      "area": "journal-ingestion",
+      "class": "static",
+      "owner": "portable-fixtures / LiveInputs owner",
+      "title": "Portable input journal ingestion is unwired: no production caller of appendWindow/recoverFromLogs/verifyExport; LiveInputs is experimental and not deployed",
+      "evidence": [
+        {
+          "kind": "test",
+          "file": "test/review-e5-services/wiring.test.mjs",
+          "name": "SR-10: the portable input journal has no production writer or reader of chain logs (ingestion unwired)",
+          "result": "pass"
+        },
+        {
+          "kind": "source",
+          "path": "services/main/application.mjs",
+          "excerpt": "The relay drives begin/appendWindow/seal from journal logs",
+          "line": 31,
+          "sha256": "9bee5b8c5555e4e0586e4f022188cf37ea5efb3e02fa2a4394c04aae3026bf9b"
+        },
+        {
+          "kind": "source",
+          "path": "script/build.mjs",
+          "excerpt": "export const EXPERIMENTAL = Object.freeze(['src/replay/LiveInputs.sol'",
+          "line": 24,
+          "sha256": "b3cd334021035032186ec304ec1643fd9438272027aa8b58920ded30542263d8"
+        }
+      ],
+      "remediation": "Either wire and deploy the journal (needs a third contract, outside the 2-contract goal) or remove the claim and keep player-replayable evidence out of the launch statement.",
+      "material": true,
+      "status": "open"
+    },
+    {
+      "id": "SR-11",
+      "severity": "high",
+      "area": "seed-release",
+      "class": "static",
+      "owner": "admission / portable evidence",
+      "title": "Seed openings are released only to the operator runtime; nothing publishes them, so third parties cannot independently replay production runs",
+      "evidence": [
+        {
+          "kind": "test",
+          "file": "test/review-e5-services/wiring.test.mjs",
+          "name": "SR-11: no production path publishes the seed opening, so third parties cannot replay a production run",
+          "result": "pass"
+        },
+        {
+          "kind": "source",
+          "path": "backend/store/portable-inputs.mjs",
+          "excerpt": "releaseOpening({ entryId, nonce, seedSecret }) {",
+          "line": 239,
+          "sha256": "45728cf30e3e5d8d49e70c3cd6dea66f58a90f3369df4b1e5624536193ded1de"
+        }
+      ],
+      "remediation": "Publish openings after the week closes (or after seal) from a custodian independent of the score signers.",
+      "material": true,
+      "status": "open"
+    },
+    {
+      "id": "SR-12",
+      "severity": "high",
+      "area": "verifier-independence",
+      "class": "fixture",
+      "owner": "operations",
+      "title": "Verifier independence is distinct addresses only: config accepts one origin for every private peer and both KMS; the score authority depends on the replay verifier result and both obey one operator approvals gate",
+      "evidence": [
+        {
+          "kind": "test",
+          "file": "test/review-e5-services/wiring.test.mjs",
+          "name": "SR-12: independence is only distinct addresses: one origin may host every private peer and both signing KMS",
+          "result": "pass"
+        },
+        {
+          "kind": "source",
+          "path": "services/main/config.mjs",
+          "excerpt": "throw new Error('Admission, replay, score and relay addresses must be distinct');",
+          "line": 38,
+          "sha256": "5bf2ff7bad54026c5eaf79b6ece61c7a940e12bc316725b13407c6d437eb626a"
+        },
+        {
+          "kind": "source",
+          "path": "services/verifier/service.mjs",
+          "excerpt": "if (this.#role === 'score-authority') await this.#peerCheck(v);",
+          "line": 99,
+          "sha256": "031d37d698f537b1699a39ee0f5cd366c63a911fe2525e63f66ec5f8c564ceef"
+        }
+      ],
+      "remediation": "Independent control must be shown by separate custodians, accounts and approvals evidence; it cannot be inferred from distinct addresses.",
+      "material": true,
+      "status": "open"
+    },
+    {
+      "id": "SR-13",
+      "severity": "high",
+      "area": "censorship",
+      "class": "static",
+      "owner": "operations / protocol",
+      "title": "Score censorship remains possible: eligibility/approval gates precede both signatures and the relay, and delaying a score past epoch close is final; no permissionless attestation path",
+      "evidence": [
+        {
+          "kind": "test",
+          "file": "test/review-e5-services/wiring.test.mjs",
+          "name": "SR-13: score censorship: operator gates sit before both signatures and the relay; delay past close is final",
+          "result": "pass"
+        },
+        {
+          "kind": "source",
+          "path": "src/RunArcade.sol",
+          "excerpt": "if (block.timestamp >= epochEnd(e.epoch)) revert ScoreAfterClose();",
+          "line": 349,
+          "sha256": "23ec1e17e79f52f8906089a8bbe35855b7a70f8ea1752826b6778f9bf9f941ee"
+        },
+        {
+          "kind": "source",
+          "path": "services/main/operator.mjs",
+          "excerpt": "allowScore: input => allowed(eligibility, 'score', input),",
+          "line": 30,
+          "sha256": "0d246ff38874456514ee7cf2ac366f9491ed729f5cf03d013d251281f051ae32"
+        }
+      ],
+      "remediation": "Explicit limitation: publish refusal reasons, a dispute window and signer-independent evidence. Must be disclosed before paid play.",
+      "material": true,
+      "status": "open"
+    },
+    {
+      "id": "SR-14",
+      "severity": "medium",
+      "area": "bots",
+      "class": "static",
+      "owner": "api",
+      "title": "Bot limits are wallet sessions and socket-address rate limits only; behind a TLS ingress every player shares one per-client bucket; no human verification",
+      "evidence": [
+        {
+          "kind": "test",
+          "file": "test/review-e5-services/wiring.test.mjs",
+          "name": "SR-14: bots: rate-limit identity is the socket address and the assembled server never overrides it",
+          "result": "pass"
+        },
+        {
+          "kind": "source",
+          "path": "services/api/server.mjs",
+          "excerpt": "clientIdentity = req => req.socket.remoteAddress",
+          "line": 26,
+          "sha256": "477c140ec9972dded982bf47f879956ff368c989dcc739cdbbf716e924f32886"
+        },
+        {
+          "kind": "source",
+          "path": "services/main/server.mjs",
+          "excerpt": "const transport = createApiServer({ api: application.api });",
+          "line": 6,
+          "sha256": "0defd8b59cd97c200e2e5da507e673c3c510d58f3ac1b99f764b18fed00d63b2"
+        }
+      ],
+      "remediation": "Explicit limitation: replay verification rejects impossible runs but cannot tell a scripted perfect player from a human.",
+      "material": true,
+      "status": "open"
+    },
+    {
+      "id": "SR-15",
+      "severity": "low",
+      "area": "provider-disagreement",
+      "class": "fixture",
+      "owner": "settlement",
+      "title": "Settlement pricing/balance trust provider A alone and one provider can halt the keeper; shipped settlement tests never exercise disagreement codes",
+      "evidence": [
+        {
+          "kind": "test",
+          "file": "test/review-e5-services/wiring.test.mjs",
+          "name": "SR-15: settlement pricing and balance come from provider A alone; one provider can also halt the keeper",
+          "result": "pass"
+        },
+        {
+          "kind": "source",
+          "path": "services/settlement/chain.mjs",
+          "excerpt": "const p = this.providers[0];",
+          "line": 105,
+          "sha256": "d7392cddc6648aa649ff82abe688c2163f2b0a7e2b6c9c58eeb8d5b2be17fb24"
+        }
+      ],
+      "remediation": "Bounded by fee caps; add two-provider tests and cross-check balance/base fee.",
+      "material": false,
+      "status": "open"
+    },
+    {
+      "id": "SR-16",
+      "severity": "medium",
+      "area": "keeper",
+      "class": "static",
+      "owner": "settlement",
+      "title": "The standalone keeper (the only weekly settler) has no indexer recovery sink; after FINALIZED_REORG it halts until an operator intervenes",
+      "evidence": [
+        {
+          "kind": "test",
+          "file": "test/review-e5-services/wiring.test.mjs",
+          "name": "SR-16: the standalone keeper is not attached to the indexer recovery sinks; a finalized reorg halts it for an operator",
+          "result": "pass"
+        },
+        {
+          "kind": "source",
+          "path": "services/main/application.mjs",
+          "excerpt": "settleWeeks: false",
+          "line": 298,
+          "sha256": "9bee5b8c5555e4e0586e4f022188cf37ea5efb3e02fa2a4394c04aae3026bf9b"
+        }
+      ],
+      "remediation": "Settlement stays permissionless on-chain (CTRL-03) so payouts are not blocked, but automated settlement needs an on-call runbook.",
+      "material": true,
+      "status": "open"
+    },
+    {
+      "id": "SR-17",
+      "severity": "medium",
+      "area": "custody",
+      "class": "static",
+      "owner": "operations",
+      "title": "Seed custody returns the raw AES key into main-process memory; custody is a network peer, not an HSM-bound decrypt",
+      "evidence": [
+        {
+          "kind": "test",
+          "file": "test/review-e5-services/wiring.test.mjs",
+          "name": "SR-17: seed custody hands the raw AES key to the main process (no HSM-bound decryption)",
+          "result": "pass"
+        },
+        {
+          "kind": "source",
+          "path": "services/main/operator.mjs",
+          "excerpt": "const bytes = Buffer.from(response.key, 'hex');",
+          "line": 42,
+          "sha256": "0d246ff38874456514ee7cf2ac366f9491ed729f5cf03d013d251281f051ae32"
+        }
+      ],
+      "remediation": "Decrypt inside the custodian and return only openings of finalized, used games.",
+      "material": true,
+      "status": "open"
+    },
+    {
+      "id": "SR-18",
+      "severity": "high",
+      "area": "production-evidence",
+      "class": "static",
+      "owner": "requester / operations",
+      "title": "No production evidence: no deployment, owner, roles, RPC, hosting, database tenancy, KMS, funded keeper or rehearsal exists; local drills are not an operational backend",
+      "evidence": [
+        {
+          "kind": "test",
+          "file": "test/review-e5-services/wiring.test.mjs",
+          "name": "SR-18: no production deployment, role, RPC, or rehearsal evidence exists in the repository",
+          "result": "pass"
+        },
+        {
+          "kind": "source",
+          "path": "deployments/chain-1.json",
+          "excerpt": "\"rpcEndpoint\": null",
+          "line": 6,
+          "sha256": "8f1e4e175451cac4c8d3db6e290e36da4c19a6c624f466e6c7d3a8998bd158af"
+        },
+        {
+          "kind": "source",
+          "path": "deployments/evidence/sepolia-rehearsal.json",
+          "excerpt": "\"status\": \"not-run\"",
+          "line": 5,
+          "sha256": "5dcffd0c67e3fc04868c674459d4ac570aaef7ff17f8f0f966cd95271e75e03e"
+        }
+      ],
+      "remediation": "Requires the operator inputs listed in operatorInputs; cannot be produced by a repository change.",
+      "material": true,
+      "status": "open"
+    },
+    {
+      "id": "SR-19",
+      "severity": "info",
+      "area": "records",
+      "class": "record",
+      "owner": "durable-assembly",
+      "title": "Record conflict: docs/operations/service-restore/results.json lists DA-06 (assembly.test exit 1); this review reran it at 6 pass / 0 fail",
+      "evidence": [
+        {
+          "kind": "test",
+          "file": "test/review-e5-services/wiring.test.mjs",
+          "name": "SR-19: record conflict: the durable-assembly report still lists DA-06 as a failing assembly test",
+          "result": "pass"
+        },
+        {
+          "kind": "source",
+          "path": "docs/operations/service-restore/results.json",
+          "excerpt": "\"id\": \"DA-06\"",
+          "line": 53,
+          "sha256": "fb35672823a68dcc016acced983f8080c17700214fbc5e5db1da965ef149611e"
+        }
+      ],
+      "remediation": "Owner should refresh its results file; no code change needed.",
+      "material": false,
+      "status": "open"
+    }
+  ],
+  "controls": [
+    {
+      "id": "CTRL-01",
+      "title": "Fence refuses the next statement, cached statement, lazy step and COMMIT of an open writer; ROLLBACK allowed",
+      "evidence": [
+        {
+          "kind": "test",
+          "file": "test/review-e5-services/fencing.test.mjs",
+          "name": "CTRL-01: fence refuses the very next statement of an open writer, including cached statements and lazy iterators",
+          "result": "pass"
+        }
+      ],
+      "status": "holds"
+    },
+    {
+      "id": "CTRL-02",
+      "title": "Settlement nonce/simulation provider disagreement fails closed",
+      "evidence": [
+        {
+          "kind": "test",
+          "file": "test/review-e5-services/wiring.test.mjs",
+          "name": "CTRL-02: settlement nonce and simulation disagreement between the two providers fail closed",
+          "result": "pass"
+        }
+      ],
+      "status": "holds"
+    },
+    {
+      "id": "CTRL-03",
+      "title": "Pause and unset roles gate purchase() only; settle()/claim() stay permissionless (valid payouts never blocked)",
+      "evidence": [
+        {
+          "kind": "test",
+          "file": "test/review-e5-services/wiring.test.mjs",
+          "name": "CTRL-03: purchases pause and unset roles gate purchase() only; settle() and claim() stay permissionless",
+          "result": "pass"
+        }
+      ],
+      "status": "holds"
+    }
+  ],
+  "operatorInputs": [
+    "deployment.deployed.{RunArcade,RunVerifier} and owner after the 2-contract mainnet deployment",
+    "deployment.roles.{admissionAuthority,scoreAuthority,replayVerifier} configured once on-chain by the owner, held by independently controlled custodians",
+    "two independent Ethereum RPC providers (indexer.providers[0..1], keeper rpc, PEPERUN_*_RPC_A/B_URL) with contracts and costs",
+    "KMS/HSM endpoints + key ids for admission, relay, score authority, replay verifier and keeper (separate custodians), with peer secrets",
+    "seed custody service (custody peer), approvals, eligibility (age/jurisdiction/legal), supervisor and infrastructure peers",
+    "persistent data volume with off-host backups and an external fencing authority for lost-host restore",
+    "funded keeper EOA (native ETH) and relay signer gas budget with fee caps",
+    "HTTPS hosting for peperun.imd.site with TLS ingress that forwards a trusted client identity",
+    "security, infrastructure and legal approval records before relayBroadcast:true / paid admission"
+  ],
+  "authorship": {
+    "reviewer": "service-review target worker (IdentityMD contributor network), batch e5-final-recovery",
+    "repositoryAuthors": "every commit touching services/ and backend/ is authored by the single identity \"IdentityMD\" (network@identitymd.invalid)",
+    "conflicts": [
+      "Reviewer and authors belong to the same contributor network; this is an internal adversarial review, not an independent third-party audit.",
+      "durable-assembly authored both backend/store/recovery/** and the restore tests it reports (self-attested results.json; DA-06 record now stale, SR-19).",
+      "Distinct role addresses in fixtures were generated by the same test process; no evidence of independent control exists (SR-12)."
+    ]
+  },
+  "gates": {
+    "services": "hold",
+    "infrastructure": "hold",
+    "paidAdmission": "closed",
+    "reasons": {
+      "services": "unresolved material findings: SR-01, SR-02, SR-03, SR-04, SR-05, SR-07, SR-10, SR-11, SR-12, SR-13, SR-14, SR-16, SR-17, SR-18; no live/production evidence",
+      "infrastructure": "no provisioned backend, database tenancy, KMS/custody, independent RPC contracts, funded keeper, HTTPS ingress or external fencing (SR-18, SR-04)"
+    }
+  },
+  "preserved": "No production file changed: prices 1/5/10 IMD, immutable 50/25/25 jackpot/sink/developer split and recipients, physics/2, media, 20 skins and non-stacking weekly Royal are untouched (src/RunArcade.sol hashed in sourceHashes).",
+  "summary": "19 findings (14 material open: 6 high), 3 controls hold; lanes 12/12 exit 0; gates services=hold infrastructure=hold; paid admission closed.",
+  "digest": "a3e67d0be292868fe503aba20e51a89f0b55b2783cb402ee4bca528c8c9b986d"
+}
