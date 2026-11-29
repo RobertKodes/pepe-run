@@ -74,7 +74,7 @@ export function fenceWriter(dir, { reason, by, clock = Date.now } = {}) {
     const record = { generation: current.generation + 1, holder: null, state: 'fenced', fencedAt: clock(), fencedBy: by,
       reason, previous: { generation: current.generation, holder: current.holder } };
     writeDurable(join(dir, WRITER_FILE), JSON.stringify(record, null, 2) + '\n');
-    for (const name of DATABASE_FILES) {
+    for (const name of presentDatabases(dir)) {
       for (const suffix of ['', '-wal', '-shm']) {
         const file = join(dir, name + '.sqlite' + suffix);
         if (existsSync(file)) chmodSync(file, 0o400);
@@ -86,3 +86,20 @@ export function fenceWriter(dir, { reason, by, clock = Date.now } = {}) {
 
 /** The six persistent SQLite files the shipped assembly opens in `dataDir` (services/main/application.mjs `db()`). */
 export const DATABASE_FILES = Object.freeze(['store', 'admission', 'runtime', 'indexer', 'projections', 'settlement']);
+
+/** SQLite files the assembly opens only when configured (createPortableEvidence: config.portableEvidence.journal). */
+export const OPTIONAL_DATABASE_FILES = Object.freeze(['portable-inputs']);
+/** Every database the assembly actually opened in `dir`: the six required ones plus each optional one present. */
+export function presentDatabases(dir) {
+  return Object.freeze([...DATABASE_FILES, ...OPTIONAL_DATABASE_FILES.filter(n => existsSync(join(dir, n + '.sqlite')))]);
+}
+/**
+ * Synchronous writer gate for an open composition. With no token (non-recovered start) it always passes.
+ * With a token it re-reads writer.json at every call, so a fence taken while handles stay open refuses the very
+ * next write/sign/broadcast boundary, including callbacks already pending, without waiting for a polling timer.
+ */
+export function createWriterGate(token) {
+  if (!token) return Object.freeze({ check: () => true, assert: () => true, token: null });
+  const check = () => { try { return assertWriter(token); } catch { return false; } };
+  return Object.freeze({ token, check, assert: () => assertWriter(token) });
+}

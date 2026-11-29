@@ -9,9 +9,9 @@ import { backup, DatabaseSync } from 'node:sqlite';
 import { createHash, randomBytes } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
-import { DATABASE_FILES, RecoveryError, WRITER_FILE, fail, fsyncPath, readWriter, writeDurable } from './fence.mjs';
+import { DATABASE_FILES, presentDatabases, RecoveryError, WRITER_FILE, fail, fsyncPath, readWriter, writeDurable } from './fence.mjs';
 
-export { DATABASE_FILES, RecoveryError, assertWriter, claimWriter, fenceWriter, readWriter } from './fence.mjs';
+export { DATABASE_FILES, OPTIONAL_DATABASE_FILES, presentDatabases, createWriterGate, RecoveryError, assertWriter, claimWriter, fenceWriter, readWriter } from './fence.mjs';
 export const MANIFEST = 'manifest.json';
 export const RESTORE_RECORD = 'restored.json';
 const FORMAT = 'peperun-sqlite-backup/1';
@@ -71,8 +71,9 @@ export async function snapshotDatabase(source, dest, { clock = Date.now } = {}) 
  * Online mode records each database's own capture time; after `fenceWriter` the set is one quiesced point.
  * `backupRoot` must be outside the repository and the site tree; backups are never part of the source bundle.
  */
-export async function createBackup({ dataDir, backupRoot, databases = DATABASE_FILES, id, clock = Date.now, hooks = {} } = {}) {
+export async function createBackup({ dataDir, backupRoot, databases, id, clock = Date.now, hooks = {} } = {}) {
   dataDir = resolve(dataDir); backupRoot = resolve(backupRoot);
+  databases ??= presentDatabases(dataDir);
   if (!databases.length || databases.some(n => !NAME.test(n)) || new Set(databases).size !== databases.length) fail('INVALID_DATABASES');
   id ??= 'backup-' + new Date(clock()).toISOString().replace(/[:.]/g, '-') + '-' + randomBytes(3).toString('hex');
   if (!/^[A-Za-z0-9-]{1,96}$/.test(id)) fail('INVALID_BACKUP_ID');

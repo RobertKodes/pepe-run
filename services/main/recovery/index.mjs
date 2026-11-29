@@ -50,7 +50,7 @@ export async function startRecoveredService({
   const record = verifyRestored(dataDir, backupPath);
   const chain = await checkProviders({ cursor, providers, nowSeconds, staleAfterSeconds: config.indexer?.staleAfterSeconds ?? 120 });
   const token = claimWriter(dataDir, holder);
-  const app = await createApplicationImpl({ ...config, dataDir }, { publicRoot, ...options });
+  const app = await createApplicationImpl({ ...config, dataDir }, { publicRoot, ...options, writerToken: token });
   let timer, closed;
   const close = () => closed ??= (async () => { clearInterval(timer); await app.close(); })();
   try {

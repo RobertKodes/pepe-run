@@ -21,6 +21,7 @@ import { createProofs } from './proofs.mjs';
 import { attachRecovery, createCanonicalGuard } from './canonical.mjs';
 import { createAssembledApi } from './public.mjs';
 import { createRelayPolicy } from './relay.mjs';
+import { createWriterGate } from '../../backend/store/recovery/index.mjs';
 
 /**
  * Player-retrievable timed transcript: a durable SQLite store on the private data directory plus a public pager.
@@ -37,10 +38,10 @@ export function createPortableEvidence({ path, journal, ledger, clock = Date.now
 }
 
 const componentCode = code => /^[A-Z_]{1,64}$/.test(code ?? '') ? code : 'UNAVAILABLE';
-const boundedLoop = (interval, step, fault) => {
+const boundedLoop = (interval, step, fault, gate = () => true) => {
   let stopped = false, timer, pending;
   function next() {
-    pending = Promise.resolve().then(step).catch(error => fault(componentCode(error.code))).finally(() => {
+    pending = Promise.resolve().then(() => { if (!gate()) throw Object.assign(new Error('FENCED'), { code: 'FENCED' }); return step(); }).catch(error => fault(componentCode(error.code))).finally(() => {
       if (!stopped) timer = setTimeout(next, interval);
     });
   }
@@ -50,8 +51,9 @@ const boundedLoop = (interval, step, fault) => {
 
 export async function createApplication(config = {}, {
   publicRoot, fetchImpl = globalThis.fetch, clock = Date.now,
-  monotonicClock = () => performance.now(), onFault = () => {},
+  monotonicClock = () => performance.now(), onFault = () => {}, writerToken = null,
 } = {}) {
+  const writer = createWriterGate(writerToken);
   config ??= {};
   const allowedOrigins = (config.allowedOrigins ?? []).filter(origin => origin != null);
   const missing = missingPaid(config);
@@ -99,7 +101,9 @@ export async function createApplication(config = {}, {
     const proofs = createProofs();
     const timeSource = createRuntimeClock({ initialUnixMs: clock(), wallClock: clock, monotonicClock });
     let indexer;
-    const canonicalReady = createCanonicalGuard({ indexer: () => indexer, accepting: () => accepting });
+    const canonicalGuard = createCanonicalGuard({ indexer: () => indexer, accepting: () => accepting });
+    // Writer-generation fence: every canonical/write/sign/broadcast boundary re-reads writer.json.
+    const canonicalReady = () => writer.check() && canonicalGuard();
     function assertCanonicalReady() {
       if (!canonicalReady()) throw new ApiError('UNAVAILABLE');
     }
@@ -111,15 +115,18 @@ export async function createApplication(config = {}, {
     const send = chain.send.bind(chain);
     chain.send = async attempt => {
       await assertCurrentHead();
+      writer.assert();
       return send(attempt);
     };
     const store = own(timeSource.openStore(db('store'), {
       purchaseContract: deployment.arcade, authorize: proofs.authorize, canonicalGuard: canonicalReady,
     }));
+    const fencedCall = fn => async (...args) => { writer.assert(); const out = await fn(...args); writer.assert(); return out; };
     const admissionKms = operator.client(config.admissionSigner.peer);
     const relayKms = operator.client(config.relaySigner.peer);
-    const sign = createRemoteSigner(admissionKms, config.admissionSigner.keyId);
-    const relaySign = createRemoteSigner(relayKms, config.relaySigner.keyId);
+    const sign0 = createRemoteSigner(admissionKms, config.admissionSigner.keyId);
+    const relaySign0 = createRemoteSigner(relayKms, config.relaySigner.keyId);
+    const sign = fencedCall(sign0), relaySign = fencedCall(relaySign0);
     const admission = own(new AdmissionService({
       databasePath: db('admission'), ledger: deployment.arcade, rulesHash: RULES_HASH,
       authority: { role: 'admission-authority', address: deployment.roles.admissionAuthority,
@@ -307,9 +314,10 @@ export async function createApplication(config = {}, {
         catch (error) { onFault('recovery', componentCode(error.code)); }
       }
     }
-    const jobs = { sync, tickRuntime, probe, project: () => projections.refreshTerminals({ limit: 5 }),
+    const rawJobs = { sync, tickRuntime, probe, project: () => projections.refreshTerminals({ limit: 5 }),
       discover: () => settlement.discover({ limit: 10, pages: 1 }), relay: () => settlement.tick() };
-    return { api, missing, close, jobs, portable,
+    const jobs = Object.fromEntries(Object.entries(rawJobs).map(([name, step]) => [name, async () => { writer.assert(); return step(); }]));
+    return { api, missing, close, jobs, portable, writer,
       start({ schedule = true } = {}) {
         if (started || closing) throw new Error('Composition already started or closed');
         started = true;
@@ -317,7 +325,7 @@ export async function createApplication(config = {}, {
         if (schedule) {
           const intervals = { sync: 4000, tickRuntime: 16, probe: 2000, project: 2500, discover: 2500, relay: 5000 };
           for (const [name, step] of Object.entries(jobs)) {
-            stops.push(boundedLoop(intervals[name], step, code => onFault(name, code)));
+            stops.push(boundedLoop(intervals[name], step, code => onFault(name, code), writer.check));
           }
         }
       },
