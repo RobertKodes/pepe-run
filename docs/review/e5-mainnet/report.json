@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "startingCommit": "6ec4e2df5d8acf7b558c618da3e4dc1171fc2518",
+  "recordedAt": "2026-11-29T00:25:15.612Z",
+  "forge": "forge Version: 1.9.0",
+  "sha256": {
+    "src/RunVerifier.sol": "a28860d211bf295bf8df755c4bdb1493e6cc550ad89d7638926e236a5369a293",
+    "src/RunArcade.sol": "23ec1e17e79f52f8906089a8bbe35855b7a70f8ea1752826b6778f9bf9f941ee",
+    "src/arcade/IArcadeToken.sol": "db9816ec090ebd26d154b4478e6d2489ca00882f88f286277b56f10b054f2c35",
+    "foundry.toml": "4ef64338423de34f0c2c5bf03cc8d130a329f43c359decef5f0b6797bf48a13e",
+    "deployments/compiled/RunVerifier.json": "f972b665ecf78b18160610d3e61bb1e460446c80457e39dd9016a9714d03b951",
+    "deployments/compiled/RunArcade.json": "e33cc52d939c32902fe5365c805428db5a4372b48b0f6c35c067a36abf275163",
+    "deployments/compiled/standard-json-input.json": "a754b67d3c5853cbd392ada44f09cc8c1fce6002714cd271b0b0cf21ef4f44df",
+    "test/mainnet-compat/Compatibility.t.sol": "8c523e9940150b8373b0b7a5456d4925a84a9cb9aeb2ff1fe894934f6fe788cc",
+    "test/mainnet-compat/check.mjs": "dacf2b5091c90ce20bdbcfb343936b9d77ff9b2f04f32be993766b20198232a6"
+  },
+  "properties": {
+    "purchaseImd": [
+      {
+        "action": "entry",
+        "payer": "-1",
+        "jackpot": "0.5",
+        "sink": "0.25",
+        "developer": "0.25"
+      },
+      {
+        "action": "skin",
+        "payer": "-5",
+        "jackpot": "2.5",
+        "sink": "1.25",
+        "developer": "1.25"
+      },
+      {
+        "action": "royal",
+        "payer": "-10",
+        "jackpot": "5",
+        "sink": "2.5",
+        "developer": "2.5"
+      }
+    ],
+    "ordinaryPayoutImd": "8",
+    "fixtureDeferredPayoutImd": "0.5",
+    "findings": {
+      "CR-01": "Candidate verifier runtime parity checked and the genuine pair configured successfully.",
+      "CR-05": "Ordinary payout exercised on the fork. Short-credit rollback and claim exercised in the fixture.",
+      "F-01": "Independent score verification was outside the accounting rehearsal."
+    }
+  },
+  "fixture": {
+    "status": "passed",
+    "pass": 2,
+    "fail": 0,
+    "skip": 0,
+    "tests": {
+      "test_FixtureDeferredPayoutAndRetryWhilePaused()": {
+        "testGas": 5540437,
+        "callGas": {
+          "deployVerifier": 816368,
+          "deployArcade": 3166849,
+          "entry": 375751,
+          "deferredSettle": 145504,
+          "claim": 70279
+        }
+      },
+      "test_FixturePurchasesAndPayout()": {
+        "testGas": 7080763,
+        "callGas": {
+          "deployVerifier": 816368,
+          "deployArcade": 3166849,
+          "skin": 257898,
+          "royal": 172974,
+          "entry": 312338,
+          "settle": 101153,
+          "resumedEntry": 346676
+        }
+      }
+    }
+  },
+  "fork": {
+    "chainId": 1,
+    "source": "https://ethereum-rpc.publicnode.com",
+    "transport": "assigned read-only RPC",
+    "status": "passed",
+    "pin": {
+      "number": 26517200,
+      "hash": "0xe4d2f36c685143db081565856ef32fe435eefd6cda7ea47359afbe048d5396cc",
+      "parentHash": "0x9e9a04fcbeb2cbb7d01a3cde2aeb441dfb04917164d65cc4b531651a2431f340",
+      "timestamp": 1795910615
+    },
+    "observed": {
+      "decimals": 18,
+      "supplyWei": "4214952958533000000000000",
+      "fundingBalanceWei": "57000000000000000000",
+      "runtimeBytes": 22990,
+      "runtimeKeccak": "0x79a1ae149d27d4aae006d4dd75cb834222c9623799bbf34359428aaf66fec3bf"
+    },
+    "pass": 1,
+    "fail": 0,
+    "skip": 0,
+    "tests": {
+      "test_RealIMDPurchasesAndPayout()": {
+        "testGas": 7317637,
+        "callGas": {
+          "deployVerifier": 816375,
+          "deployArcade": 3166902,
+          "skin": 236153,
+          "royal": 185429,
+          "entry": 324837,
+          "settle": 103608,
+          "resumedEntry": 359176
+        }
+      }
+    }
+  },
+  "limitations": [
+    "All contract execution was local. Live evidence consists of read-only RPC observations.",
+    "Synthetic short-credit, deferral and retry evidence applies to the fixture only.",
+    "Locally generated signatures exercise the score ABI and payout path. Replay correctness and verifier independence were outside this rehearsal.",
+    "Gas measures local calls with test-specific state and access warmth. It excludes transaction intrinsic gas and is not a fee quote.",
+    "Compatibility is scoped to the pinned IMD state and the hashed candidate. Paid admission stays closed."
+  ]
+}
