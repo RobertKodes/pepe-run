@@ -1,0 +1,759 @@
+{
+  "schema": "peperun.e5-contract-review/1",
+  "target": "e5-final-recovery/contract-review",
+  "startingCommit": "525be288b51387f8b77cc57c456c8cc4447e1cd0",
+  "generatedAt": "2026-11-29T01:13:11.082Z",
+  "scope": "RunArcade + RunVerifier as committed; implementation not edited.",
+  "hashes": {
+    "src/RunArcade.sol": "23ec1e17e79f52f8906089a8bbe35855b7a70f8ea1752826b6778f9bf9f941ee",
+    "src/RunVerifier.sol": "a28860d211bf295bf8df755c4bdb1493e6cc550ad89d7638926e236a5369a293",
+    "src/arcade/IArcadeToken.sol": "db9816ec090ebd26d154b4478e6d2489ca00882f88f286277b56f10b054f2c35",
+    "foundry.toml": "4ef64338423de34f0c2c5bf03cc8d130a329f43c359decef5f0b6797bf48a13e",
+    "deployments/manifest.json": "1125384875f8a5911e6d7eeaaf45ad6eba46b7908ec648e2c1b7cee5ec479fa5",
+    "deployments/compiled/RunArcade.json": "e33cc52d939c32902fe5365c805428db5a4372b48b0f6c35c067a36abf275163",
+    "deployments/compiled/RunVerifier.json": "f972b665ecf78b18160610d3e61bb1e460446c80457e39dd9016a9714d03b951",
+    "deployments/compiled/standard-json-input.json": "a754b67d3c5853cbd392ada44f09cc8c1fce6002714cd271b0b0cf21ef4f44df",
+    "test/review-e5-contracts/ContractReview.t.sol": "32502c5c7cd1b9aa3575b2b13029c46ff4a100ddcb0fb27e209ee09982b054f2",
+    "test/review-e5-contracts/lib.mjs": "68924883afdfa64989a9d8ca3f32a839c8b428150b70b66c226f7954040a4df3",
+    "test/review-e5-contracts/solcjs-shim.mjs": "7444f800c49cfae1dbb9036bae9ce8e1c08ec03af664ca09ff8c56249bb09527",
+    "test/review-e5-contracts/gen.mjs": "9da8aa03121e3c467ea2ecaf913f0251ca68202f8eb37d31cc51a1d83dc6126d",
+    "test/review-e5-contracts/render.mjs": "e4d07d84eda1dcca384c7c3af5b0eb8247f76d06257b02c88bf278d42a4bebd3",
+    "docs/review/e5-contracts/check.mjs": "e55895fb2024c0fd81ffe6ca940d83a23b4fd090631e86dcb4ca729ac9dd96db",
+    "backend/protocol/vendor/noble-hashes-1.8.0/sha3.js": "09d141f13fcf5156195cbab2624f8786ba1bccbbbb64dfa5f36b80bfbfbd628d"
+  },
+  "evidenceHashes": {
+    "docs/review/e5-protocol/report.json": "913da7674e997464f70faa9a19453a07438e5fe3c4da02273350ea72e50e000a",
+    "docs/review/e5-mainnet/report.json": "f4189c5e2340987dcb4584c5afc9921d809fc342af08cc8422de23e9f3fe73c1",
+    "docs/review/e5-checks/report.json": "b1251b1eb38cd4e617df9aa450a82b4a834c31aff21c51fbd205c9a13ded4f7e",
+    "docs/review/system/report.json": "c088cf0c5f86146f574c506e005ed324b90d7f2ee940ec8e5a8f0d4a76d433eb",
+    "test/protocol-envelope/Envelope.t.sol": "82c711031d764cab96d73457d26d8e219c5836831a391a1a9737ef5b0d0aaeff",
+    "test/mainnet-compat/Compatibility.t.sol": "8c523e9940150b8373b0b7a5456d4925a84a9cb9aeb2ff1fe894934f6fe788cc"
+  },
+  "compiler": {
+    "solc": "0.8.26+commit.8a97fa7a",
+    "frontend": "soljson-v0.8.26+commit.8a97fa7a.js (sha256 db85e539…11cd6) via solcjs-shim",
+    "forge": "forge Version: 1.9.0",
+    "resolved": {
+      "solc": "0.8.26",
+      "evm_version": "cancun",
+      "optimizer": true,
+      "optimizer_runs": 200,
+      "via_ir": false,
+      "bytecode_hash": "none",
+      "cbor_metadata": false
+    },
+    "foundryToml": {
+      "solc": "0.8.26",
+      "evm_version": "cancun",
+      "optimizer": true,
+      "optimizer_runs": 200,
+      "bytecode_hash": "none",
+      "cbor_metadata": false,
+      "ffi": false,
+      "fs_permissions": "[]"
+    },
+    "manifestVerification": {
+      "compilerVersion": "v0.8.26+commit.8a97fa7a",
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "evmVersion": "cancun",
+      "viaIR": false,
+      "metadata": {
+        "useLiteralContent": false,
+        "bytecodeHash": "none",
+        "appendCBOR": false
+      }
+    }
+  },
+  "freshArtifacts": {
+    "RunVerifier": {
+      "creationBytecodeKeccak256": "0x34c2af0e720c32ea1d2a801f0747fa435f123b610a67d6dcc10330553226e57f",
+      "runtimeBytecodeKeccak256": "0x43b00f9610d6dc2759a6ea1c1c9ca53d1b362b54767ca88fe27bcdb6ae3dedb8",
+      "creationBytes": 3301,
+      "runtimeBytes": 3273,
+      "abiSha256": "9aa6ccf9e56452d497ef61c164e601c3e8c30a10ce5aec8d98be15aea1532f28",
+      "matchesCommittedArtifact": true,
+      "matchesManifest": true
+    },
+    "RunArcade": {
+      "creationBytecodeKeccak256": "0xdc92e1f05253c9c85ab93eb4c86f5b17377630ef6802aaeca636fab44f88ee3b",
+      "runtimeBytecodeKeccak256": "0x5b62f65cf34808eaae0fc905e799fac87dad106b9edca7a8c13a3f76757791e7",
+      "creationBytes": 14484,
+      "runtimeBytes": 13893,
+      "abiSha256": "d62eb93b08c833df979ede50af1750eb0650d1c48ff8da433a64d5d339ae8b12",
+      "matchesCommittedArtifact": true,
+      "matchesManifest": true
+    }
+  },
+  "tests": {
+    "testFuzz_CONS_RandomSequence": {
+      "status": "pass",
+      "fuzzRuns": 256,
+      "meanGas": 5551058
+    },
+    "testFuzz_TIME_Sunday2000UtcBoundaries": {
+      "status": "pass",
+      "fuzzRuns": 256,
+      "meanGas": 29229
+    },
+    "test_AUTH_AdmissionBindings": {
+      "status": "pass",
+      "gas": 4183490
+    },
+    "test_AUTH_OwnerPowersAreOnlyRolesOnceAndPause": {
+      "status": "pass",
+      "gas": 116336
+    },
+    "test_AUTH_RoleValidation": {
+      "status": "pass",
+      "gas": 7252722
+    },
+    "test_CONS_ExactPayoutAndDebt": {
+      "status": "pass",
+      "gas": 2354414
+    },
+    "test_ECON_AtomicRevertOnBadTokenBehaviour": {
+      "status": "pass",
+      "gas": 1625562
+    },
+    "test_ECON_ExactPricesAndSplit": {
+      "status": "pass",
+      "gas": 1489562
+    },
+    "test_PAUSE_PurchaseOnlyNeverBlocksPayouts": {
+      "status": "pass",
+      "gas": 1959690
+    },
+    "test_POC_CR03_LateEntryFullRunCannotBeScored": {
+      "status": "pass",
+      "gas": 600879
+    },
+    "test_POC_F01_ColludingScoreKeysCrownFabricatedWinner": {
+      "status": "pass",
+      "gas": 1248804
+    },
+    "test_POC_F02_WithheldBestScoreHasNoIndependentPath": {
+      "status": "pass",
+      "gas": 1321773
+    },
+    "test_POC_F02_WithholdAllForcesRollover": {
+      "status": "pass",
+      "gas": 940335
+    },
+    "test_POC_F03_SeedOpeningNeverChecked": {
+      "status": "pass",
+      "gas": 1156404
+    },
+    "test_REENT_TokenCallbacksCannotReenter": {
+      "status": "pass",
+      "gas": 3274311
+    },
+    "test_ROLLOVER_NoWinnerChainsForward": {
+      "status": "pass",
+      "gas": 1432085
+    },
+    "test_ROYAL_WeeklyNonStackingAndSkinsPersist": {
+      "status": "pass",
+      "gas": 7451678
+    },
+    "test_TIES_HigherWinsEqualGoesToEarliestEntry": {
+      "status": "pass",
+      "gas": 2342901
+    },
+    "test_TIES_ScoreCeiling": {
+      "status": "pass",
+      "gas": 567832
+    },
+    "test_TIME_CutoffScoreAndSettleEdges": {
+      "status": "pass",
+      "gas": 1112485
+    },
+    "test_VER_ScoreNeedsBothDistinctRolesAndFreshExpiry": {
+      "status": "pass",
+      "gas": 989934
+    }
+  },
+  "counts": {
+    "total": 21,
+    "pass": 21,
+    "fail": 0,
+    "skip": 0
+  },
+  "properties": [
+    {
+      "id": "economics",
+      "claim": "Prices 1/5/10 IMD; every purchase atomically splits 50% pot, 25% SINK, 25% DEV with unchanged supply, or reverts with all state restored.",
+      "tests": [
+        "test_ECON_ExactPricesAndSplit",
+        "test_ECON_AtomicRevertOnBadTokenBehaviour"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "authority",
+      "claim": "Owner powers are configureRoles once and purchase pause; no withdrawal, price, fee, recipient, winner or grant function exists.",
+      "tests": [
+        "test_AUTH_OwnerPowersAreOnlyRolesOnceAndPause",
+        "test_AUTH_RoleValidation",
+        "test_AUTH_AdmissionBindings",
+        "test_VER_ScoreNeedsBothDistinctRolesAndFreshExpiry"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "pause",
+      "claim": "Pause blocks every purchase action and nothing else.",
+      "tests": [
+        "test_PAUSE_PurchaseOnlyNeverBlocksPayouts"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "reentrancy",
+      "claim": "Token callbacks cannot re-enter any entry point; _deliverExact is self-only.",
+      "tests": [
+        "test_REENT_TokenCallbacksCannotReenter"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "conservation",
+      "claim": "liabilities == unsettled pots + unpaid == balance - unabsorbed donations after every action; payouts exact, failures become fully backed debt.",
+      "tests": [
+        "test_CONS_ExactPayoutAndDebt",
+        "testFuzz_CONS_RandomSequence"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "ties",
+      "claim": "Strictly higher distance wins; equal distance goes to the earliest entry; one score per entry; 129,600 m ceiling.",
+      "tests": [
+        "test_TIES_HigherWinsEqualGoesToEarliestEntry",
+        "test_TIES_ScoreCeiling"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "rollover",
+      "claim": "Weeks settle oldest-first, permissionlessly; no-winner pots roll into the next week.",
+      "tests": [
+        "test_ROLLOVER_NoWinnerChainsForward",
+        "test_POC_F02_WithholdAllForcesRollover"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "sunday-timing",
+      "claim": "Weeks close Sunday 20:00 UTC; entries/Royal close 19:30; scores accepted until close; settlement from close.",
+      "tests": [
+        "testFuzz_TIME_Sunday2000UtcBoundaries",
+        "test_TIME_CutoffScoreAndSettleEdges"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "skins-royal",
+      "claim": "20 permanent wallet-bound skins; Royal non-stacking, expires weekly, snapshotted per entry.",
+      "tests": [
+        "test_ROYAL_WeeklyNonStackingAndSkinsPersist"
+      ],
+      "status": "pass"
+    }
+  ],
+  "lanes": [
+    {
+      "id": "fresh-build",
+      "required": true,
+      "status": "pass"
+    },
+    {
+      "id": "review-suite",
+      "required": true,
+      "status": "pass",
+      "counts": {
+        "total": 21,
+        "pass": 21,
+        "fail": 0,
+        "skip": 0
+      }
+    },
+    {
+      "id": "abi-surface",
+      "required": true,
+      "status": "pass",
+      "stateChanging": [
+        "_deliverExact",
+        "absorbDonations",
+        "claim",
+        "configureRoles",
+        "purchase",
+        "setPurchasesPaused",
+        "settle",
+        "submitScore"
+      ]
+    },
+    {
+      "id": "forge-lint",
+      "required": true,
+      "status": "pass",
+      "diagnostics": 17,
+      "untriaged": []
+    },
+    {
+      "id": "slither",
+      "required": true,
+      "status": "unavailable",
+      "note": "slither (Python) is not installed on this host and no Python runtime exists; SYS-D1 stays unverified."
+    },
+    {
+      "id": "fork-replay",
+      "required": false,
+      "status": "not-rerun",
+      "note": "Real-IMD fork evidence reviewed from docs/review/e5-mainnet (hash-bound), not re-executed here."
+    },
+    {
+      "id": "live-read",
+      "required": false,
+      "status": "pass"
+    }
+  ],
+  "staticAnalysis": {
+    "forgeLint": {
+      "counts": {
+        "missing-zero-check:warning": 3,
+        "reentrancy-no-eth:warning": 2,
+        "block-timestamp:warning": 5,
+        "unused-return:warning": 2,
+        "unsafe-typecast:warning": 2,
+        "reentrancy-events:warning": 3
+      },
+      "diagnostics": [
+        {
+          "lint": "missing-zero-check",
+          "level": "warning",
+          "file": "src/RunArcade.sol",
+          "line": 187
+        },
+        {
+          "lint": "missing-zero-check",
+          "level": "warning",
+          "file": "src/RunArcade.sol",
+          "line": 187
+        },
+        {
+          "lint": "missing-zero-check",
+          "level": "warning",
+          "file": "src/RunArcade.sol",
+          "line": 187
+        },
+        {
+          "lint": "reentrancy-no-eth",
+          "level": "warning",
+          "file": "src/RunArcade.sol",
+          "line": 465
+        },
+        {
+          "lint": "block-timestamp",
+          "level": "warning",
+          "file": "src/RunArcade.sol",
+          "line": 275
+        },
+        {
+          "lint": "unused-return",
+          "level": "warning",
+          "file": "src/RunArcade.sol",
+          "line": 278
+        },
+        {
+          "lint": "unsafe-typecast",
+          "level": "warning",
+          "file": "src/RunArcade.sol",
+          "line": 290
+        },
+        {
+          "lint": "unsafe-typecast",
+          "level": "warning",
+          "file": "src/RunArcade.sol",
+          "line": 293
+        },
+        {
+          "lint": "reentrancy-events",
+          "level": "warning",
+          "file": "src/RunArcade.sol",
+          "line": 331
+        },
+        {
+          "lint": "block-timestamp",
+          "level": "warning",
+          "file": "src/RunArcade.sol",
+          "line": 349
+        },
+        {
+          "lint": "unused-return",
+          "level": "warning",
+          "file": "src/RunArcade.sol",
+          "line": 351
+        },
+        {
+          "lint": "reentrancy-no-eth",
+          "level": "warning",
+          "file": "src/RunArcade.sol",
+          "line": 390
+        },
+        {
+          "lint": "block-timestamp",
+          "level": "warning",
+          "file": "src/RunArcade.sol",
+          "line": 370
+        },
+        {
+          "lint": "reentrancy-events",
+          "level": "warning",
+          "file": "src/RunArcade.sol",
+          "line": 395
+        },
+        {
+          "lint": "reentrancy-events",
+          "level": "warning",
+          "file": "src/RunArcade.sol",
+          "line": 413
+        },
+        {
+          "lint": "block-timestamp",
+          "level": "warning",
+          "file": "src/RunVerifier.sol",
+          "line": 75
+        },
+        {
+          "lint": "block-timestamp",
+          "level": "warning",
+          "file": "src/RunVerifier.sol",
+          "line": 91
+        }
+      ],
+      "triage": {
+        "missing-zero-check": "False positive: configureRoles rejects zero, SINK, DEV and code-bearing signers via _validSigner (test_AUTH_RoleValidation).",
+        "reentrancy-no-eth": "Guarded: every caller holds nonReentrant; token callbacks into each entry point revert Reentrancy and _deliverExact is self-only (test_REENT_TokenCallbacksCannotReenter).",
+        "reentrancy-events": "Event after external call under nonReentrant; ordering does not affect accounting. Indexers must read state on reorgs.",
+        "block-timestamp": "Intended: weekly epochs, cutoff and expiry are timestamp based; proposer skew of seconds only moves edge cases (test_TIME_*).",
+        "unused-return": "verifyAdmission/verifyScore revert on failure and only ever return true.",
+        "unsafe-typecast": "uint64(epoch) and uint64(block.number) cannot overflow for any reachable timestamp/height."
+      }
+    },
+    "slither": {
+      "available": false
+    }
+  },
+  "rankingPath": {
+    "exists": false,
+    "determination": "No complete signer-independent ranking path exists in the deployed pair. The only writer of Week.bestEntryId is submitScore, which calls RunVerifier.verifyScore requiring ECDSA signatures from both SCORE_AUTHORITY and REPLAY_VERIFIER; RunArcade imports only RunVerifier and IArcadeToken, and the replay engines (src/replay/*) are experimental, outside deployOrder and unreferenced by the pair.",
+    "measurements": {
+      "bestEntryIdWriters": 1,
+      "stateChangingFunctions": [
+        "_deliverExact",
+        "absorbDonations",
+        "claim",
+        "configureRoles",
+        "purchase",
+        "setPurchasesPaused",
+        "settle",
+        "submitScore"
+      ],
+      "arcadeImports": [
+        "./RunVerifier.sol",
+        "./arcade/IArcadeToken.sol"
+      ],
+      "manifestDeployOrder": [
+        "RunVerifier",
+        "RunArcade"
+      ],
+      "manifestExperimental": [
+        "src/replay/LiveInputs.sol",
+        "src/replay/PhysicsV2.sol"
+      ]
+    },
+    "evidence": [
+      "test_POC_F02_WithheldBestScoreHasNoIndependentPath",
+      "test_POC_F01_ColludingScoreKeysCrownFabricatedWinner",
+      "docs/review/e5-protocol/report.json"
+    ]
+  },
+  "evidenceReview": {
+    "protocolEnvelope": {
+      "path": "docs/review/e5-protocol/report.json",
+      "class": "fixture",
+      "gate": "blocked",
+      "summary": "Blocked. A genesis-anchored, permissionless physics/2 replay fits the existing pair in code size (RunArcade+replay = 20645 B) and rejects a forged late checkpoint, but a full 432,000-tick replay costs ~1.68 billion gas over 1688 transactions, the journal does not fit alongside it, the seed secret still needs a custodian that can withhold or leak it, and CR-03 needs an entry cutoff of 8784 s before close instead of 1800 s. Closing it needs product, cost and legal decisions that are not the builder's to make.",
+      "reading": "Fixture-only (no fork/live). A genesis-anchored physics/2 replay is shown feasible in code size but costs ~1.68B gas over 1688 txs, needs a seed custodian and a 8784 s cutoff; it is not part of the deployed pair. It does not provide a usable signer-independent ranking path."
+    },
+    "imdFork": {
+      "path": "docs/review/e5-mainnet/report.json",
+      "class": "fork",
+      "status": "passed",
+      "pin": {
+        "number": 26517200,
+        "hash": "0xe4d2f36c685143db081565856ef32fe435eefd6cda7ea47359afbe048d5396cc",
+        "parentHash": "0x9e9a04fcbeb2cbb7d01a3cde2aeb441dfb04917164d65cc4b531651a2431f340",
+        "timestamp": 1795910615
+      },
+      "reading": "Real-IMD fork exercises accounting, payout and pause on a local fork at the pinned block. Its own report states independent score verification was outside it, so it is not ranking evidence.",
+      "sourceHashesMatchCurrent": true
+    },
+    "executionHarness": {
+      "path": "docs/review/e5-checks/report.json",
+      "class": "fixture",
+      "status": "blocked",
+      "counts": {
+        "total": 12,
+        "pass": 10,
+        "fail": 2,
+        "unperformed": 0
+      }
+    },
+    "liveRead": {
+      "status": "pass",
+      "chainId": 1,
+      "source": "https://ethereum-rpc.publicnode.com (read-only JSON-RPC)",
+      "pinnedBlock": 26517200,
+      "blockHashMatches": true,
+      "timestampMatches": true,
+      "imdRuntimeKeccakAtPin": "0x79a1ae149d27d4aae006d4dd75cb834222c9623799bbf34359428aaf66fec3bf",
+      "imdRuntimeMatchesForkReport": true,
+      "decimals": 18,
+      "headBlock": 26517547,
+      "imdRuntimeUnchangedAtHead": true
+    }
+  },
+  "findings": [
+    {
+      "id": "F-01",
+      "title": "Two score keys alone decide the winner (verifier collusion)",
+      "severity": "High",
+      "status": "open",
+      "location": [
+        {
+          "file": "src/RunArcade.sol",
+          "line": 351,
+          "snippet": "VERIFIER.verifyScore(s, SCORE_AUTHORITY"
+        },
+        {
+          "file": "src/RunVerifier.sol",
+          "line": 81,
+          "snippet": "function verifyScore("
+        }
+      ],
+      "reproduction": [
+        "test_POC_F01_ColludingScoreKeysCrownFabricatedWinner"
+      ],
+      "description": "An entry that never played receives MAX_SCORE_METERS with a zero replay hash, outranks an honest 4000 m score and is paid the whole pot. No replay, seed opening or input is checked on-chain.",
+      "closureEvidence": "None. Requires an on-chain validity or challenge path (blocked per e5-protocol) or accepted, disclosed trust in independently custodied keys plus external approval."
+    },
+    {
+      "id": "F-02",
+      "title": "Score withholding / censorship: no signer-independent ranking path",
+      "severity": "High",
+      "status": "open",
+      "location": [
+        {
+          "file": "src/RunArcade.sol",
+          "line": 336,
+          "snippet": "function submitScore("
+        }
+      ],
+      "reproduction": [
+        "test_POC_F02_WithheldBestScoreHasNoIndependentPath",
+        "test_POC_F02_WithholdAllForcesRollover"
+      ],
+      "description": "If either signer withholds the best score, the player has no on-chain substitute (self-signed, duplicated or empty signatures revert) and a lower score wins; withholding every score forces rollover.",
+      "closureEvidence": "None. See rankingPath."
+    },
+    {
+      "id": "F-03",
+      "title": "Seed opening never checked on-chain; known secrets can be re-salted",
+      "severity": "Medium",
+      "status": "open",
+      "location": [
+        {
+          "file": "src/RunArcade.sol",
+          "line": 284,
+          "snippet": "if (seedCommitmentUsed[a.seedCommitment]) revert SeedCommitmentUsed();"
+        },
+        {
+          "file": "src/RunVerifier.sol",
+          "line": 106,
+          "snippet": "function deriveSeed("
+        }
+      ],
+      "reproduction": [
+        "test_POC_F03_SeedOpeningNeverChecked"
+      ],
+      "description": "The ledger stores an opaque commitment and never receives the secret or seed block hash. One secret re-committed under a new nonce yields a fresh commitment that the uniqueness check accepts, so the secret holder can reuse or pre-share a known course (bot advantage). Fixed in part: commitment uniqueness, rules hash and 129,600 m ceiling are enforced (test_AUTH_AdmissionBindings, test_TIES_ScoreCeiling).",
+      "closureEvidence": "Partial only; opening remains off-chain."
+    },
+    {
+      "id": "CR-03",
+      "title": "Entry cutoff shorter than a full physics/2 run",
+      "severity": "Medium",
+      "status": "open",
+      "location": [
+        {
+          "file": "src/RunArcade.sol",
+          "line": 26,
+          "snippet": "uint256 public constant ENTRY_CUTOFF_OFFSET"
+        }
+      ],
+      "reproduction": [
+        "test_POC_CR03_LateEntryFullRunCannotBeScored"
+      ],
+      "description": "Paid entries close 1,800 s before the Sunday 20:00 UTC close, but a full run lasts 432,000 / 60 = 7,200 s; a late paid entry cannot have a full-length run scored (ScoreAfterClose). Off-chain mitigation (refusing late admissions) is not enforced on-chain.",
+      "closureEvidence": "None on-chain. e5-protocol estimates a 8,784 s cutoff; changing it is a product decision."
+    },
+    {
+      "id": "SYS-D1",
+      "title": "Slither High reentrancy-balance (earlier system review)",
+      "severity": "High",
+      "status": "unverified",
+      "location": [
+        {
+          "file": "src/RunArcade.sol",
+          "line": 442,
+          "snippet": "function _transferExact("
+        }
+      ],
+      "reproduction": [
+        "slither . --exclude-informational --exclude-optimization --exclude-low --exclude-medium (unavailable here)"
+      ],
+      "description": "The exact-delta checks now live in _transferExact (snapshot, external call, compare) under nonReentrant. Manual review and test_REENT_TokenCallbacksCannotReenter find no exploitable reentrancy, but the Slither lane that defined SYS-D1 could not run here, so whether the detector still fires is unknown.",
+      "closureEvidence": "Not closed: needs a Slither run with 0 High results on these exact source hashes."
+    },
+    {
+      "id": "CR-E5-01",
+      "title": "Roles are permanent; no signer rotation or revocation",
+      "severity": "Low",
+      "status": "acknowledged",
+      "location": [
+        {
+          "file": "src/RunArcade.sol",
+          "line": 191,
+          "snippet": "if (rolesConfigured) revert RolesAlreadyConfigured();"
+        }
+      ],
+      "reproduction": [
+        "test_AUTH_OwnerPowersAreOnlyRolesOnceAndPause"
+      ],
+      "description": "Owner-once roles satisfy \"owner cannot change winners\", but a compromised score key pair can never be replaced; pause stops purchases only, so the current and future pots remain exposed to F-01. Redeployment is the only remedy.",
+      "closureEvidence": "Design trade-off required by the brief; disclose."
+    },
+    {
+      "id": "PE-01",
+      "title": "Survivors of a full run tie at the same distance (from e5-protocol)",
+      "severity": "Medium",
+      "status": "open",
+      "location": [
+        {
+          "file": "src/RunArcade.sol",
+          "line": 357,
+          "snippet": "|| (s.distanceMeters == w.bestMeters && entryId < w.bestEntryId)"
+        }
+      ],
+      "reproduction": [
+        "test_TIES_HigherWinsEqualGoesToEarliestEntry",
+        "docs/review/e5-protocol/report.json"
+      ],
+      "description": "Contract tie rule confirmed: equal distance goes to the earliest entry ID. Per e5-protocol, every 432,000-tick survivor scores 129,119 m, so ranking among survivors reduces to purchase order.",
+      "closureEvidence": "Owned by the protocol/product decision; contract behaviour is as documented."
+    },
+    {
+      "id": "CR-E5-02",
+      "title": "forge lint diagnostics",
+      "severity": "Informational",
+      "status": "closed",
+      "location": [
+        {
+          "file": "src/RunArcade.sol",
+          "line": 368,
+          "snippet": "function settle()"
+        }
+      ],
+      "reproduction": [
+        "forge lint --json src/RunArcade.sol src/RunVerifier.sol"
+      ],
+      "description": "17 warnings, none High; all triaged in staticAnalysis.triage.",
+      "closureEvidence": "Triage with linked tests; no source change needed."
+    }
+  ],
+  "evidenceClasses": {
+    "fixture": "ContractReview.t.sol on a local EVM with a fault-injecting mock IMD (this target); forge lint; e5-protocol and e5-checks reports.",
+    "fork": "docs/review/e5-mainnet real-IMD fork at the pinned block (reviewed, hash-bound, not re-executed).",
+    "live": "Read-only re-read of the pinned block and IMD runtime (liveRead). No transaction."
+  },
+  "paidAdmission": "closed",
+  "approvals": [
+    {
+      "id": "external-security-audit",
+      "status": "absent"
+    },
+    {
+      "id": "infrastructure-approval",
+      "status": "absent"
+    },
+    {
+      "id": "legal-approval",
+      "status": "absent"
+    }
+  ],
+  "authorship": "This review was written by an IdentityMD contributor worker (an AI agent) in the same goal job that produced the contracts and earlier audits; it is not independent of the builder organisation. Contributor review is evidence for the requester, never an external audit, security sign-off or legal approval. Report validity (check.mjs exit 0) is not launch approval.",
+  "preserved": "physics/2 rules hash, original media, 20 cosmetic skins, non-stacking weekly Royal, 1/5/10 IMD prices, immutable 50/25/25 split and existing SINK/DEV recipients are unchanged; no deployment, asset or provisioning.",
+  "commands": [
+    {
+      "command": "forge --version",
+      "exitCode": 0
+    },
+    {
+      "command": "forge config --json",
+      "exitCode": 0
+    },
+    {
+      "command": "forge build --offline --out <tmp> src/RunArcade.sol src/RunVerifier.sol --use test/review-e5-contracts/solcjs-shim.mjs",
+      "exitCode": 0
+    },
+    {
+      "command": "forge test --offline --match-path test/review-e5-contracts/ContractReview.t.sol --json --use test/review-e5-contracts/solcjs-shim.mjs",
+      "exitCode": 0
+    },
+    {
+      "command": "forge lint --json src/RunArcade.sol src/RunVerifier.sol --use test/review-e5-contracts/solcjs-shim.mjs",
+      "exitCode": 0
+    },
+    {
+      "command": "slither --version",
+      "exitCode": null
+    },
+    {
+      "command": "git rev-parse HEAD",
+      "exitCode": 0
+    }
+  ],
+  "gates": {
+    "contracts": "hold",
+    "contractsReasons": [
+      "F-01 High open",
+      "F-02 High open",
+      "F-03 Medium open",
+      "CR-03 Medium open",
+      "SYS-D1 High unverified",
+      "PE-01 Medium open",
+      "lane slither unavailable"
+    ],
+    "launch": "hold",
+    "launchReasons": [
+      "gates.contracts hold",
+      "approval external-security-audit absent",
+      "approval infrastructure-approval absent",
+      "approval legal-approval absent"
+    ]
+  }
+}
