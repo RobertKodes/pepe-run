@@ -1,7 +1,8 @@
 // Separate process: reopen the SQLite file and export a sealed record with no other service running.
-import { openStore, DOMAIN } from './fixture.mjs';
+import { openStore, DOMAIN, scratchStorePath } from './fixture.mjs';
 import { verifyExport } from '../../backend/store/portable-inputs.mjs';
-const [path, id] = process.argv.slice(2);
+const [given, id] = process.argv.slice(2);
+const path = scratchStorePath(given); // only a fixture store under test/scratch; the parent owns its cleanup
 const store = openStore(path);
 const document = store.exportRecord(id); store.close();
 const v = verifyExport(document, DOMAIN);

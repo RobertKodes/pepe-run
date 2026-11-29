@@ -29,7 +29,14 @@ Wired (this run):
   and the pager, and is passed to the API, only when the owner sets `config.portableEvidence.journal` (the LiveInputs
   journal address; it is not in the deployment config and is not guessed). Production paid admission stays closed.
 - `backend/store/portable-inputs.mjs`: `close()` no longer relies on `DatabaseSync#isOpen` (Node >= 22.15 only).
-- `fixture.mjs`: temp stores under `os.tmpdir()`, removed at exit (no direct environment read).
+- `fixture.mjs` (target `portable-fixtures`): temp stores are no longer under `os.tmpdir()`. Each test process makes one
+  run directory `test/scratch/portable-evidence/<pid>-XXXXXX/` (git-ignored, inside the checkout) with one `store-XXXXXX/`
+  per store, and removes it at exit. The restart child (`restart-worker.mjs`) only reopens a path inside that scratch root
+  and creates/removes nothing; the parent cleans up after `execFileSync` returns. Assertions of all 17 cases are unchanged.
+
+What these fixtures do not establish: ingestion of real LiveInputs journal logs, signer-independent scoring, a third
+journal deployment, or live availability. They depend on the real journal logs (relay) and the seed custodian's
+`releaseOpening` in production, which remain operator dependencies.
 
 Still operator-driven: nothing in the composition yet calls `begin/appendWindow/seal` from LiveInputs logs (relay job) or
 `releaseOpening` (seed custodian); `api.test.mjs` drives the store directly, as the relay would.
