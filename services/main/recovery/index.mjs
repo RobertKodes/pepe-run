@@ -1,11 +1,12 @@
 // Restart of the shipped operator assembly (services/main/application.mjs) on a restored data directory.
 // Order: prove the directory matches its verified backup, prove the RPC providers are current for the
 // restored index cursor, claim a writer generation above the fenced source, start the composition, and
-// prove paid admission is still closed. A writer guard closes the composition the moment its generation
-// is fenced. Nothing here can open paid admission: that still needs the external approval report.
-import { verifyRestored, claimWriter, assertWriter } from '../../../backend/store/recovery/index.mjs';
+// prove paid admission is still closed. Per-connection/dispatch guards refuse stale writes immediately;
+// the polling guard only reclaims resources. A recovered process holds purchases closed for its lifetime.
+import { verifyRestored, claimWriter, releaseWriter, assertWriter, DATABASE_FILES } from '../../../backend/store/recovery/index.mjs';
 import { RecoveryError } from '../../../backend/store/recovery/fence.mjs';
 import { createApplication } from '../application.mjs';
+import { missingPaid } from '../config.mjs';
 
 const fail = code => { throw new RecoveryError(code); };
 
@@ -21,7 +22,8 @@ export async function checkProviders({ cursor, providers, nowSeconds, staleAfter
   for (const p of providers) {
     let head;
     try { head = await p.finalized(); } catch { fail('PROVIDER_UNAVAILABLE'); }
-    if (!Number.isSafeInteger(head?.number) || typeof head.hash !== 'string') fail('PROVIDER_UNAVAILABLE');
+    if (!Number.isSafeInteger(head?.number) || head.number < 0 || !/^0x[0-9a-f]{64}$/i.test(head.hash) ||
+        !Number.isSafeInteger(head.timestamp) || head.timestamp > nowSeconds) fail('PROVIDER_UNAVAILABLE');
     if (nowSeconds - head.timestamp > staleAfterSeconds) fail('STALE_PROVIDER');
     if (cursor && head.number < cursor.number) fail('STALE_PROVIDER');
     heads.push({ name: p.name, ...head });
@@ -48,12 +50,16 @@ export async function startRecoveredService({
   createApplicationImpl = createApplication, options = {}, guardIntervalMs = 1000, onFault = () => {}, schedule = true,
 }) {
   const record = verifyRestored(dataDir, backupPath);
+  if (!missingPaid({ ...config, dataDir }).length) {
+    const required = [...DATABASE_FILES, ...(config.portableEvidence?.journal ? ['portable-inputs'] : [])];
+    if (required.some(name => !record.files.includes(name))) fail('INCOMPLETE_ASSEMBLY_BACKUP');
+  }
   const chain = await checkProviders({ cursor, providers, nowSeconds, staleAfterSeconds: config.indexer?.staleAfterSeconds ?? 120 });
   const token = claimWriter(dataDir, holder);
-  const app = await createApplicationImpl({ ...config, dataDir }, { publicRoot, ...options, writerToken: token });
-  let timer, closed;
-  const close = () => closed ??= (async () => { clearInterval(timer); await app.close(); })();
+  let app, timer, closed;
+  const close = () => closed ??= (async () => { clearInterval(timer); await app?.close(); releaseWriter(token); })();
   try {
+    app = await createApplicationImpl({ ...config, dataDir }, { publicRoot, ...options, writerToken: token, recoveryHold: true });
     const status = await health(app.api);
     if (status.paidReady !== false) fail('PAID_ADMISSION_OPEN_AFTER_RESTORE');
     assertWriter(token);

@@ -33,7 +33,7 @@ export function readWriter(dir) {
   let record;
   try { record = JSON.parse(readFileSync(path, 'utf8')); } catch { fail('CORRUPT_WRITER_RECORD'); }
   if (!Number.isSafeInteger(record?.generation) || record.generation < 0 ||
-      !['active', 'fenced', 'restored'].includes(record.state)) fail('CORRUPT_WRITER_RECORD');
+      !['active', 'fenced', 'restored', 'released'].includes(record.state)) fail('CORRUPT_WRITER_RECORD');
   return record;
 }
 
@@ -65,6 +65,16 @@ export function assertWriter(token) {
   return true;
 }
 
+/** Release only after every connection has closed. Never revive or alter a fenced/replaced writer. */
+export function releaseWriter(token) {
+  return locked(token.dir, () => {
+    const current = readWriter(token.dir);
+    if (current.state !== 'active' || current.generation !== token.generation || current.holder !== token.holder) return false;
+    writeDurable(join(token.dir, WRITER_FILE), JSON.stringify({ ...current, state: 'released', holder: null }, null, 2) + '\n');
+    return true;
+  });
+}
+
 /** Fences the directory: bumps the generation, records why, and removes write permission from its databases. */
 export function fenceWriter(dir, { reason, by, clock = Date.now } = {}) {
   if (typeof reason !== 'string' || !reason || !holderOk(by)) fail('INVALID_FENCE');
@@ -84,7 +94,7 @@ export function fenceWriter(dir, { reason, by, clock = Date.now } = {}) {
   });
 }
 
-/** The six persistent SQLite files the shipped assembly opens in `dataDir` (services/main/application.mjs `db()`). */
+/** Required persistent SQLite files opened by services/main/application.mjs. Signer journals are independent. */
 export const DATABASE_FILES = Object.freeze(['store', 'admission', 'runtime', 'indexer', 'projections', 'settlement']);
 
 /** SQLite files the assembly opens only when configured (createPortableEvidence: config.portableEvidence.journal). */
@@ -100,6 +110,7 @@ export function presentDatabases(dir) {
  */
 export function createWriterGate(token) {
   if (!token) return Object.freeze({ check: () => true, assert: () => true, token: null });
+  token = Object.freeze({ ...token });
   const check = () => { try { return assertWriter(token); } catch { return false; } };
   return Object.freeze({ token, check, assert: () => assertWriter(token) });
 }

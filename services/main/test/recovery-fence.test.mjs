@@ -2,8 +2,7 @@
 // Fixture evidence only: local SQLite files and a stub composition; no fork, no live chain.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, existsSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { createBackup, verifyBackup, restoreBackup, verifyRestored, fenceWriter, claimWriter, createWriterGate,
@@ -11,7 +10,12 @@ import { createBackup, verifyBackup, restoreBackup, verifyRestored, fenceWriter,
 import { startRecoveredService } from '../recovery/index.mjs';
 import { createApplication } from '../application.mjs';
 
-const tmp = t => { const d = mkdtempSync(join(tmpdir(), 'pepe-fence-')); t.after(() => rmSync(d, { recursive: true, force: true })); return d; };
+const scratch = join(process.cwd(), 'test', 'scratch');
+mkdirSync(scratch, { recursive: true });
+const directories = [];
+// Suite cleanup runs after the per-test handle/service close hooks (node:test after hooks are FIFO).
+test.after(() => { for (const d of directories) rmSync(d, { recursive: true, force: true }); });
+const tmp = () => { const d = mkdtempSync(join(scratch, 'pepe-fence-')); directories.push(d); return d; };
 let now = 1_800_000_000_000; const clock = () => (now += 7);
 function seed(dir, names) {
   for (const n of names) {
@@ -69,12 +73,14 @@ test('recovered service hands its writer token to the composition and stays clos
   restoreBackup({ backupPath: backup.path, targetDir: dst, sourceDir: src, clock });
   let seen;
   const createApplicationImpl = async (config, options) => {
+    assert.equal(options.recoveryHold, true);
     seen = createWriterGate(options.writerToken);
     return { api: { async handle() { return { status: 200, body: JSON.stringify({ paidReady: false }) }; }, health: async () => ({ paidReady: false }), close() {} },
       start() {}, async close() {} };
   };
   const svc = await startRecoveredService({ dataDir: dst, backupPath: backup.path, holder: 'main-r1', publicRoot: root,
-    providers: ['a', 'b'].map(name => ({ name, finalized: async () => ({ number: 10, hash: '0x' + '1'.repeat(64), timestamp: 100 }), blockHash: async () => null })), cursor: null, nowSeconds: 100, createApplicationImpl, guardIntervalMs: 3_600_000, schedule: false })
+    providers: ['a', 'b'].map(name => ({ name, finalized: async () => ({ number: 10, hash: '0x' + '1'.repeat(64), timestamp: 100 }), blockHash: async () => null })), cursor: null, nowSeconds: 100,
+    createApplicationImpl, options: { recoveryHold: false, writerToken: null }, guardIntervalMs: 3_600_000, schedule: false });
   t.after(() => svc.close());
   assert.equal(svc.health.paidReady, false);
   assert.equal(seen.check(), true);

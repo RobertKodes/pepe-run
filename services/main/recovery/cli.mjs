@@ -6,7 +6,7 @@
 //   node services/main/recovery/cli.mjs prune   --out=/backups/peperun --keep-last=N --keep-days=D
 // Prints one JSON line. Never prints file contents, secrets or configuration.
 import { parseArgs } from 'node:util';
-import { createBackup, fenceWriter, pruneBackups, restoreBackup, verifyBackup, DATABASE_FILES } from '../../../backend/store/recovery/index.mjs';
+import { createBackup, fenceWriter, pruneBackups, restoreBackup, verifyBackup } from '../../../backend/store/recovery/index.mjs';
 
 const { values, positionals } = parseArgs({ allowPositionals: true, options: {
   data: { type: 'string' }, out: { type: 'string' }, backup: { type: 'string' }, target: { type: 'string' },
@@ -18,7 +18,7 @@ try {
   const command = positionals[0];
   let result;
   if (command === 'backup') {
-    const databases = values.databases ? values.databases.split(',') : DATABASE_FILES;
+    const databases = values.databases ? values.databases.split(',') : undefined;
     const { path, manifest } = await createBackup({ dataDir: values.data, backupRoot: values.out, databases });
     result = { path, id: manifest.id, mode: manifest.mode, earliestCapture: manifest.earliestCapture,
       files: Object.fromEntries(Object.entries(manifest.files).map(([n, f]) => [n, { sha256: f.sha256, userVersion: f.userVersion, rows: f.rows }])) };

@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync, mkdtempSync, rmSync, utimesSync } from 'node:fs';
 import { join } from 'node:path';
-import { readWriter } from '../../backend/store/recovery/index.mjs';
+import { readWriter, DATABASE_FILES } from '../../backend/store/recovery/index.mjs';
 
 const scratch = join(process.cwd(), 'test', 'scratch');
 mkdirSync(scratch, { recursive: true });
@@ -43,4 +43,21 @@ test('backup excludes an in-flight transaction and the CLI drives verify, fence,
   assert.deepEqual(cli('prune', '--out=' + out, '--keep-last=5', '--keep-days=35').removed, []);
   assert.equal(cli('bogus').code, 'USAGE');
   assert.equal(cli('verify', '--backup=' + join(root, 'missing')).code, 'MANIFEST_UNREADABLE');
+});
+
+test('CLI default inventories and restores portable-inputs alongside the six required stores', () => {
+  const data = join(root, 'complete'), out = join(root, 'complete-backups'), target = join(root, 'complete-restored');
+  mkdirSync(data);
+  for (const name of [...DATABASE_FILES, 'portable-inputs']) {
+    const db = new DatabaseSync(join(data, name + '.sqlite'));
+    db.exec("CREATE TABLE receipt(value TEXT); INSERT INTO receipt VALUES ('durable')"); db.close();
+  }
+  const b = cli('backup', '--data=' + data, '--out=' + out);
+  assert.equal(b.ok, true, JSON.stringify(b));
+  assert.equal(b.files['portable-inputs'].rows.receipt, 1);
+  assert.deepEqual(Object.keys(b.files), [...DATABASE_FILES, 'portable-inputs']);
+  assert.equal(cli('fence', '--data=' + data, '--by=operator', '--reason=complete restore').ok, true);
+  assert.equal(cli('restore', '--backup=' + b.path, '--source=' + data, '--target=' + target).ok, true);
+  const db = new DatabaseSync(join(target, 'portable-inputs.sqlite'), { readOnly: true });
+  try { assert.equal(db.prepare('SELECT value FROM receipt').get().value, 'durable'); } finally { db.close(); }
 });

@@ -11,7 +11,8 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameS
 import { basename, dirname, join, resolve } from 'node:path';
 import { DATABASE_FILES, presentDatabases, RecoveryError, WRITER_FILE, fail, fsyncPath, readWriter, writeDurable } from './fence.mjs';
 
-export { DATABASE_FILES, OPTIONAL_DATABASE_FILES, presentDatabases, createWriterGate, RecoveryError, assertWriter, claimWriter, fenceWriter, readWriter } from './fence.mjs';
+export { DATABASE_FILES, OPTIONAL_DATABASE_FILES, presentDatabases, createWriterGate, RecoveryError, assertWriter, claimWriter, releaseWriter, fenceWriter, readWriter } from './fence.mjs';
+export { openFencedStore } from './sqlite.mjs';
 export const MANIFEST = 'manifest.json';
 export const RESTORE_RECORD = 'restored.json';
 const FORMAT = 'peperun-sqlite-backup/1';
@@ -52,7 +53,7 @@ export function fingerprint(path) {
 /** Online, page-consistent copy of one live WAL database into `dest` (single file, DELETE journal mode). */
 export async function snapshotDatabase(source, dest, { clock = Date.now } = {}) {
   if (!existsSync(source)) fail('MISSING_DATABASE');
-  const live = new DatabaseSync(source);
+  const live = new DatabaseSync(source, { readOnly: true });
   let capturedAt;
   try {
     live.exec('PRAGMA busy_timeout=5000');
@@ -73,8 +74,13 @@ export async function snapshotDatabase(source, dest, { clock = Date.now } = {}) 
  */
 export async function createBackup({ dataDir, backupRoot, databases, id, clock = Date.now, hooks = {} } = {}) {
   dataDir = resolve(dataDir); backupRoot = resolve(backupRoot);
-  databases ??= presentDatabases(dataDir);
+  const inventory = presentDatabases(dataDir);
+  databases ??= inventory;
   if (!databases.length || databases.some(n => !NAME.test(n)) || new Set(databases).size !== databases.length) fail('INVALID_DATABASES');
+  // Explicit partial backups are useful for independent signer journals. A main assembly backup
+  // listing the historical six must not silently omit a configured portable evidence journal.
+  if (DATABASE_FILES.every(n => databases.includes(n)) && inventory.some(n => !databases.includes(n))) fail('INCOMPLETE_ASSEMBLY_BACKUP');
+  databases = [...databases];
   id ??= 'backup-' + new Date(clock()).toISOString().replace(/[:.]/g, '-') + '-' + randomBytes(3).toString('hex');
   if (!/^[A-Za-z0-9-]{1,96}$/.test(id)) fail('INVALID_BACKUP_ID');
   mkdirSync(backupRoot, { recursive: true, mode: 0o700 });
@@ -89,6 +95,9 @@ export async function createBackup({ dataDir, backupRoot, databases, id, clock =
       files[name] = await snapshotDatabase(join(dataDir, name + '.sqlite'), join(staging, name + '.sqlite'), { clock });
       await hooks.afterDatabase?.(name);
     }
+    const after = readWriter(dataDir);
+    if (after.generation !== writer.generation || after.state !== writer.state || after.holder !== writer.holder ||
+        JSON.stringify(presentDatabases(dataDir)) !== JSON.stringify(inventory)) fail('BACKUP_SOURCE_CHANGED');
     const captures = Object.values(files).map(f => f.capturedAt);
     const manifest = { format: FORMAT, id, startedAt, completedAt: clock(), earliestCapture: Math.min(...captures),
       latestCapture: Math.max(...captures), mode: writer.state === 'fenced' ? 'fenced' : 'online',
@@ -105,6 +114,7 @@ export function verifyBackup(path) {
   let manifest;
   try { manifest = JSON.parse(readFileSync(join(path, MANIFEST), 'utf8')); } catch { fail('MANIFEST_UNREADABLE'); }
   if (manifest?.format !== FORMAT || !manifest.files || typeof manifest.files !== 'object') fail('MANIFEST_INVALID');
+  if (!Object.keys(manifest.files).length || Object.keys(manifest.files).some(n => !NAME.test(n))) fail('MANIFEST_INVALID');
   const present = readdirSync(path).filter(f => f !== MANIFEST).sort();
   const expected = Object.keys(manifest.files).map(n => n + '.sqlite').sort();
   if (JSON.stringify(present) !== JSON.stringify(expected)) fail('BACKUP_FILESET_MISMATCH');
@@ -115,6 +125,7 @@ function checkFile(file, want) {
   if (sha256File(file) !== want.sha256) fail('BACKUP_HASH_MISMATCH');
   const got = fingerprint(file);
   for (const key of ['userVersion', 'applicationId', 'schemaDigest', 'logicalDigest']) if (got[key] !== want[key]) fail('BACKUP_FINGERPRINT_MISMATCH');
+  if (JSON.stringify(got.rows) !== JSON.stringify(want.rows)) fail('BACKUP_FINGERPRINT_MISMATCH');
 }
 
 /**
@@ -127,6 +138,7 @@ export function restoreBackup({ backupPath, targetDir, sourceDir, fencedGenerati
   if (sourceDir !== undefined) {
     const source = readWriter(resolve(sourceDir));
     if (source.state !== 'fenced') fail('SOURCE_NOT_FENCED');
+    if (fencedGeneration !== undefined && fencedGeneration !== source.generation) fail('FENCE_GENERATION_MISMATCH');
     fencedGeneration ??= source.generation;
     if (resolve(sourceDir) === targetDir) fail('RESTORE_TARGET_IS_SOURCE');
   }
@@ -134,6 +146,7 @@ export function restoreBackup({ backupPath, targetDir, sourceDir, fencedGenerati
   if (existsSync(targetDir)) fail('RESTORE_TARGET_EXISTS');
   const startedAt = clock();
   const manifest = verifyBackup(backupPath);
+  if (fencedGeneration < manifest.source.writer.generation) fail('FENCE_GENERATION_MISMATCH');
   mkdirSync(dirname(targetDir), { recursive: true, mode: 0o700 });
   const staging = join(dirname(targetDir), '.' + basename(targetDir) + '.restoring-' + randomBytes(4).toString('hex'));
   mkdirSync(staging, { mode: 0o700 });
@@ -168,6 +181,17 @@ export function verifyRestored(dir, backupPath) {
   try { record = JSON.parse(readFileSync(join(dir, RESTORE_RECORD), 'utf8')); } catch { fail('NOT_RESTORED'); }
   const manifest = verifyBackup(backupPath);
   if (record.backup !== manifest.id || record.manifestSha256 !== sha256File(join(backupPath, MANIFEST))) fail('RESTORE_RECORD_MISMATCH');
+  const names = Object.keys(manifest.files).sort();
+  if (JSON.stringify(record.files?.slice().sort()) !== JSON.stringify(names) ||
+      JSON.stringify(readdirSync(dir).filter(n => n.endsWith('.sqlite')).sort()) !== JSON.stringify(names.map(n => n + '.sqlite').sort())) {
+    fail('RESTORE_FILESET_MISMATCH');
+  }
+  for (const [name, want] of Object.entries(manifest.files)) {
+    const got = fingerprint(join(dir, name + '.sqlite'));
+    for (const key of ['userVersion', 'applicationId', 'schemaDigest', 'logicalDigest']) {
+      if (got[key] !== want[key]) fail('RESTORE_FINGERPRINT_MISMATCH');
+    }
+  }
   return record;
 }
 

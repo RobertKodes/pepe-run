@@ -1,5 +1,6 @@
 import { mkdir, realpath } from 'node:fs/promises';
-import { join } from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { basename, join } from 'node:path';
 import { AdmissionService, createSeedCustody } from '../../backend/admission/index.mjs';
 import { PaidRuntime, createRuntimeClock } from '../../backend/runtime/index.mjs';
 import { SEED_BLOCK_OFFSET } from '../../backend/protocol/index.mjs';
@@ -21,7 +22,8 @@ import { createProofs } from './proofs.mjs';
 import { attachRecovery, createCanonicalGuard } from './canonical.mjs';
 import { createAssembledApi } from './public.mjs';
 import { createRelayPolicy } from './relay.mjs';
-import { createWriterGate } from '../../backend/store/recovery/index.mjs';
+import { createWriterGate, claimWriter, releaseWriter, readWriter, openFencedStore,
+  DATABASE_FILES, OPTIONAL_DATABASE_FILES } from '../../backend/store/recovery/index.mjs';
 
 /**
  * Player-retrievable timed transcript: a durable SQLite store on the private data directory plus a public pager.
@@ -51,9 +53,17 @@ const boundedLoop = (interval, step, fault, gate = () => true) => {
 
 export async function createApplication(config = {}, {
   publicRoot, fetchImpl = globalThis.fetch, clock = Date.now,
-  monotonicClock = () => performance.now(), onFault = () => {}, writerToken = null,
+  monotonicClock = () => performance.now(), onFault = () => {}, writerToken = null, recoveryHold = false,
 } = {}) {
-  const writer = createWriterGate(writerToken);
+  let writer = createWriterGate(writerToken);
+  const transport = fetchImpl;
+  // Check at actual dispatch, including requests reached after async authorization/head/signing work.
+  fetchImpl = async (...args) => {
+    writer.assert();
+    const result = await transport(...args);
+    writer.assert();
+    return result;
+  };
   config ??= {};
   const allowedOrigins = (config.allowedOrigins ?? []).filter(origin => origin != null);
   const missing = missingPaid(config);
@@ -73,8 +83,14 @@ export async function createApplication(config = {}, {
   }
   const closeResources = [];
   const own = object => { closeResources.push(() => object.close()); return object; };
+  const databases = new Set();
+  const openStore = construct => own(openFencedStore(writer, construct, { onOpen(path) {
+    const name = basename(path, '.sqlite');
+    if (![...DATABASE_FILES, ...OPTIONAL_DATABASE_FILES].includes(name)) throw new Error('Uninventoried assembly database');
+    databases.add(name);
+  } }));
   const stops = [];
-  let closing, started = false, accepting = false;
+  let closing, started = false, accepting = false, ownsWriter = false;
   const close = () => closing ??= (async () => {
     accepting = false;
     await api?.close();
@@ -84,6 +100,7 @@ export async function createApplication(config = {}, {
       try { await release(); } catch (error) { failures.push(error); }
     }
     if (failures.length) throw new AggregateError(failures, 'Database shutdown failed');
+    if (ownsWriter) releaseWriter(writer.token);
   })();
   try {
     await mkdir(dataDir, { recursive: true, mode: 0o700 });
@@ -92,6 +109,12 @@ export async function createApplication(config = {}, {
     if (physicalData === physicalPublic || physicalData.startsWith(physicalPublic + '/')) {
       throw new Error('Private data directory must be outside the built tree');
     }
+    if (writerToken && await realpath(writerToken.dir) !== physicalData) throw new Error('Writer token is for another directory');
+    // The restore marker survives orderly restarts too; switching entry points cannot reopen purchases.
+    recoveryHold ||= typeof readWriter(dataDir).restoredFrom === 'string';
+    writer = createWriterGate(writerToken ?? claimWriter(dataDir, 'main:' + randomUUID(), { clock }));
+    writer.assert();
+    ownsWriter = true;
     const db = file => join(dataDir, file + '.sqlite');
     const indexConfig = validateConfig({ ...config.indexer, chainId: 1, arcade: deployment.arcade,
       verifier: deployment.verifier, databasePath: db('indexer') });
@@ -118,7 +141,7 @@ export async function createApplication(config = {}, {
       writer.assert();
       return send(attempt);
     };
-    const store = own(timeSource.openStore(db('store'), {
+    const store = openStore(() => timeSource.openStore(db('store'), {
       purchaseContract: deployment.arcade, authorize: proofs.authorize, canonicalGuard: canonicalReady,
     }));
     const fencedCall = fn => async (...args) => { writer.assert(); const out = await fn(...args); writer.assert(); return out; };
@@ -127,7 +150,7 @@ export async function createApplication(config = {}, {
     const sign0 = createRemoteSigner(admissionKms, config.admissionSigner.keyId);
     const relaySign0 = createRemoteSigner(relayKms, config.relaySigner.keyId);
     const sign = fencedCall(sign0), relaySign = fencedCall(relaySign0);
-    const admission = own(new AdmissionService({
+    const admission = openStore(() => new AdmissionService({
       databasePath: db('admission'), ledger: deployment.arcade, rulesHash: RULES_HASH,
       authority: { role: 'admission-authority', address: deployment.roles.admissionAuthority,
         async sign(digest) { await assertReady(); await assertCurrentHead(); return sign(digest); } },
@@ -135,7 +158,7 @@ export async function createApplication(config = {}, {
       finalitySource: { getFinalizedHead: () => indexer.getFinalizedHead() },
       seedCustody: createSeedCustody({ keyProvider: operator.keyProvider }), clock: () => Math.floor(clock() / 1000),
     }));
-    indexer = own(new ChainIndexer({ config: indexConfig, quorum, clock }));
+    indexer = openStore(() => new ChainIndexer({ config: indexConfig, quorum, clock }));
     const witness = proofs.witness(createWitnessClient(operator.client(config.witness)));
     const witnessRecord = createWitnessRecordClient(operator.client(config.witnessRecord));
     const authority = createPublicClient({ baseUrl: config.authorities.score, fetchImpl });
@@ -160,7 +183,7 @@ export async function createApplication(config = {}, {
         const signerHealthy = (value, address) => value?.ok === true && value.signer?.toLowerCase() === address.toLowerCase();
         const health = (value, role, address) => value?.role === role && signerHealthy(value, address);
         const infrastructure = valid(storage) === true;
-        const components = accepting && config.relayBroadcast === true && chainReady && canonicalReady() && now - checkedAt <= indexConfig.staleAfterMs &&
+        const components = !recoveryHold && accepting && config.relayBroadcast === true && chainReady && canonicalReady() && now - checkedAt <= indexConfig.staleAfterMs &&
           recovered && valid(witnessed) === true && runtime.admissionReady && typeof valid(custodyStatus) === 'string' &&
           signerHealthy(valid(admissionKey), deployment.roles.admissionAuthority) &&
           signerHealthy(valid(relayKey), config.relaySigner.address) && health(valid(a), 'score-authority', deployment.roles.scoreAuthority) &&
@@ -172,6 +195,7 @@ export async function createApplication(config = {}, {
       return reportPending;
     }
     async function assertReady() {
+      if (recoveryHold) throw new ApiError('PAID_DISABLED');
       const report = await readyReport();
       const now = clock();
       if (!canonicalReady() || !Number.isSafeInteger(report.expiresAtMs) || report.expiresAtMs <= now || report.expiresAtMs > now + 30000 ||
@@ -180,7 +204,7 @@ export async function createApplication(config = {}, {
     const readiness = { check: readyReport, async assertAllowed(session) {
       try { await assertReady(); return await operator.allowPlayer(session) === true && canonicalReady(); } catch { return false; }
     } };
-    const runtime = own(new PaidRuntime({
+    const runtime = openStore(() => new PaidRuntime({
       runtimeDbPath: db('runtime'), store, purchaseContract: deployment.arcade, chain: indexer, witness, timeSource,
       maxSessions: config.maxSessions ?? 10,
       admission: {
@@ -218,7 +242,7 @@ export async function createApplication(config = {}, {
       } },
     }));
     const runtimeApi = Object.fromEntries(['start', 'input', 'snapshot', 'disconnect', 'reconnect', 'refresh', 'finish', 'result']
-      .map(name => [name, (...args) => proofs.run(() => runtime[name](...args))]));
+      .map(name => [name, fencedCall((...args) => proofs.run(() => runtime[name](...args)))]));
     function evidenceVersion(id) {
       if (!accepting) throw new ApiError('UNAVAILABLE');
       const version = indexer.canonicalVersion();
@@ -257,15 +281,14 @@ export async function createApplication(config = {}, {
       config: { ...domain, authorityAddress: deployment.roles.scoreAuthority, replayVerifierAddress: deployment.roles.replayVerifier },
       runtime: runtimeReader, chain: chain.evidence, witness: witnessRecord, authority, replay,
     });
-    const portable = createPortableEvidence({ path: db('portable-inputs'), journal: config.portableEvidence?.journal,
-      ledger: deployment.arcade, clock });
-    if (portable) own(portable);
-    const projections = own(new Projections({ indexer, databasePath: db('projections'), terminalSource, clock }));
+    const portable = config.portableEvidence?.journal ? openStore(() => createPortableEvidence({
+      path: db('portable-inputs'), journal: config.portableEvidence.journal, ledger: deployment.arcade, clock })) : null;
+    const projections = openStore(() => new Projections({ indexer, databasePath: db('projections'), terminalSource, clock }));
     const publication = client => ({ get: id => client.get('/v1/evidence/' + id) });
     // Score relay stays on this composition. The independent keeper owns new weekly settlements.
     const relayPolicy = createRelayPolicy({ canonicalReady, assertCurrentHead, operator, domain,
       address: config.relaySigner.address, sign: relaySign });
-    const settlement = own(new Settlement({
+    const settlement = openStore(() => new Settlement({
       path: db('settlement'), chain,
       sources: { runtime: runtimeReader, witness: witnessRecord, authority: publication(authority), replay: publication(replay),
         eligibility: relayPolicy.eligibility },
@@ -316,9 +339,10 @@ export async function createApplication(config = {}, {
     }
     const rawJobs = { sync, tickRuntime, probe, project: () => projections.refreshTerminals({ limit: 5 }),
       discover: () => settlement.discover({ limit: 10, pages: 1 }), relay: () => settlement.tick() };
-    const jobs = Object.fromEntries(Object.entries(rawJobs).map(([name, step]) => [name, async () => { writer.assert(); return step(); }]));
-    return { api, missing, close, jobs, portable, writer,
+    const jobs = Object.fromEntries(Object.entries(rawJobs).map(([name, step]) => [name, fencedCall(step)]));
+    return { api, missing, close, jobs, portable, writer, databases: Object.freeze([...databases].sort()),
       start({ schedule = true } = {}) {
+        writer.assert();
         if (started || closing) throw new Error('Composition already started or closed');
         started = true;
         accepting = true;

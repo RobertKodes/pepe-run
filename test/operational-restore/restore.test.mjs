@@ -65,7 +65,7 @@ const provider = (name, override = {}) => ({ name,
   blockHash: async n => network.hash(n) });
 
 const runs = [], checked = new Map(), measured = {}, results = { evidence: 'fixture', steps: [] };
-let settlement, liveToken, journal, backup, cursor, liveEvidence, restoredEnv, restoredSettlement, restoredApi, service;
+let settlement, liveToken, journal, backup, cursor, liveEvidence, restoredEnv, restoredRuntime, restoredSettlement, restoredApi, service;
 const step = (name, data = {}) => results.steps.push({ name, ...data });
 
 async function finishRun(i) {
@@ -108,12 +108,17 @@ test.before(async () => {
 });
 
 test.after(async () => {
+  const failures = [];
   for (const c of [() => service?.close(), () => restoredApi?.close(), () => restoredSettlement?.close(), () => settlement?.close(),
-    () => journal?.close(), () => witness.close?.(), () => restoredEnv?.store.close()]) { try { await c(); } catch {} }
+    () => rt.close(), () => restoredRuntime?.close(), () => journal?.close(), () => witness.close(),
+    () => env.witness.close(), () => env.store.close(), () => restoredEnv?.witness.close(), () => restoredEnv?.store.close()]) {
+    try { await c(); } catch (error) { failures.push(error); }
+  }
   mkdirSync(join(scratch, 'operational-restore'), { recursive: true });
   writeFileSync(join(scratch, 'operational-restore', 'results.json'), JSON.stringify({ measured, ...results }, null, 2));
   console.log('DRILL_RESULT ' + JSON.stringify(measured));
   rmSync(root, { recursive: true, force: true });
+  if (failures.length) throw new AggregateError(failures, 'Restore drill cleanup');
 });
 
 test('online backup of the running service directory and the signer journal is consistent and verifiable', async () => {
@@ -200,8 +205,8 @@ test('evidence, score reservations and the index cursor survive; the lost run is
   assert.deepEqual(restoredEnv.store.exportEvidence(runs[0]), liveEvidence);
   for (const id of runs.slice(0, 5)) assert.equal(restoredEnv.store.getSession(id).state, 'finished');
   assert.throws(() => restoredEnv.store.getSession(runs[5]));
-  const rt2 = restoredEnv.runtime({}, { witness });
-  const reader = runtimeFromPaidRuntime(rt2, 'verifier-fixture-credential');
+  restoredRuntime = restoredEnv.runtime({}, { witness });
+  const reader = runtimeFromPaidRuntime(restoredRuntime, 'verifier-fixture-credential');
   const again = await verifyTerminal({ sessionId: runs[0], runtime: await reader.reveal(runs[0]), witness: witness.record(runs[0]),
     chain: new SettlementChain(chainConfig()).evidence, config: { chainId: 1, ledger: LEDGER } });
   assert.equal(again.digest, checked.get(runs[0]).digest, 'independent replay of restored evidence reproduces the digest');
@@ -225,7 +230,7 @@ test('evidence, score reservations and the index cursor survive; the lost run is
   step('survival', { evidence: 'byte-equal export + replay digest', reservations: 'SCORE_CONFLICT on changed digest', cursor });
 });
 
-test('restored worker: no duplicate relay, the backlog settles alone, and the fenced writer stays out', async () => {
+test('restored worker: no duplicate relay, the backlog settles alone, and the fenced writer stays out', async t => {
   publicationsOnline = false;
   const r1 = await relayRoute(restoredApi, runs[0]);
   assert.equal(r1.status, 200, r1.body);
@@ -261,11 +266,13 @@ test('restored worker: no duplicate relay, the backlog settles alone, and the fe
   restoreBackup({ backupPath: backup.path, targetDir: restored2, sourceDir: live });
   const faults = [];
   const nowSeconds = network.blocks.get(network.finalized).timestamp + 5;
+  t.mock.timers.enable({ apis: ['setInterval'] });
   const guarded = await startRecoveredService({ dataDir: restored2, backupPath: backup.path, holder: 'main-r2', publicRoot: root,
     providers: [provider('a'), provider('b')], cursor, nowSeconds, guardIntervalMs: 10, onFault: (c, code) => faults.push(code) });
   fenceWriter(restored2, { reason: 'drill: guard', by: 'operator-drill' });
-  await new Promise(r => setTimeout(r, 60));
+  t.mock.timers.tick(10);
   assert.equal(guarded.closed, true);
+  await guarded.close();
   assert.deepEqual(faults.slice(0, 1), ['FENCED']);
   assert.deepEqual(pruneBackups(backups, { keepLast: 1, keepDays: 1, now: Date.now() }).removed, []);
 });
