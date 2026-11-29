@@ -1,0 +1,2221 @@
+{
+  "schema": "peperun-e5-game-review/1",
+  "target": "game-review",
+  "batch": "e5-final-recovery",
+  "startingCommit": "78a102638cf4ecbf55e391960548ddeca4fa3fb1",
+  "property": "Review the same current physics/2 build through browser, artifact and local lifecycle checks while default paid admission remains closed.",
+  "authorship": "Separate game-review contributor in the same goal job. No production changes or external audit sign-off.",
+  "gates": {
+    "integration": "hold",
+    "paid": "hold",
+    "paidAdmission": "closed"
+  },
+  "approvals": {
+    "security": "absent",
+    "infrastructure": "absent",
+    "legal": "absent"
+  },
+  "sourceHashes": {
+    "backend/admission/README.md": "60504a7e602e334bab5d4ab7ecf00d8b23e53655a7690e1107bbef30c2b06184",
+    "backend/admission/check.mjs": "498da8a4ab4e0c8d5d7b37506fb9038b9406cd8255b8007a7b2d58c543e58c67",
+    "backend/admission/custody.mjs": "39e850c71bab0e6d7f8d1cdbe3089b88e8f404ee2932a0d93a650df99ccd5b9f",
+    "backend/admission/index.mjs": "f7e34ca65cce92fa9f7b36ab5e66fef7a9be91e1a2034b623e104d422002f671",
+    "backend/admission/secp256k1.mjs": "7a7ec665b6e4f410ced81d963996f521b4a7da6c63ec520b2ad7aaf0f91ca2e4",
+    "backend/admission/store.mjs": "e79c0211ba652e701090027c11e3b7926c6dc736108518a6b5069c76d8ef012c",
+    "backend/admission/test/admission.test.mjs": "b35c05f9b1188359abb2e2fc38caa511375048bbdbe82aedbe6143b9cfdba295",
+    "backend/admission/vendor/noble-secp256k1-2.3.0/LICENSE": "394c2e6e5552e5dba202bee6390b9d6aa2754d657f5b9869e83b3d265a315501",
+    "backend/admission/vendor/noble-secp256k1-2.3.0/index.js": "8ba6138826758ef7d13243f18f7fbf8b26c81c6abea706e692baa83dfe3827e1",
+    "backend/protocol/canonical.mjs": "fda702a3b9f56e0d77e7b30ab923a267c01e1dd786503e9f4d4a4f574706ccf0",
+    "backend/protocol/check.mjs": "3f14c68997eddddba705640ef6a1887b06c8622548c3dd9a55d2fb2c6d29f74e",
+    "backend/protocol/evidence.mjs": "cb13324798f33f726ce450ef22112c5605b2dfaaef5582dcbd9a960a9a75307a",
+    "backend/protocol/hashing.mjs": "0a91daf5abc8f357ff711febeff54208c55d849375e60859515517f96079f083",
+    "backend/protocol/index.mjs": "7fc1457d59e77c89c45eb5a6bdc430bd151d91110525be5d3f1c1d87f20bcaf3",
+    "backend/protocol/inputs.mjs": "80459407d5a219f7d267dbde96c0609fe1a46b63011e996f4d3fe66fc0ea17d2",
+    "backend/protocol/portable-inputs.mjs": "461a30f5ff5d6bb22dd5aa3af5e897e6a728be5ec9fb6e7d40195cf7e1ef6f40",
+    "backend/protocol/rules.mjs": "a4f89edd36eb366df1f8fbcad18cf7e2e14ce053a219a8407a584fa1f1f2374d",
+    "backend/protocol/schedule.mjs": "9f975608272963fb845083dba87c23051269ed36745d1b8951a74e19209b1766",
+    "backend/protocol/schemas.mjs": "e6da235821a1719a4f9b2b65b278a874bfbeec644ff0a97ebe19018b582e1993",
+    "backend/protocol/signer.mjs": "7729d826184ba5d439dfb9659c52508d7f01cca71a862f8671755286a7d9ee38",
+    "backend/protocol/test/boundaries.test.mjs": "a09c54cac89e4ede4dc0116e3abb2f37d290da05d4c45cb736d87eeaa6615894",
+    "backend/protocol/test/protocol.test.mjs": "9a6e902574c0a0b8fd4cb70c63c43808e4ec2f2328307e7a67a05da81238609b",
+    "backend/protocol/vectors-v2.json": "a34d6355ea3faf8446c5d2e6dc2d6985807ee418e0d619918fdfed5bf10abf2d",
+    "backend/protocol/vectors.json": "01e2935ec8e89be81c8c058a38c311a3d278188160a33d491f639dbee65ea5d0",
+    "backend/protocol/vectors.mjs": "fc6b4b6b1c3ca1da7872dea8c37d2d1ca67b48426520ff72989ce4c014b42b5e",
+    "backend/protocol/vendor/noble-hashes-1.8.0/LICENSE": "4f221aee6e072336700c408c68ab3b96a3fc09f6aebe6f48f1bd99e5ef13faec",
+    "backend/protocol/vendor/noble-hashes-1.8.0/VENDOR.md": "26c3253767900fcf82f2d897292296684672bef9d3d012423541c54d289dbd69",
+    "backend/protocol/vendor/noble-hashes-1.8.0/_u64.js": "6689ae1660e03864120a4a084010cd546a9f40b573482debf0d9e6a436703938",
+    "backend/protocol/vendor/noble-hashes-1.8.0/sha3.js": "09d141f13fcf5156195cbab2624f8786ba1bccbbbb64dfa5f36b80bfbfbd628d",
+    "backend/protocol/vendor/noble-hashes-1.8.0/utils.js": "96f43317279a428eeb1575c432c7b086b2448d4136cebebe095157a54d8c3e7d",
+    "backend/protocol/witness.mjs": "ab3aa845138b9a4d76667d50a39e2a35c57dda652690e951a771d9de90ff99f3",
+    "backend/runtime/AUDIT.md": "b254f4f40e07bc1b198c28a2e77471ed5289becccd6c849289b9661814b65caf",
+    "backend/runtime/README.md": "df0fe3a3d6d8509388ac5dd7c3001887c72f6d34804efb55490527fcd3fc6bab",
+    "backend/runtime/check.mjs": "e6f53d57365a169b2486bf8f53b6b4627edfbdd7af0c9201f1e422fe8599ca76",
+    "backend/runtime/index.mjs": "6c7fd5a80ef4af5507173d28886bf40d9f1712dc0f54d6043d5def189fbd4d1d",
+    "backend/runtime/test/crash-child.mjs": "f3ba159699ccc0339693d729026ce8a165c327ece3b9f702c17c0f5e40f0171f",
+    "backend/runtime/test/fixtures.mjs": "0b13286207ec80a4d27a6da5bfe1661c3155244e2b5765bce9bd58a5b41a7202",
+    "backend/store/README.md": "37d0dac20b19e08b0943d80847bb7fea0651e38651f5fd9f7e1b1be344356107",
+    "backend/store/canonical.mjs": "09281a79189d60591de805f673f15c4b999af8e07100634860d598d460918c3e",
+    "backend/store/check.mjs": "36ca996812dc121edcd68f2edd58f818dafcfb045885bdafe855417749f1aa41",
+    "backend/store/index.mjs": "580ecb5ab1a8cc6270c7b7bc779a6641fd22b730b15eb5551a3d7fd312cdb0a1",
+    "backend/store/migrations/001.sql": "2a193ef74e1fd3b4a1f187efbeaa9f06bb5f90b66a8427c21384721c8fe3de96",
+    "backend/store/migrations/002.sql": "37f0bf18d7baca12cacd0fee06a14a3262443cf9d6201c5595068cc6e6e8dacd",
+    "backend/store/migrations/003.sql": "c69f8d8cc2f3d8b7d6e615e1db99e4c1e7b9f85bb95701da6c67a78578d9b65e",
+    "backend/store/migrations/004.sql": "2e8838cc8c724d50385ea64cc7a7cf203b00edd8a1d9dfbbd820a5da711ce7fd",
+    "backend/store/portable-inputs.mjs": "45728cf30e3e5d8d49e70c3cd6dea66f58a90f3369df4b1e5624536193ded1de",
+    "backend/store/recovery/fence.mjs": "db36cfcf1c7c5d73e6f19242182250255663e6535287d70352516e06eff2ba45",
+    "backend/store/recovery/index.mjs": "d1dc679f97db29df49893f21307e74611c30c18675c8358839babe5356961dc9",
+    "backend/store/recovery/sqlite.mjs": "8247a8403c419cedc34ed44ffec77c051cf7cf71e83a23a5322919a1eaabd55c",
+    "backend/store/score-reservations.mjs": "c9e8c94ce78badf0de48ab32527b4788dadff79728ba9318e78b9abce1032f1a",
+    "backend/store/test/crash-worker.mjs": "486980b9c89292389956273e1b926533cb5761902a3845b20151996ad6bafbac",
+    "backend/store/test/fixtures.mjs": "9b4437cbb4e9d88d5b0bd07b4e1e9c889587c1b98bf5ba013406be66586daa9a",
+    "backend/store/test/legacy/v1-store.mjs": "bc83b0a220df02c335e04f5ced7dee970c2cddec971a7b37b62e058aa28a6514",
+    "backend/store/test/migration.test.mjs": "967ced9ea37f1af75e8b848ecb85ad150e77ba32b6ad29c5450b2c559326d785",
+    "backend/store/test/score-worker.mjs": "8877d4d9acdce94d3b88e43fc0d1100adb9c49489c3cf7209308de0acc7daa93",
+    "backend/store/test/store.test.mjs": "22859b35c48df509cdfdbb73a9d859edbf26fa6520c0ad581c7b15cc88a89f24",
+    "deployments/chain-1.json": "8f1e4e175451cac4c8d3db6e290e36da4c19a6c624f466e6c7d3a8998bd158af",
+    "deployments/chain-11155111.json": "0540715392b1b03a56b31133afea85d5ad09e772545fb8d8c293345de8bf2d37",
+    "deployments/compiled/RunArcade.json": "e33cc52d939c32902fe5365c805428db5a4372b48b0f6c35c067a36abf275163",
+    "deployments/compiled/RunVerifier.json": "f972b665ecf78b18160610d3e61bb1e460446c80457e39dd9016a9714d03b951",
+    "deployments/compiled/standard-json-input.json": "a754b67d3c5853cbd392ada44f09cc8c1fce6002714cd271b0b0cf21ef4f44df",
+    "deployments/evidence/sepolia-rehearsal.json": "5dcffd0c67e3fc04868c674459d4ac570aaef7ff17f8f0f966cd95271e75e03e",
+    "deployments/manifest.json": "1125384875f8a5911e6d7eeaaf45ad6eba46b7908ec648e2c1b7cee5ec479fa5",
+    "docs/abi/RunArcade.json": "90f0ae6b16f42b6d8864f647e819b617481c9044b44051fc6775eda2b70f170d",
+    "docs/abi/RunVerifier.json": "667c790e09439d542cb20b607aab3b4c5f0530fe0bf84e02ec7ec9850f8c400b",
+    "docs/deployment.md": "979f4456b6717fb66c80fee9accd9887e78d577829293831bc36b777e3ca6aae",
+    "docs/operations/readiness.json": "057e210cf4761102abc29a8f47ecc906389e4f3bfdb2dab7c3558cd83145d533",
+    "docs/review/e5-checks/report.json": "b1251b1eb38cd4e617df9aa450a82b4a834c31aff21c51fbd205c9a13ded4f7e",
+    "docs/review/e5-contracts/report.json": "7b85edd04cf959261cdb8617a25c4c6542c4d0373ffb7c7cad0516ad83fccc3e",
+    "docs/review/e5-mainnet/report.json": "f4189c5e2340987dcb4584c5afc9921d809fc342af08cc8422de23e9f3fe73c1",
+    "docs/review/e5-protocol/report.json": "913da7674e997464f70faa9a19453a07438e5fe3c4da02273350ea72e50e000a",
+    "docs/review/e5-services/report.json": "28c80514b8439a27effadd75c74fc7c28ae109b2e049d2907794a1e5cf4eabbd",
+    "foundry.toml": "4ef64338423de34f0c2c5bf03cc8d130a329f43c359decef5f0b6797bf48a13e",
+    "game/ENGINE.md": "93ed84afa2354b773e9689da53093cc2e75a31a569a3be4d132bec41881c8d9e",
+    "game/check.mjs": "ed5c06a5a18e04508199080b4161e3ab8a5673808079067229ac9e1cb0497532",
+    "game/course-rng.mjs": "734e0d9f3d0e45fe239919562929895fd900a4a2c1e4eb0e90be82e45693d5b1",
+    "game/engine.mjs": "ff86b317423b0a05dc7df6f7520ada3c3df4e1c001afc386d45e4692e171074f",
+    "game/fixtures/replays-v1.json": "ca60a8cf61c7cc96977abea757cdaeeadbcd750b3a33ac25e92b248741c44e00",
+    "game/fixtures/replays.json": "a4317330d0a90aafacf3924aa91371cf60bc85f4feb4766047c872a86b92409e",
+    "game/legacy/engine-v1.mjs": "74dc0e15dc83284b3d7a518866137be0deb1015e67d6fb42357e5fdeb8602485",
+    "game/replay-codec.mjs": "5534ad2e44a3b0280d4b24e612e6c1d7c50315781ac94272dba3160e4aa73291",
+    "game/rules-manifest.json": "86a61d5a3634b3554724500679aad58a35be9b73c5db2196a2831ad83625ee92",
+    "game/test/engine.test.mjs": "91ccb5a3134a8c85c434c9850e1153e08a9e5536e439267adb2b9b81078bbaaf",
+    "game/test/reachability.test.mjs": "8fa88383b698f0292da5d73298f346128996b432679edb97936b237c8e705418",
+    "game/test/replay.test.mjs": "24ba45f5792777be9b1f2e4a9758dc243e8b63a3cbd11010373c275f76259470",
+    "game/test/security.test.mjs": "632f43f82f81288d1068475899f504990656e4071fee4dc6c08da9f4a4da6997",
+    "game/test/support/autopilot.mjs": "0ef8a5c7a2917185ca997e837453c132746b5aaddbd9904b0c5eb4425f3eff0d",
+    "game/tools/make-fixtures.mjs": "f35bc86bbf7d97b2a038446ee1b137d0d95448abf3968403b1dd5bb206efa9b9",
+    "game/tools/make-vectors.mjs": "2b97b094ee6d146403a45eafe7430e0d1ff218d33ffa10f1090b2614aecf9ca7",
+    "game/versions.mjs": "08cb1531df808d2e3844da69a775b458d86dd2024d62c03f584a2e4348f0e3b1",
+    "media/backgrounds/backgrounds.json": "1373a183e7bd7975b4384c2f4c4c41caf77917920d716f79e5ef78a07b4db38e",
+    "media/backgrounds/backgrounds.png": "590da2a9662ef9711aebe711dded7d7a7a4ac80380579e4daf6113712e44f783",
+    "media/characters/character-effects.png": "dccec00d21fbf8d385f3557667847511f4a162037aea2850e58eb19a0dfd2fec",
+    "media/characters/characters-shop.png": "f229559104a364f9dfcccf0f8364cd85eece37e9cebcf9c48790e4c2f94362dc",
+    "media/characters/characters.json": "ac42f5498bdfb3f6357e5e5d3d82d9a052eae80e3f9cae8e9dad32b20106fe11",
+    "media/characters/characters.png": "9724d2db5417401b0c540550b8217294fbf4616a997ac8a31ab7068fec96b4a0",
+    "media/logo/apple-touch-icon.png": "3b5d6ae7f795f52f9441e234bc46d116190bdacb88868d869f66e897f986fd85",
+    "media/logo/favicon-32.png": "efd55de2e3b503f243d974814367a412a945c9a4347ae9b2ee5f0059b14125fe",
+    "media/logo/icon-192.png": "2183231db17951f243f5f5934d5ac248fe41675a1749e6d78410e1b8ebb73807",
+    "media/logo/icon-512.png": "c808c18280a674ba7ff541b3249275ef8723bf4ea44e270cc79ca1e4cd074104",
+    "media/logo/logo.png": "549834b7cc87d485681e3104c3ccbe526e8beac962a04f52096ce2ea092224a5",
+    "media/logo/site.webmanifest": "c453de2cce0f4baa0f9a8727d1235d888fa065032da0551ab20d9ac0fc7d7172",
+    "media/logo/social-card.png": "390067a8f930c8cace096fe5435ceeeac22a1f7681c550d7916f3190249b3b57",
+    "media/music/game-over.ogg": "fa9bee6a8c72cba9782c3d0c76e0607f4bba0add763de46b7cd51cc13c9043fe",
+    "media/music/jackpot.ogg": "5bdf6ca20ea339c27d53f01dc96e6eb802366a801d1ccdfe6eb11f04583f0c96",
+    "media/music/manifest.json": "13d906765c06cf5e4b7e3daec15ef0b61705eb2a5cbac6e6d0e9fb8920334027",
+    "media/music/menu.ogg": "3d77e6bce1906fc81c37497d093ffb7d08dd564688995b4015cf3d53b2f73310",
+    "media/music/neon-rooftops.ogg": "883465257d67f7e07f4db5dd946ba5b045e410c1fa1f92d12220e61fd1459534",
+    "media/music/ruined-observatory.ogg": "791752aef290d074a657ba8caea9b01f1fc399f130eb6a09cd801b2e2bfb0db5",
+    "media/music/run.ogg": "69087c346f8fd13ddc0015d4cc771d95ec138c2efe4580cbdcdb0bdf036d54ff",
+    "media/obstacles/obstacles-atlas.png": "5e24bae13faf61ffe05e436329a2969b193bfb3ffd3a492e923295487bfda1ce",
+    "media/obstacles/obstacles.json": "360a4dadfbd10ad3fd5109a42ff0446ad5020f1904a18308760d3af1922f1390",
+    "media/obstacles/obstacles.png": "8855ff088822342de9e29a48f93ca9772f59f34386b16a976f6b61e09ade777b",
+    "media/sfx/cues.json": "e6fd54e12ece4f8f6571f24dd458df25f7c2e70447f5cc660188b575e53bb912",
+    "media/sfx/cues.wav": "4c727460f058732703a0c5e262e86f42dcc6e10e86a8b59a9ca683d80a0d2f1d",
+    "script/build.mjs": "b3cd334021035032186ec304ec1643fd9438272027aa8b58920ded30542263d8",
+    "script/check-artifacts.mjs": "9a4cdb3440ba087fbd5b1dc824da286d40b2a1eac521985fbf957b1865c12bc3",
+    "script/check.mjs": "8512684e41553ebd1dc319f2e9ec016b445986d9a966507b8a441d8fff413888",
+    "script/config.mjs": "d1e7cdc806974cfe04098c7931158070f16ac991ba43252c878ce0430da80653",
+    "script/deploy.mjs": "34777fd52ddba16fbd34ef63c6469ef0e9fc4844cbe61b39fd686d54cfd09e10",
+    "script/lib.mjs": "6ed64a61b8f186268eef3b9b8fd1c9341e5c62e88d035c1b4dd63f42fcc8caf4",
+    "script/receipts.mjs": "156d9cab61e1648d3d7ee450181abf5dcea6f6b34e3934331358eb6afd9f1a0f",
+    "script/rehearse.mjs": "d8727ba3474bc66345d17a265f2a1444547290f0f19bea84051f194690115165",
+    "services/api/AUDIT.md": "cea55068222c5b2f8b36c4f00cda1c84858512a66b7000b2689dc385b87a26fc",
+    "services/api/README.md": "fbea8791cda53073b2e1603f9be27aa60202aa378719e5f2b3bffc123ae18aff",
+    "services/api/check.mjs": "52411a763a6bf984b403e9c386b01d5c3dba4d79e5551161f380af7f04effa08",
+    "services/api/errors.mjs": "d7b18f2a0da491250910791f5ee76ed04e152b60472066051467189a31605a0c",
+    "services/api/index.mjs": "0089fd2c67a9ca0ee8c86ade2c5564464885065162aca01b4b095c3fce69daeb",
+    "services/api/limits.mjs": "1bfd15d83e8beed4594743ebf2dfd7c26e3806e8db64e63157a368348b129c3d",
+    "services/api/main.mjs": "d6ed428f2c40b5bc426137b1402f7df440c9de8e943347689bb0f9c544f928b6",
+    "services/api/peers.mjs": "e784a254a55ed33e7d57a69851b1d60922694692d7cebb813085d630db08158a",
+    "services/api/readiness.mjs": "e5f56a9159303309d7f357d61fac8e91bc123262a6b2fc18792226da31e9c95d",
+    "services/api/schema.mjs": "7dcda97ab00584136a1c99a66342b92b5401a46fb416aa7a6c19e93585581dc4",
+    "services/api/server.mjs": "477c140ec9972dded982bf47f879956ff368c989dcc739cdbbf716e924f32886",
+    "services/api/sessions.mjs": "58e63f0fbbbe070b78d2ec2b10310012659a7ec5b221fd8e17f80e401d7862e7",
+    "services/api/test/fixture.mjs": "e37d6423524c85a0b1cc4d0a55b7f137ddf5cc73d822251eaa0378c74c03f3d1",
+    "services/api/test/handler.test.mjs": "e330ea32eb47711e56a3dceb84a5b49a681b961d38a34470180b7354224976dd",
+    "services/api/test/transport.test.mjs": "ccaf625ea332fda1ffc63675e39b73fa6adeae9ff1d769c569faefbcd9227fe2",
+    "services/api/vendor/README.md": "c53eaf1e5e8a35d1fe649f2aad944eb463120b6eecae8a0e3b10f94aea24d173",
+    "services/api/vendor/sha256.json": "e7d26c2f7049fc840949b09c5429f6116e3ddb2f1ef3516359a9e13f1c24db74",
+    "services/api/vendor/ws-8.23.1/LICENSE": "2b29dcfe0d6471f7e8c92c5fb38c9f93edee10330937055440192f1832b1ecef",
+    "services/api/vendor/ws-8.23.1/README.md": "a20e3ef3800e3a9dc7ed9b666a93fb39f464fee2f48858967844801c8b3b9027",
+    "services/api/vendor/ws-8.23.1/browser.js": "010da44addea1d88b2b732540c3f1fd0cbcb28926b96623d4c64222e0ead2d0e",
+    "services/api/vendor/ws-8.23.1/index.js": "924564d5be26d59b9682c4263f68320e48dde7240bd2d1ad17ec305537429dd2",
+    "services/api/vendor/ws-8.23.1/lib/buffer-util.js": "b5e59e83798d6668423ca20844ab9bc1c834896aaf660131351f95d664b358c0",
+    "services/api/vendor/ws-8.23.1/lib/constants.js": "391e823142b8b370e55a2fd32b022deaf03b8415c56000009674ebc86a0b4f86",
+    "services/api/vendor/ws-8.23.1/lib/event-target.js": "c45d3c6e12d170c860c0c3f1a050aa0f864d9806632b609a1e607d675aba128c",
+    "services/api/vendor/ws-8.23.1/lib/extension.js": "852564f0f6b460287043803eae732666fb5610f676874354fc89f06aa4e986ed",
+    "services/api/vendor/ws-8.23.1/lib/limiter.js": "e0469d4b83f6ba764b15f80e1766b75c136fbff68f048f4c050f0b1c7f065f69",
+    "services/api/vendor/ws-8.23.1/lib/permessage-deflate.js": "e9fa0aeadec0ea20d42d041126c6d37f0bd1f8bcb724ec126d7b10dbf97ac6eb",
+    "services/api/vendor/ws-8.23.1/lib/receiver.js": "1e78866feb22c538077a30873fe0f527b84cc7a575fb0e1bcf16cdc3ab37709e",
+    "services/api/vendor/ws-8.23.1/lib/sender.js": "b343e24310aeb924e713767fb7cd445bccf4f3cc3504ceb2c56ce76b89c1cf45",
+    "services/api/vendor/ws-8.23.1/lib/stream.js": "a56fcb6e2b152097ee820b6f5410b1f71e59819b45d08d9f8bda588fe39070ec",
+    "services/api/vendor/ws-8.23.1/lib/subprotocol.js": "be3f6323d6f549568577dcba9004c1479d95c65a7abb0fe0c582875b9fac0b7c",
+    "services/api/vendor/ws-8.23.1/lib/validation.js": "41ce8e83d0d434132e1704895fedb91f6703a701b42d91c80954ab29b2845593",
+    "services/api/vendor/ws-8.23.1/lib/websocket-server.js": "b2beb104dd570adbf6b93c5d927b6e7c0dd4726008ec4015280b2e0f407a0c1b",
+    "services/api/vendor/ws-8.23.1/lib/websocket.js": "cf4c7fffcbd2d1301d02422deb4afcbdcfeeaa9d92b1c54aa5d8da19fffd8f16",
+    "services/api/vendor/ws-8.23.1/package.json": "7e86832df7a87ed86b4359211597b5fc517eba99ea5a4105f87e6fac4b2ac335",
+    "services/api/vendor/ws-8.23.1/wrapper.mjs": "fe154662301fd558f935f9c217fccbe7a7dac02ff39e648a000589403ff27c7f",
+    "services/indexer/README.md": "432802f50011140550fa134df08768855dffad31f9fb9f34c92b3cb864e17805",
+    "services/indexer/abi.mjs": "0655240a3d197169866c3c535f89dd03d7792515783a517c43f1d1439b7afd3d",
+    "services/indexer/check.mjs": "776adaa5f7597f70e35a5ffce106aa187cdab949d42720191cba66f60c08ac96",
+    "services/indexer/config.mjs": "40d3480f526bcc99d824a609a8cf373eba821b164c5ffe8a6dfb1d8700a8abfc",
+    "services/indexer/db.mjs": "a3e66090b832d9d77a38929f2c64367c96151e89d73006e9ace0b5eebff2538a",
+    "services/indexer/index.mjs": "168a562056368f4171e8ec8b1987d053ed28d74c4c6a95f54f8b568775d29f87",
+    "services/indexer/migrations/001_initial.sql": "0cf214175dc9ef4e8fcf5bccdec823b2152f9468d7ae0eb6b2a9b98b61b99df9",
+    "services/indexer/migrations/002_seed_releases.sql": "2b58f30b00dc84ce106234d41ec6418c95638872ded8b24be2c4b097881babe2",
+    "services/indexer/migrations/003_canonical_recovery.sql": "894b414ffe4e4b41a30313ecb6b4baaba30c3e016e77193c1f51c9b243b98f1b",
+    "services/indexer/migrations/004_launch_events.sql": "f8c6c1b722dff437b419259d25ca14be56fe0be22fbf42b1b3ac59e30619b96f",
+    "services/indexer/rpc.mjs": "6eb1e971b65e66c4642abf081255c0892dc0b13352b26fbc564a2b4bdeb2a751",
+    "services/indexer/run.mjs": "8537e957fa9f326577c4103075c9033e3853a785b402dc067e48d6fed116afa8",
+    "services/indexer/test/abi.test.mjs": "d51d3394cbe14b04514e381070e22ab5eed00ed9aaa13682116f4cd74fa02439",
+    "services/indexer/test/fake-chain.mjs": "30f69437af75f3aa370efd048a4d6d00f445aa6bb71f4d4bdbb3d4dd3e71503f",
+    "services/indexer/test/indexer.test.mjs": "2b4788270a7f4df53f5754bc7da6b2c16aa2d28afc395291746de635af29db44",
+    "services/indexer/test/launch-events.test.mjs": "f1652bbe3cb926c15537825c84abacdcd5c2bff16ce6cefdea61bce83383ebc3",
+    "services/indexer/test/rpc.test.mjs": "99700ddecc8b9bb26bc0b76344416338cb72874996f7ce517bc8eb6760124146",
+    "services/indexer/test/store-integration.test.mjs": "dd26c9a804646e8acf312ee474db1cde9362b0bae4c9f882d6ab5bb55b61a52c",
+    "services/main/application.mjs": "9bee5b8c5555e4e0586e4f022188cf37ea5efb3e02fa2a4394c04aae3026bf9b",
+    "services/main/canonical.mjs": "cb931d659e63ba193dd3fd3e11c3b761069839ada6fa8663acf979de504b3044",
+    "services/main/config.mjs": "5bf2ff7bad54026c5eaf79b6ece61c7a940e12bc316725b13407c6d437eb626a",
+    "services/main/main.mjs": "d60841be597227ced6ef6d559fe38df02614695e48a87858c78da21548e78c4e",
+    "services/main/operator.mjs": "0d246ff38874456514ee7cf2ac366f9491ed729f5cf03d013d251281f051ae32",
+    "services/main/proofs.mjs": "b8a942e766488405a7b1dd168d3947791f17b5ad9b73aa3d883db7d871731466",
+    "services/main/public.mjs": "584197130baa588b542337f7bbfff3d09fce76864fdb00f3bc4721ae9e12bbd1",
+    "services/main/recovery/cli.mjs": "8c1165c8bd0a3fac52c36bdd8897ce48282063e5eaf05ff142d6d0576bcaee9c",
+    "services/main/recovery/index.mjs": "bb14478abdb21813f29c01922ad3c226a7bd180ec70b1bd7c6fce8bb4a68e46b",
+    "services/main/relay.mjs": "0a46f1c3443b8263ebd90f9731d02c654652880476c7a871bbd25ab7937c25ff",
+    "services/main/role.mjs": "b8e37c6a58df64db903e0b96d7f4b9bbb499911a02e904f00239340559bc511c",
+    "services/main/run-role.mjs": "5f28863bad4bde8e560f5683ea9992c3ec9a3937202e31cd85ca5ce8fb230c4d",
+    "services/main/server.mjs": "0defd8b59cd97c200e2e5da507e673c3c510d58f3ac1b99f764b18fed00d63b2",
+    "services/main/test/assembly.test.mjs": "499292c4de89ded3ce326e3291c779ef47a59a671a96436e9fdd08c5c439681e",
+    "services/main/test/recovery-fence.test.mjs": "d348559bd3716bb97a42cd11784ce5c592cce9aff7540ef35f070c11351797ce",
+    "services/projections/AUDIT.md": "ab5bf068eb43caa872dfe5d4ffb4248f87eb01824f1f1b9cfabbebfec96ab38b",
+    "services/projections/README.md": "a73379427f58e3ab31d171b3cff03c767eb90a24dd43b6a0ffa51b64a2948029",
+    "services/projections/api.mjs": "e4db8947fce36defce805056637cac6e4601452ff048b2c6828d65a00ac977f1",
+    "services/projections/check.mjs": "c0424d3406c53bf9694c64cde5972e49cad8f532b745d30e781bd2c3ab5f48d3",
+    "services/projections/index.mjs": "f7ee4922c7645a78f35bb7f0d147113dd6996687dad14be5facce07bced2eb4d",
+    "services/projections/reducer.mjs": "6fa713eb5c4dc5fa418a39821ccc80c262cfd5fb089757661a1e5c91d642dffa",
+    "services/projections/schema.sql": "873fec2664afcea81c9886d054228da2c9d3299a56e3d8d25c4de9e93f11493f",
+    "services/projections/source.mjs": "5483506f4f6c644a34120554324d60afe3cf7d3a08359ccb51f8a050eb88d8e8",
+    "services/projections/terminal.mjs": "705b45ae86cba098817a16ae3fb82f51eb1f5320e9157d5bb9996c016f99dd46",
+    "services/projections/test/api.test.mjs": "c34d43232bcf28c40e31136b592abf3872e73584ed1fba544a68daec5907ef7c",
+    "services/projections/test/fixture.mjs": "4a0555ee77763b4ae760468d3f53e686d4b07470e1e9cafe100f6e99f697cd85",
+    "services/projections/test/launch-events.test.mjs": "da52c3ac7c01c973127d5a121d24c80c3db868e2ceb12cf334db5500f54dc4eb",
+    "services/projections/test/projections.test.mjs": "b0f5515c078b0eb7e873e60b9da045b833fd5887c0a427912f0fe888b37ec0b1",
+    "services/projections/test/terminal-fixture.mjs": "bd0e6af6e10feef5a87e1da3163df0b3eea9ecdf6139b38cefb367a456ffb8ae",
+    "services/projections/test/terminal.test.mjs": "dba6343f22c541e94c45409a7a5cfd8ba857446d4c6025df999ef1312c9b4b50",
+    "services/projections/validation.mjs": "8b83f148be679b00e4743414dc706ef35ddea0234c27d1cf2a6dad6646b267a1",
+    "services/settlement/README.md": "9474367e19708813e6d1db030afa53b27372fcfc27088edd2615a60fde795e98",
+    "services/settlement/application.mjs": "b28c7506974bc2aa64a1c7d1292cbac99f0824659d2006c70d91aa31b05bbc5b",
+    "services/settlement/chain.mjs": "d7392cddc6648aa649ff82abe688c2163f2b0a7e2b6c9c58eeb8d5b2be17fb24",
+    "services/settlement/check-chain.mjs": "d697c58560ad2718093ad33661305261d977fe8e7c55139297a0ef0a661f7daf",
+    "services/settlement/check.mjs": "abd12a0274efb43e5f7eff443e96dea4a94f80c09e2f89e11719f25f7c998741",
+    "services/settlement/codec.mjs": "89e9d4cdfc9642c47471dbd29ac642372ad69db414e74292e5467ab0c6ba9e47",
+    "services/settlement/index.mjs": "5d14cca219e552000646ea68fd9bc7d63fdd338a423e7f72b3cf42e26c08e355",
+    "services/settlement/keeper.mjs": "dd51f7fe3476df17dd059ee791fe6bdb26be67f61c577bdcc94445b0591be325",
+    "services/settlement/test/keeper.test.mjs": "bca7ff1c3695132f05bbde041a3526570d9e32b054286cf89fc75b95cac0aebc",
+    "services/verifier/README.md": "4bab9908a8c910a98a135e261f7c83135537b71b162d2e6ceb64032879fe2cc6",
+    "services/verifier/bin/replay-verifier.mjs": "b1353625bbd4c6e5cd80a15e4aa861512999545223e031629a40d27cfd0ebaef",
+    "services/verifier/bin/score-authority.mjs": "7322cd6e34f919f98996d71a2f6843436769a9dd7ea2ffb13d3917301418b222",
+    "services/verifier/chain.mjs": "a509cdce36b764f29b2670e1f28b9f92ae6ba4dfdedc41b3c958071e209a5082",
+    "services/verifier/check.mjs": "744c88361500658ed512cde60b7d663fccb31229e41fc83930083b65592eed20",
+    "services/verifier/config.mjs": "1d9df37bfc8c5f26fc610896c90da0a8679d323caba74fb19c0115eb51c31d1e",
+    "services/verifier/evidence-pages.mjs": "b4924d14e8cc5af18b5632b183f7334cb2f7b31af57e977318a53141ca5292d1",
+    "services/verifier/main.mjs": "4e80c2e8e22e60a35795656b9e3a345c874bdf40e2898f4ca4ee52d99b989557",
+    "services/verifier/replay.mjs": "45f384f8dc617d7c85e2249ff9a79caad36a927b8e99eb7b3d693f464deca55a",
+    "services/verifier/service.mjs": "031d37d698f537b1699a39ee0f5cd366c63a911fe2525e63f66ec5f8c564ceef",
+    "services/verifier/transport.mjs": "57302bda564819b15d18150c641b0fd7d73aca39bf6de2f872208bcdae6a5d6f",
+    "services/verifier/util.mjs": "cf25036cecb0cca957a77259cfeb6bf85469fb00ed303a4eef05f4b45fd8b59f",
+    "services/verifier/witness.mjs": "29cf6d2907a1f218b4df1b2d45e2791c3683c9fc82c959d0803112b29cd6febf",
+    "shared/achievements/index.mjs": "0747f8adf615f8e074bf78ff59d282b1eb90c1b2b836cad584193a021132c8c0",
+    "shared/achievements/test/rules.test.mjs": "5fa74486171d76f5d8ae41e20ba56765504e0a7e5dd10a74697e43bc1e39438f",
+    "src/RunArcade.sol": "23ec1e17e79f52f8906089a8bbe35855b7a70f8ea1752826b6778f9bf9f941ee",
+    "src/RunVerifier.sol": "a28860d211bf295bf8df755c4bdb1493e6cc550ad89d7638926e236a5369a293",
+    "src/arcade/IArcadeToken.sol": "db9816ec090ebd26d154b4478e6d2489ca00882f88f286277b56f10b054f2c35",
+    "src/replay/LiveInputs.sol": "c779c02e8d6645abf2ea42ecb971de957714073c8f9c71872d78fd01c86b1d66",
+    "src/replay/PhysicsV2.sol": "fb99de9b64cddfba9bcfab202276e9974935f5b377b073f9d4511bf13b8f22a8",
+    "test/arcade/RunArcade.t.sol": "62b8cd37a3032cdeaa82b84b97b5a5228ea47769542f4292bc62eacf74fbaa11",
+    "test/artifact-refresh/check.mjs": "e9f2b1c5c7322ec969c60efff9761a6495bc6b8afa6e5b18b334a2f6dc7fffb7",
+    "test/assembled-recovery/check.mjs": "9c63f351c5ba981d0bd704d5420d61face15999b21148a5631afe21e20588d35",
+    "test/assembled-recovery/proofs.mjs": "522dcac42320086118e1835f8cac694cb6d47d20062ae9cd5f2c9f1ca70b8159",
+    "test/browser-review/assembled-fixture.mjs": "460f310d7fa35eea62de572c12a618e72d6377d01c9e128a627b5bfa3b90319b",
+    "test/browser-review/checker-negative.mjs": "7674a8ed392c23810dcbfeea085ca2f18e05bf107c3f4a1dbcfdd659b33fcfff",
+    "test/browser-review/configured.mjs": "5bd8b859a81cbc56e1d7b8285c71cac2bc04d435f5dc65222b6336f64f75627e",
+    "test/browser-review/gameplay.mjs": "5c3f503af8b700e3d494718a9293f97aee50cb69922847b14a0000d69c3cef79",
+    "test/browser-review/media.mjs": "3bf55ae2451ef30cc0b80a5fad13a66c47742151cd6ff150b35e0c8ef8a92d07",
+    "test/browser-review/merge.mjs": "698182adca88c4c39f04afd8ff65fbb0f2261f656f8b26f166294565465e16e0",
+    "test/browser-review/mounted.mjs": "a966f38bff88e64e74a5a4264a3e718198e0d14e7d46f1216159a7e3bc2a3186",
+    "test/browser-review/pins.mjs": "59a833e6ec56ca32ec0e292e436be5332f0c4d51b553f6adc623cb541b53e6a4",
+    "test/browser-review/publication.mjs": "96d1ae047db4997e0973399591b2459a884328be089e34379b9f5fccb4566cf7",
+    "test/browser-review/render-fixtures.mjs": "882e265e994eb9d80612415685f9b1a296a7c7d6af84e8d25e79f6a4ad0cb175",
+    "test/browser-review/run.mjs": "9010fd2341a6fada54009093a2de51b2a31b5bc5a84109d94781a4e278424a1e",
+    "test/browser-review/seal.mjs": "cd48f07fe482db63d4be053dac843adf8c220b3f3557437a548a999387dcc9df",
+    "test/browser-review/swap-fixture.mjs": "0707d40cf9721775d748798fd6e35298617b8d202355c27e50043016e17939ef",
+    "test/browser-review/swap-ui.mjs": "f25192dad685b8fdac93e355ac6d24dab8514a847f2cd669f2e4ed24be65d30c",
+    "test/integration/FixtureIMD.sol": "4e2992a1451c98e1937c76eee5c9a3e2302546ea1a2dd24635701ee686a408bb",
+    "test/integration/browser.mjs": "1fc31cb9f1a7f24765c75ca3e76beb65c0a08cba35199341cd1552aa768c33e6",
+    "test/integration/check.mjs": "2b6f35983d05ca6a43c8cd135aed57828c4853a6eac14cda6179d73a1de18475",
+    "test/integration/episode5-report.json": "8c91f068f2a8278df448351bc05c092b865b3c70bf553ed389db44f391236f62",
+    "test/integration/fixture-imd.json": "d3f6b939a1b38b1cc9a043b333f8d532bcb77a340332a5470124e6e14092b161",
+    "test/integration/lifecycle.mjs": "060746d9615a164de721babe806d5b013ae68855193155038ec12ec35a359991",
+    "test/integration/local-chain.mjs": "7ced288bddf78aedf22de224e0d3a7b4e3bfa1a68c81d2dcb5acbe2151cc86e4",
+    "test/integration/role-child.mjs": "622c972f1f3db4c29112be06f3deb710cfb60092b24c1c494dbdc324dbb95865",
+    "test/integration/static-response.mjs": "2a09661531f5e79616d9bb40a4287814e98764b91a659f0bb1b4ea128afd3c7f",
+    "test/integration/vendor/README.md": "9f18e22af44e3f2150ad1dea8fe9cf4f28bd37e52c20e8bc533c1dbd4ed5f611",
+    "test/integration/vendor/THIRD_PARTY.txt": "4b6e8853c20445747563d4b39c9da192efab14c895c3c790d0ca312984b4ec16",
+    "test/integration/vendor/ethereumjs.cjs": "5a90c968af9c429511523ac687e4ae2ca1c518df7ac534d0682b7fa6cfa9f93f",
+    "test/integration/vendor/ethereumjs.cjs.LEGAL.txt": "7349790158c4de60d517631cd5448c6483600d7199bc3813368e913f6a882fe2",
+    "test/integration/vendor/provenance.json": "6ff505182dac346785b9fb6b75212e67a83f133168d245b7fe86fb53f6323ac3",
+    "test/review-e5-game/browser.mjs": "b3d5a4e1ae5177d994bf81a91d1ffc325b49575a2bad0851d7c74ad8f5e704d0",
+    "test/review-e5-game/report.mjs": "85b3eae28e752f8420698fbd6144abf3e93565b923bc0ae1bd8a10f9d03c98b9",
+    "tools/build-site.mjs": "61957a4034a38d6d8ae00e0f7031cd4500570c6d54f1efefc8469fe82d3477ef",
+    "tools/check.mjs": "89997f9d2a2fdf09d50e7c13b4a05c635caa4692b1f67adbdd0f9ab31067e37e",
+    "tools/common.mjs": "4a86eeff2e357cc564d56b178a9bf2693412e078e6c8fc6f646eebb3651442d8",
+    "tools/fixtures-game.mjs": "bcfa0ff613caa8ad1bfc91f58a5ae903c14c4d1cfc60e1137bcb7daeadf16e4c",
+    "tools/run-commonjs.mjs": "fb40b499c3a70d2716152eff9b745051d539f505b049aaef2a09042843d9faed",
+    "tools/serve.mjs": "e38b41b353df90360be2a3c35214ae0e4e3fa5df7efb903e62f065dfc13b1303",
+    "tools/site-graph.mjs": "7015c2ed9e60e9dbbff1e8211dca4e9ca3640dabf8598647ee505099f76b5425",
+    "tools/static-server.mjs": "d9fe0d8deae62f355d852a773e5498966dd61a71649c449e70c4a2359e259c00",
+    "tools/test-game.mjs": "19590cd121f0ba8b337aecc2a6e6a240c679fea2cf9a4ff7394f29e20e1def8f",
+    "tools/test.mjs": "538fa8a214f750c57779b7dea466429f5445844ac6a05d7f934befd1d223332a",
+    "web/README.md": "36c0d7e2ed476783f3ca4dd17c2c41f3c32ed527c5941ccaeb53f155ad1508b6",
+    "web/css/app.css": "67848fdc868428c5adb10f24658dd27f0bc02194cdf5096f5fecdeb1605a36a8",
+    "web/css/practice.css": "6afd68dc3ad0d4796d3b9667b031b36505729aecf079b1431a66cc1eeb79221c",
+    "web/index.html": "c3e305addedbe0ca292b9e77a66d58d876ddd64286e5e3e79103493cba03a6b2",
+    "web/js/app/catalog.mjs": "14ae0d6e2cb14bfa881c695fbcf2dda44df4768a1c5d0d920ec77e1ca1b29d4b",
+    "web/js/app/config.mjs": "9c1b48b0b99b2206d668703b49d057aff25e7528f045718bfcf37836861a6473",
+    "web/js/app/gate.mjs": "c4a1cdd0b21a66e0198eaac461915c6b402e2d6b6db9aaad0a90f2d8a59b246b",
+    "web/js/app/panels.mjs": "920066e96b038735218bd51ad7f81281ffe738e513b3a4176e6cd380724c331b",
+    "web/js/app/projections.mjs": "e1b823524be8ed6cadcfdeb07df2b375809ed65e8c1cc50b59a6b5cfd5bc087c",
+    "web/js/app/share.mjs": "098dd34231e59f6cd8db963d989e77050addff4d02cba914fe69f3106fcfc22c",
+    "web/js/app/ui.mjs": "9a25f5ebe96b7d0059ec9d82cf2d18a8f1e761cb59cc670ea080f29cd9b98b71",
+    "web/js/app/week.mjs": "324e73c7df14c3aa5c5068f4b8d84b57046d20c3a89544d2fbc0fcd92f7086be",
+    "web/js/audio.mjs": "c7a31e1dcb4c05b0ca2f6103497162482c508942305688441e4d66780e617c67",
+    "web/js/chain/README.md": "4ff40d4a6e32a0463ff2ad361e55310f7ee11c4666ef6d29d8357e777eb9676c",
+    "web/js/chain/abi.mjs": "ed7bd1190416fb5acec94458560d209c3767ad488d0931c84090c674ad1646ee",
+    "web/js/chain/api.mjs": "e5d6f2a7fa28301d1d17b746a0d7bff81cdf8c890fc9d7e7b20ad5cb76ff395f",
+    "web/js/chain/build-pinned.mjs": "35ded5a7bc3f894d8cf32409e151b05878bbc63f7706524090de42479cf24014",
+    "web/js/chain/check.mjs": "b1b3760e27171e7878587ff2fa86d21389fd8ba3032baa55bd967c89c9aa619c",
+    "web/js/chain/contract.mjs": "d2888ff7034097b87a8a81840b857aa3cec8c29ca94632e03754a900ea5905c4",
+    "web/js/chain/index.mjs": "1d49f0cb538ed88208d4cd1a23039c0a4f37e06a70ff876eac947a78378bef59",
+    "web/js/chain/pinned.mjs": "4bdf1ea4df8a77ead7e212b392225bd426f228e0c88bb1b5c02ca5dff6bb6cdd",
+    "web/js/chain/provider.mjs": "cdeead6eb5a99de64cb96908803dbfd4cb3903daa4963e2e0e98b82def37fa3f",
+    "web/js/chain/purchase.mjs": "dc783bbc254bca16ffae8ef666c18601eb0ed95623cb1883b9ad1516c9f46b9d",
+    "web/js/chain/runtime.mjs": "316e31f942649da4f584856b00503493cecbdd89b5a2a4aa3f2fd6c9d30fe096",
+    "web/js/chain/test/anvil.mjs": "40afbd2f4af129ac8cdcd77048e5cf90aa88f42e8e9ccd0775959286257899b6",
+    "web/js/chain/test/fixture.mjs": "40103f5638d63fe9a267e82d76df6feb6e1e9bb7eb80b73bda09864b897b9eb0",
+    "web/js/chain/test/old-runarcade-runtime.json": "6c2293dccafcd70cfb8e229fe576da862b8664ec155afe525aebdeefce1e4cee",
+    "web/js/chain/vendor/noble-hashes-1.8.0/LICENSE": "4f221aee6e072336700c408c68ab3b96a3fc09f6aebe6f48f1bd99e5ef13faec",
+    "web/js/chain/vendor/noble-hashes-1.8.0/VENDOR.md": "26c3253767900fcf82f2d897292296684672bef9d3d012423541c54d289dbd69",
+    "web/js/chain/vendor/noble-hashes-1.8.0/_u64.js": "6689ae1660e03864120a4a084010cd546a9f40b573482debf0d9e6a436703938",
+    "web/js/chain/vendor/noble-hashes-1.8.0/sha3.js": "09d141f13fcf5156195cbab2624f8786ba1bccbbbb64dfa5f36b80bfbfbd628d",
+    "web/js/chain/vendor/noble-hashes-1.8.0/utils.js": "96f43317279a428eeb1575c432c7b086b2448d4136cebebe095157a54d8c3e7d",
+    "web/js/controls.mjs": "96dc8a5b5c04cf3fe593e8dec10f2a20efba96d2ebfd1b03210a2dcf68142db1",
+    "web/js/hud.mjs": "d10b32e48f073fbd501198f53c22fa083118964e54e93f7748ca34a74c1948b5",
+    "web/js/main.mjs": "c95f662ecb77a09a0d91dcf4b73b4691d6367f0d3d43b89b034e074e6c1c2695",
+    "web/js/perf.mjs": "a01e0581315308ba6b9398ab16b1d55d0b31f69d52cb5bc5e184490d23ea2409",
+    "web/js/render.mjs": "daee890f277624348537df31ad62dda90cc46681f2e3029448abe39d5ced4725",
+    "web/js/session.mjs": "1a4016d6de6a2db693237a5272693e7631476c19533c4c090b934576dd4987fb",
+    "web/js/storage.mjs": "fda7552eb0624d51a84cd0e37f09c8fe341fe5d41e09872358f0010d5ea30a49",
+    "web/js/swap/README.md": "20faebc528e50e178dd49d091fb1672ee1cc768124ea3579c137190c06d1f188",
+    "web/js/swap/check.mjs": "1b9f5f6c644d32cc9f5cbb90efbf39409a9670e3b4607f3081f39045d83c6213",
+    "web/js/swap/encode.mjs": "d1d7e47b3cc8e20d278e12455d6a6ee42b1c64948e9bb412290353c3be6a7655",
+    "web/js/swap/index.mjs": "1d26dcd94f5383095d322e1c6e89dfb5b1425714b4025e35fddf10b72d1f7479",
+    "web/js/swap/policy.mjs": "0bb1659ca45a14b6f30cb695fc97100f93cfde4b52b717f11b77f2a9eb3a9249",
+    "web/js/swap/route.mjs": "858194423cc005c5ac48cd92cb9961b532f7f6518f5fc8c90e28896d4c1cfbbd",
+    "web/js/swap/swap.mjs": "fbfd1d94b378d643f69db19343d1f0c39939e48a253334da1e051bb9f0032526",
+    "web/js/swap/test/fixtures/code.json": "ee1705829f9b674251b7219973eefed61366b6108d9247aa266c17e30ff685ab",
+    "web/js/swap/test/fixtures/vectors.json": "72fc6902eacb8787fdb711ec461682fb5eeadc3bc10779cac0b0ebe8fb4171fd",
+    "web/js/swap/test/fork.mjs": "9c3849f8ea33c502d5ac79a3a4e8d26e0ae1b58e47a8569779fedbe2c6b7b269",
+    "web/tests/app/check.mjs": "b74469d4d4d8a21ad30819b7751bd16129815de2e79028c1e1522cfa944d69b3",
+    "web/tests/fake-engine.mjs": "81218f381d92f789c79a54e067999e5607714ed91657f784452df5e3b9c8e49a",
+    "web/tests/native/README.md": "df5ea8f9fb483a09f09957f83db2077e5b21fe549f8d2eec2ed0161addeda4bc",
+    "web/tests/native/audio.mjs": "f6e6617568df96e0227cd3d056dad1787a97de8cf047a30efce5f30d2b0aa5e8",
+    "web/tests/native/check.mjs": "4787c09aa955dce800552f39be0abd4a6cb957d14cb35f8558b1484bfa9dd025",
+    "web/tests/native/legacy-check.mjs": "6f1181bfbff05751959046a73ab3f88221e052f5ad6b89a4235c5fa43c23fbf0",
+    "web/tests/native/lifecycle-evidence.json": "25ef9e30f9a948a7463d2ad376ccab3580bbea03d57aae8adc1f719f2d585e8f",
+    "web/tests/native/lifecycle-run.mjs": "1f7756524d7fcf0788df6bcdda256f91741208a9ab98d457b971a2fa34cedecf",
+    "web/tests/native/lifecycle-sources.mjs": "19d60adb03ac132644ff917fb365dc3a8e82bfc1cbbbb2cd4b01802dc3fabb11",
+    "web/tests/native/lifecycle.mjs": "46305901b396c8c989a2289273cdeb57a6042c3c4fb474a5121cad3ebf62371d",
+    "web/tests/native/media-clock.mjs": "d599a7759f12e8aa42d949bba0affcd20f92427093f9fbe6d85211dc629d2b92",
+    "web/tests/native/mounted-controls-report.json": "85f6d792bc5a87edfa9a1df58ed1088fd54d4afa9d5056e59a00ef33e3704560",
+    "web/tests/native/mounted.mjs": "523eb5f2f31d71516baab20dee95ebc4454c33f562bc836ba4b925ab9f68964c",
+    "web/tests/native/run.mjs": "807e6d396c1162718669b90fa3c9964a92cfffb37ca5f7cc87dda245d5fb360d",
+    "web/tests/native/source.mjs": "aea3cfe74d5e40ce4d5f33f527629cce5c133fa6e67fe512b791e793266fa1cb",
+    "web/tests/panels/check.mjs": "d958ec129eddf67e3efe10aa3f33f72308c477d202b3d19fd4e95d732dc2d20c",
+    "web/tests/practice.test.mjs": "c871e63e5741e6f07328ec8c1c0eedc6c0f1e79a8bc963d663a67c6bc698d44a",
+    "web/tests/render/README.md": "7fa71faec6a0601df8c9350d031fcbc9da61a49add2192779e5605f8954b3ee3",
+    "web/tests/render/check.mjs": "27dafdef5a49a6c4a90f67ad03d1546e78788f15d7ca874dc50799f5b271b517",
+    "web/tests/session/check.mjs": "bdf7a3b221bf98011fc2fe0c0bad514986490cf50450d24d807ba55a7d62773f",
+    "web/tests/session/harness.mjs": "67f57c171e07426b4a5d6f8c62c17be024e59848491e5e8bab141198dde3ef9d"
+  },
+  "buildManifest": "4f221aee6e072336700c408c68ab3b96a3fc09f6aebe6f48f1bd99e5ef13faec  backend/protocol/vendor/noble-hashes-1.8.0/LICENSE\n6689ae1660e03864120a4a084010cd546a9f40b573482debf0d9e6a436703938  backend/protocol/vendor/noble-hashes-1.8.0/_u64.js\n09d141f13fcf5156195cbab2624f8786ba1bccbbbb64dfa5f36b80bfbfbd628d  backend/protocol/vendor/noble-hashes-1.8.0/sha3.js\n96f43317279a428eeb1575c432c7b086b2448d4136cebebe095157a54d8c3e7d  backend/protocol/vendor/noble-hashes-1.8.0/utils.js\n308c74a0a2555153f40860fd0f20ac86e6bbd6bdc6240c2396ca246ab6fabcca  deployments/chain-1.json\n734e0d9f3d0e45fe239919562929895fd900a4a2c1e4eb0e90be82e45693d5b1  game/course-rng.mjs\nff86b317423b0a05dc7df6f7520ada3c3df4e1c001afc386d45e4692e171074f  game/engine.mjs\n5534ad2e44a3b0280d4b24e612e6c1d7c50315781ac94272dba3160e4aa73291  game/replay-codec.mjs\nb8d7fec00de98beefc608a432977245e5659bc1a33d66001a4ae975f45f67529  index.html\n1373a183e7bd7975b4384c2f4c4c41caf77917920d716f79e5ef78a07b4db38e  media/backgrounds/backgrounds.json\n590da2a9662ef9711aebe711dded7d7a7a4ac80380579e4daf6113712e44f783  media/backgrounds/backgrounds.png\ndccec00d21fbf8d385f3557667847511f4a162037aea2850e58eb19a0dfd2fec  media/characters/character-effects.png\nf229559104a364f9dfcccf0f8364cd85eece37e9cebcf9c48790e4c2f94362dc  media/characters/characters-shop.png\nac42f5498bdfb3f6357e5e5d3d82d9a052eae80e3f9cae8e9dad32b20106fe11  media/characters/characters.json\n9724d2db5417401b0c540550b8217294fbf4616a997ac8a31ab7068fec96b4a0  media/characters/characters.png\n3b5d6ae7f795f52f9441e234bc46d116190bdacb88868d869f66e897f986fd85  media/logo/apple-touch-icon.png\nefd55de2e3b503f243d974814367a412a945c9a4347ae9b2ee5f0059b14125fe  media/logo/favicon-32.png\n2183231db17951f243f5f5934d5ac248fe41675a1749e6d78410e1b8ebb73807  media/logo/icon-192.png\nc808c18280a674ba7ff541b3249275ef8723bf4ea44e270cc79ca1e4cd074104  media/logo/icon-512.png\n549834b7cc87d485681e3104c3ccbe526e8beac962a04f52096ce2ea092224a5  media/logo/logo.png\nc453de2cce0f4baa0f9a8727d1235d888fa065032da0551ab20d9ac0fc7d7172  media/logo/site.webmanifest\n390067a8f930c8cace096fe5435ceeeac22a1f7681c550d7916f3190249b3b57  media/logo/social-card.png\nfa9bee6a8c72cba9782c3d0c76e0607f4bba0add763de46b7cd51cc13c9043fe  media/music/game-over.ogg\n5bdf6ca20ea339c27d53f01dc96e6eb802366a801d1ccdfe6eb11f04583f0c96  media/music/jackpot.ogg\n13d906765c06cf5e4b7e3daec15ef0b61705eb2a5cbac6e6d0e9fb8920334027  media/music/manifest.json\n3d77e6bce1906fc81c37497d093ffb7d08dd564688995b4015cf3d53b2f73310  media/music/menu.ogg\n883465257d67f7e07f4db5dd946ba5b045e410c1fa1f92d12220e61fd1459534  media/music/neon-rooftops.ogg\n791752aef290d074a657ba8caea9b01f1fc399f130eb6a09cd801b2e2bfb0db5  media/music/ruined-observatory.ogg\n69087c346f8fd13ddc0015d4cc771d95ec138c2efe4580cbdcdb0bdf036d54ff  media/music/run.ogg\n5e24bae13faf61ffe05e436329a2969b193bfb3ffd3a492e923295487bfda1ce  media/obstacles/obstacles-atlas.png\n360a4dadfbd10ad3fd5109a42ff0446ad5020f1904a18308760d3af1922f1390  media/obstacles/obstacles.json\n8855ff088822342de9e29a48f93ca9772f59f34386b16a976f6b61e09ade777b  media/obstacles/obstacles.png\ne6fd54e12ece4f8f6571f24dd458df25f7c2e70447f5cc660188b575e53bb912  media/sfx/cues.json\n4c727460f058732703a0c5e262e86f42dcc6e10e86a8b59a9ca683d80a0d2f1d  media/sfx/cues.wav\n0747f8adf615f8e074bf78ff59d282b1eb90c1b2b836cad584193a021132c8c0  shared/achievements/index.mjs\n67848fdc868428c5adb10f24658dd27f0bc02194cdf5096f5fecdeb1605a36a8  web/css/app.css\n6afd68dc3ad0d4796d3b9667b031b36505729aecf079b1431a66cc1eeb79221c  web/css/practice.css\nc3e305addedbe0ca292b9e77a66d58d876ddd64286e5e3e79103493cba03a6b2  web/index.html\n14ae0d6e2cb14bfa881c695fbcf2dda44df4768a1c5d0d920ec77e1ca1b29d4b  web/js/app/catalog.mjs\n9c1b48b0b99b2206d668703b49d057aff25e7528f045718bfcf37836861a6473  web/js/app/config.mjs\nc4a1cdd0b21a66e0198eaac461915c6b402e2d6b6db9aaad0a90f2d8a59b246b  web/js/app/gate.mjs\n920066e96b038735218bd51ad7f81281ffe738e513b3a4176e6cd380724c331b  web/js/app/panels.mjs\ne1b823524be8ed6cadcfdeb07df2b375809ed65e8c1cc50b59a6b5cfd5bc087c  web/js/app/projections.mjs\n098dd34231e59f6cd8db963d989e77050addff4d02cba914fe69f3106fcfc22c  web/js/app/share.mjs\n9a25f5ebe96b7d0059ec9d82cf2d18a8f1e761cb59cc670ea080f29cd9b98b71  web/js/app/ui.mjs\n324e73c7df14c3aa5c5068f4b8d84b57046d20c3a89544d2fbc0fcd92f7086be  web/js/app/week.mjs\nc7a31e1dcb4c05b0ca2f6103497162482c508942305688441e4d66780e617c67  web/js/audio.mjs\ned7bd1190416fb5acec94458560d209c3767ad488d0931c84090c674ad1646ee  web/js/chain/abi.mjs\ne5d6f2a7fa28301d1d17b746a0d7bff81cdf8c890fc9d7e7b20ad5cb76ff395f  web/js/chain/api.mjs\nd2888ff7034097b87a8a81840b857aa3cec8c29ca94632e03754a900ea5905c4  web/js/chain/contract.mjs\n1d49f0cb538ed88208d4cd1a23039c0a4f37e06a70ff876eac947a78378bef59  web/js/chain/index.mjs\n4bdf1ea4df8a77ead7e212b392225bd426f228e0c88bb1b5c02ca5dff6bb6cdd  web/js/chain/pinned.mjs\ncdeead6eb5a99de64cb96908803dbfd4cb3903daa4963e2e0e98b82def37fa3f  web/js/chain/provider.mjs\ndc783bbc254bca16ffae8ef666c18601eb0ed95623cb1883b9ad1516c9f46b9d  web/js/chain/purchase.mjs\n316e31f942649da4f584856b00503493cecbdd89b5a2a4aa3f2fd6c9d30fe096  web/js/chain/runtime.mjs\n4f221aee6e072336700c408c68ab3b96a3fc09f6aebe6f48f1bd99e5ef13faec  web/js/chain/vendor/noble-hashes-1.8.0/LICENSE\n6689ae1660e03864120a4a084010cd546a9f40b573482debf0d9e6a436703938  web/js/chain/vendor/noble-hashes-1.8.0/_u64.js\n09d141f13fcf5156195cbab2624f8786ba1bccbbbb64dfa5f36b80bfbfbd628d  web/js/chain/vendor/noble-hashes-1.8.0/sha3.js\n96f43317279a428eeb1575c432c7b086b2448d4136cebebe095157a54d8c3e7d  web/js/chain/vendor/noble-hashes-1.8.0/utils.js\n96dc8a5b5c04cf3fe593e8dec10f2a20efba96d2ebfd1b03210a2dcf68142db1  web/js/controls.mjs\nd10b32e48f073fbd501198f53c22fa083118964e54e93f7748ca34a74c1948b5  web/js/hud.mjs\nc95f662ecb77a09a0d91dcf4b73b4691d6367f0d3d43b89b034e074e6c1c2695  web/js/main.mjs\na01e0581315308ba6b9398ab16b1d55d0b31f69d52cb5bc5e184490d23ea2409  web/js/perf.mjs\ndaee890f277624348537df31ad62dda90cc46681f2e3029448abe39d5ced4725  web/js/render.mjs\n1a4016d6de6a2db693237a5272693e7631476c19533c4c090b934576dd4987fb  web/js/session.mjs\nfda7552eb0624d51a84cd0e37f09c8fe341fe5d41e09872358f0010d5ea30a49  web/js/storage.mjs\nd1d7e47b3cc8e20d278e12455d6a6ee42b1c64948e9bb412290353c3be6a7655  web/js/swap/encode.mjs\n1d26dcd94f5383095d322e1c6e89dfb5b1425714b4025e35fddf10b72d1f7479  web/js/swap/index.mjs\n0bb1659ca45a14b6f30cb695fc97100f93cfde4b52b717f11b77f2a9eb3a9249  web/js/swap/policy.mjs\n858194423cc005c5ac48cd92cb9961b532f7f6518f5fc8c90e28896d4c1cfbbd  web/js/swap/route.mjs\nfbfd1d94b378d643f69db19343d1f0c39939e48a253334da1e051bb9f0032526  web/js/swap/swap.mjs\n",
+  "browser": {
+    "observedAt": "2026-11-29T03:23:42.297Z",
+    "buildSha256": "cb7c9a7e596f01301741d63e44223b251aedd992047df2c3ce9eabd5fc9872c9",
+    "publicFiles": 71,
+    "checks": [
+      {
+        "id": "practice-terminal-animation",
+        "status": "pass",
+        "observed": {
+          "draws": 30,
+          "atlasOffsets": [
+            0,
+            64,
+            128,
+            192
+          ],
+          "terminalTicks": [
+            251
+          ]
+        }
+      },
+      {
+        "id": "practice-game-over-music",
+        "status": "pass",
+        "observed": [
+          "/media/music/menu.ogg",
+          "/media/music/run.ogg",
+          "/media/music/game-over.ogg"
+        ]
+      },
+      {
+        "id": "practice-desktop",
+        "status": "pass",
+        "observed": {
+          "input": "keyboard",
+          "duck": "keyboard hold",
+          "run": {
+            "meters": 30.057,
+            "tick": 251,
+            "alive": false,
+            "newBest": true
+          },
+          "bestAfterReload": "30 m",
+          "paidControlsDisabled": 22,
+          "context": "chromium-desktop",
+          "diagnostics": {
+            "consoleWarnings": [],
+            "consoleErrors": [],
+            "pageErrors": [],
+            "requestFailures": [],
+            "httpErrors": [],
+            "audioRequests": [
+              "200 /media/sfx/cues.json",
+              "200 /media/sfx/cues.wav",
+              "206 /media/music/menu.ogg",
+              "206 /media/music/run.ogg",
+              "206 /media/music/game-over.ogg"
+            ]
+          },
+          "geometry": {
+            "css": [
+              1014,
+              393.359375
+            ],
+            "backing": [
+              1014,
+              393
+            ],
+            "clipRects": [
+              [
+                51,
+                92,
+                912,
+                208
+              ]
+            ],
+            "touchTargetsCss": [
+              [
+                506,
+                48
+              ],
+              [
+                506,
+                48
+              ]
+            ],
+            "expectedClip": [
+              51,
+              92,
+              912,
+              208
+            ],
+            "window": [
+              1366,
+              768
+            ],
+            "dpr": 1,
+            "points": 0,
+            "visible": [
+              912,
+              208
+            ],
+            "aheadPx": 800,
+            "contentCssWidth": 912,
+            "horizontalOverflow": 0
+          },
+          "progress": "reload",
+          "frameTimes": {
+            "frames": 251,
+            "fps": 60,
+            "avgMs": 16.67,
+            "p95Ms": 16.7,
+            "p99Ms": 16.8,
+            "longFrames": 0,
+            "ticksPerFrame": 1,
+            "droppedMs": 0
+          },
+          "inputTrace": {
+            "keys": [
+              {
+                "type": "keydown",
+                "code": "Enter",
+                "target": "primary"
+              },
+              {
+                "type": "keyup",
+                "code": "Enter",
+                "target": "primary"
+              },
+              {
+                "type": "keydown",
+                "code": "Space",
+                "target": ""
+              },
+              {
+                "type": "keyup",
+                "code": "Space",
+                "target": ""
+              },
+              {
+                "type": "keydown",
+                "code": "ArrowDown",
+                "target": ""
+              },
+              {
+                "type": "keyup",
+                "code": "ArrowDown",
+                "target": ""
+              }
+            ],
+            "pointers": [
+              {
+                "type": "pointerdown",
+                "target": "sound",
+                "pointerType": "mouse"
+              },
+              {
+                "type": "pointerdown",
+                "target": "hud-distance",
+                "pointerType": "mouse"
+              }
+            ]
+          },
+          "achievements": "★ First finish — Finish a run. · Practice (local, unverified, no reward)☆ 100 metres — Reach 100 metres in one run. · Practice (local, unverified, no reward)☆ 500 metres — Reach 500 metres in one run. · Practice (local, unverified, no reward)☆ 1,000 metres — Reach 1,000 metres in one run. · Practice (local, unverified, no reward)☆ Royal return — Use the Royal revive during a run. · Practice (local, unverified, no reward)",
+          "audio": {
+            "cues": [
+              "start",
+              "jump",
+              "landing",
+              "duck",
+              "death",
+              "best"
+            ],
+            "mediaEvents": [
+              {
+                "event": "playing",
+                "path": "/media/music/menu.ogg"
+              },
+              {
+                "event": "pause",
+                "path": "/media/music/menu.ogg"
+              },
+              {
+                "event": "playing",
+                "path": "/media/music/run.ogg"
+              },
+              {
+                "event": "pause",
+                "path": "/media/music/run.ogg"
+              },
+              {
+                "event": "playing",
+                "path": "/media/music/game-over.ogg"
+              }
+            ],
+            "deathBestGapMs": 120
+          },
+          "reloadMediaCancellations": 0,
+          "screenshotCspMessages": 0,
+          "profile": "Practice best: 30 m (local, unverified)",
+          "speedMmPerSec": {
+            "rules": "peperun-physics/2",
+            "samples": [
+              [
+                0,
+                7000
+              ],
+              [
+                30000,
+                7375
+              ],
+              [
+                100000,
+                8250
+              ],
+              [
+                880000,
+                18000
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "id": "practice-portrait",
+        "status": "pass",
+        "observed": {
+          "input": "touch",
+          "duck": "Chromium CDP touchStart/touchEnd hold",
+          "run": {
+            "meters": 30.057,
+            "tick": 251,
+            "alive": false,
+            "newBest": true
+          },
+          "bestAfterReload": "30 m",
+          "paidControlsDisabled": 22,
+          "context": "chromium-portrait",
+          "diagnostics": {
+            "consoleWarnings": [],
+            "consoleErrors": [],
+            "pageErrors": [],
+            "requestFailures": [],
+            "httpErrors": [],
+            "audioRequests": [
+              "200 /media/sfx/cues.json",
+              "200 /media/sfx/cues.wav",
+              "206 /media/music/menu.ogg",
+              "206 /media/music/run.ogg",
+              "206 /media/music/game-over.ogg"
+            ]
+          },
+          "geometry": {
+            "css": [
+              367,
+              198.359375
+            ],
+            "backing": [
+              734,
+              397
+            ],
+            "clipRects": [
+              [
+                0,
+                115,
+                734,
+                167
+              ]
+            ],
+            "touchTargetsCss": [
+              [
+                182.5,
+                72
+              ],
+              [
+                182.5,
+                72
+              ]
+            ],
+            "expectedClip": [
+              0,
+              115,
+              734,
+              167
+            ],
+            "window": [
+              393,
+              852
+            ],
+            "dpr": 2,
+            "points": 1,
+            "visible": [
+              912,
+              208
+            ],
+            "aheadPx": 800,
+            "contentCssWidth": 367,
+            "horizontalOverflow": 0
+          },
+          "progress": "reload",
+          "frameTimes": {
+            "frames": 250,
+            "fps": 60,
+            "avgMs": 16.67,
+            "p95Ms": 16.7,
+            "p99Ms": 16.8,
+            "longFrames": 0,
+            "ticksPerFrame": 1,
+            "droppedMs": 0
+          },
+          "inputTrace": {
+            "keys": [],
+            "pointers": [
+              {
+                "type": "pointerdown",
+                "target": "sound",
+                "pointerType": "touch"
+              },
+              {
+                "type": "touchstart",
+                "target": "sound"
+              },
+              {
+                "type": "pointerdown",
+                "target": "primary",
+                "pointerType": "touch"
+              },
+              {
+                "type": "touchstart",
+                "target": "primary"
+              },
+              {
+                "type": "pointerdown",
+                "target": "btn-jump",
+                "pointerType": "touch"
+              },
+              {
+                "type": "touchstart",
+                "target": "btn-jump"
+              },
+              {
+                "type": "pointerdown",
+                "target": "btn-duck",
+                "pointerType": "touch"
+              },
+              {
+                "type": "touchstart",
+                "target": "btn-duck"
+              }
+            ]
+          },
+          "achievements": "★ First finish — Finish a run. · Practice (local, unverified, no reward)☆ 100 metres — Reach 100 metres in one run. · Practice (local, unverified, no reward)☆ 500 metres — Reach 500 metres in one run. · Practice (local, unverified, no reward)☆ 1,000 metres — Reach 1,000 metres in one run. · Practice (local, unverified, no reward)☆ Royal return — Use the Royal revive during a run. · Practice (local, unverified, no reward)",
+          "nativeTouchInputs": [
+            {
+              "type": "pointerdown",
+              "target": "sound",
+              "pointerType": "touch"
+            },
+            {
+              "type": "touchstart",
+              "target": "sound"
+            },
+            {
+              "type": "pointerdown",
+              "target": "primary",
+              "pointerType": "touch"
+            },
+            {
+              "type": "touchstart",
+              "target": "primary"
+            },
+            {
+              "type": "pointerdown",
+              "target": "btn-jump",
+              "pointerType": "touch"
+            },
+            {
+              "type": "touchstart",
+              "target": "btn-jump"
+            },
+            {
+              "type": "pointerdown",
+              "target": "btn-duck",
+              "pointerType": "touch"
+            },
+            {
+              "type": "touchstart",
+              "target": "btn-duck"
+            }
+          ],
+          "audio": {
+            "cues": [
+              "start",
+              "jump",
+              "landing",
+              "duck",
+              "death",
+              "best"
+            ],
+            "mediaEvents": [
+              {
+                "event": "playing",
+                "path": "/media/music/menu.ogg"
+              },
+              {
+                "event": "pause",
+                "path": "/media/music/menu.ogg"
+              },
+              {
+                "event": "playing",
+                "path": "/media/music/run.ogg"
+              },
+              {
+                "event": "pause",
+                "path": "/media/music/run.ogg"
+              },
+              {
+                "event": "playing",
+                "path": "/media/music/game-over.ogg"
+              }
+            ],
+            "deathBestGapMs": 120
+          },
+          "reloadMediaCancellations": 0,
+          "screenshotCspMessages": 0,
+          "profile": "Practice best: 30 m (local, unverified)",
+          "speedMmPerSec": {
+            "rules": "peperun-physics/2",
+            "samples": [
+              [
+                0,
+                7000
+              ],
+              [
+                30000,
+                7375
+              ],
+              [
+                100000,
+                8250
+              ],
+              [
+                880000,
+                18000
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "id": "practice-landscape",
+        "status": "pass",
+        "observed": {
+          "input": "touch",
+          "duck": "Chromium CDP touchStart/touchEnd hold",
+          "run": {
+            "meters": 30.057,
+            "tick": 251,
+            "alive": false,
+            "newBest": true
+          },
+          "bestAfterReload": "30 m",
+          "paidControlsDisabled": 22,
+          "context": "chromium-landscape",
+          "diagnostics": {
+            "consoleWarnings": [],
+            "consoleErrors": [],
+            "pageErrors": [],
+            "requestFailures": [],
+            "httpErrors": [],
+            "audioRequests": [
+              "200 /media/sfx/cues.json",
+              "200 /media/sfx/cues.wav",
+              "206 /media/music/menu.ogg",
+              "206 /media/music/run.ogg",
+              "206 /media/music/game-over.ogg"
+            ]
+          },
+          "geometry": {
+            "css": [
+              826,
+              221.9375
+            ],
+            "backing": [
+              1652,
+              444
+            ],
+            "clipRects": [
+              [
+                370,
+                118,
+                912,
+                208
+              ]
+            ],
+            "touchTargetsCss": [
+              [
+                412,
+                52
+              ],
+              [
+                412,
+                52
+              ]
+            ],
+            "expectedClip": [
+              370,
+              118,
+              912,
+              208
+            ],
+            "window": [
+              852,
+              393
+            ],
+            "dpr": 2,
+            "points": 1,
+            "visible": [
+              912,
+              208
+            ],
+            "aheadPx": 800,
+            "contentCssWidth": 456,
+            "horizontalOverflow": 0
+          },
+          "progress": "reload",
+          "frameTimes": {
+            "frames": 250,
+            "fps": 60,
+            "avgMs": 16.67,
+            "p95Ms": 16.8,
+            "p99Ms": 16.8,
+            "longFrames": 0,
+            "ticksPerFrame": 1,
+            "droppedMs": 0
+          },
+          "inputTrace": {
+            "keys": [],
+            "pointers": [
+              {
+                "type": "pointerdown",
+                "target": "sound",
+                "pointerType": "touch"
+              },
+              {
+                "type": "touchstart",
+                "target": "sound"
+              },
+              {
+                "type": "pointerdown",
+                "target": "primary",
+                "pointerType": "touch"
+              },
+              {
+                "type": "touchstart",
+                "target": "primary"
+              },
+              {
+                "type": "pointerdown",
+                "target": "btn-jump",
+                "pointerType": "touch"
+              },
+              {
+                "type": "touchstart",
+                "target": "btn-jump"
+              },
+              {
+                "type": "pointerdown",
+                "target": "btn-duck",
+                "pointerType": "touch"
+              },
+              {
+                "type": "touchstart",
+                "target": "btn-duck"
+              }
+            ]
+          },
+          "achievements": "★ First finish — Finish a run. · Practice (local, unverified, no reward)☆ 100 metres — Reach 100 metres in one run. · Practice (local, unverified, no reward)☆ 500 metres — Reach 500 metres in one run. · Practice (local, unverified, no reward)☆ 1,000 metres — Reach 1,000 metres in one run. · Practice (local, unverified, no reward)☆ Royal return — Use the Royal revive during a run. · Practice (local, unverified, no reward)",
+          "nativeTouchInputs": [
+            {
+              "type": "pointerdown",
+              "target": "sound",
+              "pointerType": "touch"
+            },
+            {
+              "type": "touchstart",
+              "target": "sound"
+            },
+            {
+              "type": "pointerdown",
+              "target": "primary",
+              "pointerType": "touch"
+            },
+            {
+              "type": "touchstart",
+              "target": "primary"
+            },
+            {
+              "type": "pointerdown",
+              "target": "btn-jump",
+              "pointerType": "touch"
+            },
+            {
+              "type": "touchstart",
+              "target": "btn-jump"
+            },
+            {
+              "type": "pointerdown",
+              "target": "btn-duck",
+              "pointerType": "touch"
+            },
+            {
+              "type": "touchstart",
+              "target": "btn-duck"
+            }
+          ],
+          "audio": {
+            "cues": [
+              "start",
+              "jump",
+              "landing",
+              "duck",
+              "death",
+              "best"
+            ],
+            "mediaEvents": [
+              {
+                "event": "playing",
+                "path": "/media/music/menu.ogg"
+              },
+              {
+                "event": "pause",
+                "path": "/media/music/menu.ogg"
+              },
+              {
+                "event": "playing",
+                "path": "/media/music/run.ogg"
+              },
+              {
+                "event": "pause",
+                "path": "/media/music/run.ogg"
+              },
+              {
+                "event": "playing",
+                "path": "/media/music/game-over.ogg"
+              }
+            ],
+            "deathBestGapMs": 120
+          },
+          "reloadMediaCancellations": 0,
+          "screenshotCspMessages": 0,
+          "profile": "Practice best: 30 m (local, unverified)",
+          "speedMmPerSec": {
+            "rules": "peperun-physics/2",
+            "samples": [
+              [
+                0,
+                7000
+              ],
+              [
+                30000,
+                7375
+              ],
+              [
+                100000,
+                8250
+              ],
+              [
+                880000,
+                18000
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "id": "reconnect-keyboard",
+        "status": "pass",
+        "observed": {
+          "final": {
+            "tick": 348,
+            "distanceMm": 42100,
+            "alive": false,
+            "revives": 1,
+            "stateHash": "0x61c9ab479d40b76cf7d8d92d14280b5d92aa6bb0786dc9dc47fba25f44d62779",
+            "matchesReplay": true
+          },
+          "reconnects": 1,
+          "observations": [
+            {
+              "action": "jump",
+              "held": {
+                "tick": 4,
+                "heightPx": 27,
+                "ducking": false
+              },
+              "input": [
+                {
+                  "seq": 1,
+                  "clientTick": 0,
+                  "action": "jump_start"
+                },
+                {
+                  "seq": 2,
+                  "clientTick": 7,
+                  "action": "jump_end"
+                }
+              ],
+              "ack": [
+                {
+                  "seq": 1,
+                  "tick": 1
+                },
+                {
+                  "seq": 2,
+                  "tick": 7
+                }
+              ]
+            },
+            {
+              "action": "duck",
+              "held": {
+                "tick": 42,
+                "heightPx": 0,
+                "ducking": true
+              },
+              "input": [
+                {
+                  "seq": 3,
+                  "clientTick": 38,
+                  "action": "duck_start"
+                },
+                {
+                  "seq": 4,
+                  "clientTick": 45,
+                  "action": "duck_end"
+                }
+              ],
+              "ack": [
+                {
+                  "seq": 3,
+                  "tick": 38
+                },
+                {
+                  "seq": 4,
+                  "tick": 45
+                }
+              ]
+            }
+          ],
+          "trustedEvents": 26,
+          "acknowledgments": 10,
+          "hud": "42 m"
+        }
+      },
+      {
+        "id": "reconnect-portrait",
+        "status": "pass",
+        "observed": {
+          "final": {
+            "tick": 348,
+            "distanceMm": 42100,
+            "alive": false,
+            "revives": 1,
+            "stateHash": "0x37680ba75548690de4d81e9d2f6d2cbaa5e5f2b5cacae0aa9c0fbfabb251df4a",
+            "matchesReplay": true
+          },
+          "reconnects": 1,
+          "observations": [
+            {
+              "action": "jump",
+              "held": {
+                "tick": 4,
+                "heightPx": 27,
+                "ducking": false
+              },
+              "input": [
+                {
+                  "seq": 1,
+                  "clientTick": 0,
+                  "action": "jump_start"
+                },
+                {
+                  "seq": 2,
+                  "clientTick": 7,
+                  "action": "jump_end"
+                }
+              ],
+              "ack": [
+                {
+                  "seq": 1,
+                  "tick": 1
+                },
+                {
+                  "seq": 2,
+                  "tick": 7
+                }
+              ]
+            },
+            {
+              "action": "duck",
+              "held": {
+                "tick": 42,
+                "heightPx": 0,
+                "ducking": true
+              },
+              "input": [
+                {
+                  "seq": 3,
+                  "clientTick": 38,
+                  "action": "duck_start"
+                },
+                {
+                  "seq": 4,
+                  "clientTick": 45,
+                  "action": "duck_end"
+                }
+              ],
+              "ack": [
+                {
+                  "seq": 3,
+                  "tick": 38
+                },
+                {
+                  "seq": 4,
+                  "tick": 45
+                }
+              ]
+            },
+            {
+              "orientation": {
+                "before": {
+                  "time": 1.667923,
+                  "paused": false
+                },
+                "after": {
+                  "time": 1.786944,
+                  "paused": false,
+                  "events": []
+                },
+                "musicInterrupted": false
+              }
+            },
+            {
+              "afterOrientation": [
+                "jump_start",
+                "jump_end",
+                "duck_start",
+                "duck_end"
+              ]
+            }
+          ],
+          "trustedEvents": 29,
+          "acknowledgments": 16,
+          "hud": "42 m"
+        }
+      },
+      {
+        "id": "adapter-io.metamask",
+        "status": "pass",
+        "observed": {
+          "rdns": "io.metamask",
+          "calls": [
+            "eth_requestAccounts",
+            "eth_chainId",
+            "wallet_switchEthereumChain",
+            "eth_chainId"
+          ],
+          "swap": "Swap unavailable: Swap not enabled: no published swap policy.",
+          "policy": "Swap policy: Swap not enabled: no published swap policy.",
+          "paidControlsDisabled": 22,
+          "adapter": "injected EIP-6963 provider"
+        }
+      },
+      {
+        "id": "adapter-io.rabby",
+        "status": "pass",
+        "observed": {
+          "rdns": "io.rabby",
+          "calls": [
+            "eth_requestAccounts",
+            "eth_chainId",
+            "wallet_switchEthereumChain",
+            "eth_chainId"
+          ],
+          "swap": "Swap unavailable: Swap not enabled: no published swap policy.",
+          "policy": "Swap policy: Swap not enabled: no published swap policy.",
+          "paidControlsDisabled": 22,
+          "adapter": "injected EIP-6963 provider"
+        }
+      },
+      {
+        "id": "mounted-assembly",
+        "status": "fail",
+        "detail": "AssertionError [ERR_ASSERTION]: RunArcade contract construction\n\n'0x0' !== '0x1'\n\n    at Object.deploy (file://test/integration/local-chain.mjs:139:12)\n    at async assembledFixture (file://test/browser-review/assembled-fixture.mjs:116:22)\n    at async mounted (file://test/browser-review/mounted.mjs:17:3)\n    at async file://test/review-e5-game/browser.mjs:132:7\n    at async record (file://test/review-e5-game/browser.mjs:30:58)\n    at async file://test/review-e5-game/browser.mjs:131:5"
+      }
+    ],
+    "browser": {
+      "name": "Chromium",
+      "version": "158.0.8127.0",
+      "headless": true
+    },
+    "publication": {
+      "url": "https://peperun.imd.site/",
+      "checkedAt": "2026-11-29T03:24:18.283Z",
+      "status": "FAIL",
+      "resources": [
+        {
+          "path": "/",
+          "httpStatus": 404,
+          "bytes": 331,
+          "sha256": "9f5bdf08734a6beb74e9e73fad6383e3f1988959ae9e430027c89278f1ecc353",
+          "match": false,
+          "title": "No such site"
+        },
+        {
+          "path": "/SHA256SUMS",
+          "httpStatus": 404,
+          "bytes": 331,
+          "sha256": "9f5bdf08734a6beb74e9e73fad6383e3f1988959ae9e430027c89278f1ecc353",
+          "match": false
+        },
+        {
+          "path": "/web/js/main.mjs",
+          "httpStatus": 404,
+          "bytes": 331,
+          "sha256": "9f5bdf08734a6beb74e9e73fad6383e3f1988959ae9e430027c89278f1ecc353",
+          "match": false
+        }
+      ]
+    },
+    "command": "node test/review-e5-game/browser.mjs <playwright-core/index.mjs> <chromium> <scratch/browser.json>",
+    "exitCode": 1,
+    "pass": 9,
+    "fail": 1,
+    "skip": 0
+  },
+  "lanes": [
+    {
+      "id": "artifacts",
+      "class": "fixture",
+      "command": "node script/check-artifacts.mjs",
+      "exitCode": 0,
+      "pass": 7,
+      "fail": 0,
+      "skip": 0,
+      "observations": [
+        "PASS deployments/compiled/standard-json-input.json",
+        "PASS deployments/compiled/RunVerifier.json",
+        "PASS docs/abi/RunVerifier.json",
+        "PASS deployments/compiled/RunArcade.json",
+        "PASS docs/abi/RunArcade.json",
+        "PASS deployments/manifest.json",
+        "PASS committed records: two deployable contracts, constructor and immutable mappings consistent",
+        "7 passed, 0 failed"
+      ]
+    },
+    {
+      "id": "refresh",
+      "class": "fixture",
+      "command": "node test/artifact-refresh/check.mjs",
+      "exitCode": 0,
+      "pass": 20,
+      "fail": 0,
+      "skip": 0,
+      "observations": [
+        "ok   forge is available (the fresh comparison cannot be skipped); compiler equals the foundry.toml pin (18 ms)",
+        "ok   no git submodule, gitlink or nested .git is tracked (7 ms)",
+        "ok   node script/check-artifacts.mjs: committed records equal a fresh Forge build (626 ms)",
+        "ok   node web/js/chain/build-pinned.mjs --check: browser pins equal the artifacts (85 ms)",
+        "ok   fresh compile of the production import closure: all six records byte-identical (988 ms)",
+        "ok   Standard JSON: closure sources only, content equals disk, settings equal the fresh Forge input (1 ms)",
+        "ok   committed Standard JSON sources rebuilt alone reproduce the committed creation/runtime bytecode and ABI (513 ms)",
+        "ok   whole-tree forge build (root foundry.toml, LiveInputs included) yields the same two bytecodes (546 ms)",
+        "ok   constructor RunArcade(verifier, owner_, token) and immutable assignments resolved independently from the AST (1 ms)",
+        "ok   manifest: exactly RunVerifier then RunArcade deployable; LiveInputs experimental and outside deployOrder (7 ms)",
+        "ok   browser pins carry the current source, bytecode, selector and rules identity (0 ms)",
+        "ok   owner powers are only configureRoles (once) and setPurchasesPaused; economics fixed in source (1 ms)",
+        "ok   chain descriptors keep owner/operators/addresses unset and no broadcast; paid admission closed (1 ms)",
+        "ok   NEG edited source (comment only): source hashes, Standard JSON and manifest go stale (490 ms)",
+        "ok   NEG edited source (code): creation bytecode changes and the records go stale (509 ms)",
+        "ok   NEG stale bytecode: a flipped runtime byte is rejected by validate, the fresh compare and build-pinned (210 ms)",
+        "ok   NEG wrong constructor mapping: reordered/renamed inputs and swapped arguments are rejected (981 ms)",
+        "ok   NEG wrong immutable mapping: swapped names or offsets are rejected (209 ms)",
+        "ok   NEG third manifest deployment: LiveInputs in deployOrder/contracts or the Standard JSON is rejected (21 ms)",
+        "ok   docs/deployment.md records the exact tested hashes and current reproduction commands (1 ms)",
+        "20 passed, 0 failed, 0 skipped. Evidence: fixture (local offline Forge build). Fork: NOT RUN. Live Sepolia/mainnet: NOT RUN (no deployment exists; none is claimed)."
+      ]
+    },
+    {
+      "id": "pins",
+      "class": "fixture",
+      "command": "node web/js/chain/build-pinned.mjs --check",
+      "exitCode": 0,
+      "pass": 1,
+      "fail": 0,
+      "skip": 0,
+      "observations": [
+        "pinned.mjs matches deployments/compiled artifacts"
+      ]
+    },
+    {
+      "id": "lifecycle",
+      "class": "fixture",
+      "command": "node test/integration/check.mjs",
+      "exitCode": 0,
+      "pass": 8,
+      "fail": 0,
+      "skip": 1,
+      "observations": [
+        "PASS site: 71 public files, 1730617 bytes",
+        "PASS source and built resource graph, HTTP media, security headers and null-config guest mode (71 public files)",
+        "PASS keeper restart and no-winner rollover of 1 IMD while purchases are paused",
+        "PASS local chain-1 EVM: independent replay of 46 m, two attestations, relay, 8 IMD payout, Royal revive and expiry, persistent skin",
+        "PASS readiness and backpressure: missing settings, approvals, storage, witness, custody, signer, eligibility, broadcast and pre-ACK concurrency",
+        "ok 1 - v1 database migrates to v4 once, preserving legacy evidence and digests across restarts",
+        "ok 2 - fresh database is created at v4 and newer schemas are refused",
+        "ok 3 - v4 store refuses to be opened by the frozen v1 code",
+        "ok 4 - v2 staged database keeps held events and never re-admits legacy purchases",
+        "# pass 4",
+        "# fail 0",
+        "# skipped 0",
+        "# duration_ms 214.491705",
+        "MAINNET FORK NOT RUN: supply IMD_FORK_RPC for the pinned historical conformance test."
+      ]
+    },
+    {
+      "id": "recovery",
+      "class": "fixture",
+      "command": "node test/assembled-recovery/check.mjs",
+      "exitCode": 0,
+      "pass": 4,
+      "fail": 0,
+      "skip": 0,
+      "observations": [
+        "PASS exact single-use recovery proofs and 16 MiB encoding fence",
+        "PASS assembled SQLite recovery with lost revoke and completion ACKs, missing sink, settlement rollback, seed/purchase reorgs, re-mining, stale page/build refusal and quarantine",
+        "PASS local chain-1 EVM: independent replay of 43 m, two attestations, relay, 8 IMD payout, Royal revive and expiry, persistent skin",
+        "PASS readiness and backpressure: missing settings, approvals, storage, witness, custody, signer, eligibility, broadcast and pre-ACK concurrency"
+      ]
+    },
+    {
+      "id": "assembly",
+      "class": "fixture",
+      "command": "node --test services/main/test/assembly.test.mjs",
+      "exitCode": 0,
+      "pass": 6,
+      "fail": 0,
+      "skip": 0,
+      "observations": [
+        "ok 1 - relay route regression: the unprovisioned composition reaches POST before read-only refusal",
+        "ok 2 - relay: a valid doubly signed score is relayed while paid play / purchases are closed",
+        "ok 3 - relay: refused cases (wrong method, unsigned, singly signed, body, oversized, query, origin)",
+        "ok 4 - relay: repeated requests reuse the stored record; concurrent duplicates and floods are refused",
+        "ok 5 - restart: relayed calldata survives a worker restart without the publishers",
+        "ok 6 - CR-ASSEMBLY: live canonical retention guard and all recovery sinks are wired (regression)",
+        "# pass 6",
+        "# fail 0",
+        "# skipped 0",
+        "# duration_ms 476.321718"
+      ]
+    },
+    {
+      "id": "physics",
+      "class": "fixture",
+      "command": "node --test game/test/engine.test.mjs game/test/reachability.test.mjs game/test/replay.test.mjs web/tests/practice.test.mjs",
+      "exitCode": 0,
+      "pass": 54,
+      "fail": 0,
+      "skip": 0,
+      "observations": [
+        "ok 1 - createRun validates seed and exposes the documented state",
+        "ok 2 - one call is one 1/60 s tick; distance integrates speed exactly",
+        "ok 3 - speed increases with distance, is bounded, and reaches the cap",
+        "ok 4 - scoring is whole metres of distanceMm",
+        "ok 5 - jump starts on the rising edge only; holding does not re-jump",
+        "ok 6 - full jump: 40 airborne ticks, apex 100 px; released jump is lower",
+        "ok 7 - jump buffer: a press within 6 ticks of landing jumps on landing, earlier does not",
+        "ok 8 - duck transitions: ground duck, release, fast fall, landing duck, jump wins on ground",
+        "ok 9 - hitboxes: Classic and all 20 skins share collision geometry",
+        "ok 10 - hitbox boundaries are exact and half-open",
+        "ok 11 - idle run dies on the first obstacle with the expected contact",
+        "ok 12 - Royal: survives the first lethal contact keeping distance, the second kills",
+        "ok 13 - stepRun is pure: the input state is not mutated",
+        "ok 14 - every obstacle kind has exactly one readable answer",
+        "ok 15 - generated courses obey gap and reaction-window rules (1500 seeds × 3 km)",
+        "ok 16 - generated courses differ by seed and are input-independent",
+        "ok 17 - every obstacle appears off screen and is visible ≥ 0.5 s before contact",
+        "ok 18 - reachable path: autopilot survives 2.4 km on 200 seeds without Royal, across all speeds",
+        "ok 19 - jump windows: every ground obstacle has a clearing window of ≥ 8 ticks, at every speed band",
+        "ok 20 - fixtures pin the current rules version",
+        "ok 21 - headless replay fixture: full-entropy-seed",
+        "ok 22 - headless replay fixture: idle-death",
+        "ok 23 - headless replay fixture: royal-two-collisions",
+        "ok 24 - headless replay fixture: autopilot-600m-then-idle",
+        "ok 25 - headless replay fixture: autopilot-1200m-max-speed",
+        "ok 26 - headless replay fixture: royal-autopilot-then-idle",
+        "ok 27 - headless replay fixture: random-masks",
+        "ok 28 - headless replay fixture: duck-forever",
+        "ok 29 - identical replay: same seed + inputs give identical states every tick",
+        "ok 30 - replay reports inputs supplied after death",
+        "ok 31 - serialization round-trips and a restored state continues identically",
+        "ok 32 - input encoding round-trips and rejects malformed runs",
+        "ok 33 - key map: Space/ArrowUp/W jump (1), ArrowDown/S duck (2)",
+        "ok 34 - a tap between two ticks still reaches exactly one tick",
+        "ok 35 - held duck stays on every tick until released; jump+duck combine",
+        "ok 36 - key repeat does not re-latch, releaseAll clears everything",
+        "ok 37 - bindControls: keyboard and touch pads drive the mask; start press is not sent as a jump",
+        "ok 38 - HUD formats meters, m/s and time",
+        "ok 39 - HUD state per phase",
+        "ok 40 - personal best and top-10 practice ranking persist",
+        "ok 41 - start calls createRun(seed, royal=false) and runs 60 ticks per second",
+        "ok 42 - fixed step: long stalls are capped, never more than MAX_TICKS_PER_FRAME per frame",
+        "ok 43 - render interpolation blends height and obstacle x by id",
+        "ok 44 - buttons reach stepRun: jump then held duck",
+        "ok 45 - visibility pause freezes the run; resume has a countdown before ticks",
+        "ok 46 - death records score + personal best; one-tap replay after grace with a fresh seed",
+        "ok 47 - engine that mutates state in place still interpolates correctly",
+        "ok 48 - character frames: 4 run, 2 duck, rise, fall",
+        "ok 49 - worlds evolve every 500 m and wrap",
+        "ok 50 - cue lookup uses cues.json [startMs,endMs] with aliases",
+        "ok 51 - frame meter reports fps and long frames",
+        "ok 52 - index.html: headline, slogan, Play practice and playfield come first",
+        "ok 53 - main.mjs resolves engine and media relative to the page as ../game and ../media",
+        "ok 54 - merged tree: real game/engine.mjs drives a practice session",
+        "# pass 54",
+        "# fail 0",
+        "# skipped 0",
+        "# duration_ms 25916.89844"
+      ]
+    },
+    {
+      "id": "app",
+      "class": "fixture",
+      "command": "node web/tests/app/check.mjs",
+      "exitCode": 0,
+      "pass": 13,
+      "fail": 0,
+      "skip": 0,
+      "observations": [
+        "ok   every element id used by main.mjs and app/ui.mjs exists exactly once in index.html",
+        "ok   CSP is explicit, allowlisted, and compatible with every built path",
+        "ok   copy is truthful: no burn / coming-soon text; sink disclosure present",
+        "ok   gated controls are disabled in markup and live status is accessible",
+        "ok   no code path requests wallet accounts at load",
+        "ok   tampered practice storage is rejected record by record",
+        "ok   tampered achievements storage is rejected; practice cannot hold royal-revive",
+        "ok   catalogue: 20 permanent skins at 5 IMD, entry 1, Royal 10, 50/25/25 split; inventory only from chain",
+        "ok   paid gate: closed for every missing piece, open only on paid:true",
+        "ok   week calendar matches RunArcade (Sunday 20:00 UTC, entries close 19:30)",
+        "ok   site config: empty or unsafe values mean not connected",
+        "ok   mounted app: free play without configuration, no wallet prompt, gated controls disabled",
+        "ok   legacy practice suite passes (node --test web/tests/practice.test.mjs)",
+        "13 passed, 0 failed"
+      ]
+    },
+    {
+      "id": "projections",
+      "class": "fixture",
+      "command": "node --test services/projections/test/launch-events.test.mjs",
+      "exitCode": 0,
+      "pass": 3,
+      "fail": 0,
+      "skip": 0,
+      "observations": [
+        "ok 1 - launchStatus and unpaid reflect RolesConfigured, PurchasesPausedSet, PayoutDeferred and PayoutClaimed",
+        "ok 2 - a reorg that removes the PayoutClaimed restores the unpaid balance and the deferred payout status",
+        "ok 3 - restart replays the launch-event journal from the persisted cursor without duplicating totals",
+        "# pass 3",
+        "# fail 0",
+        "# skipped 0",
+        "# duration_ms 284.428488"
+      ]
+    },
+    {
+      "id": "royal",
+      "class": "fixture",
+      "command": "forge test --offline --out test/scratch/e5-game/forge-out --cache-path test/scratch/e5-game/forge-cache --match-test testRoyalWeeklyNoStackingSnapshot",
+      "exitCode": 0,
+      "pass": 1,
+      "fail": 0,
+      "skip": 0,
+      "observations": [
+        "[PASS] testRoyalWeeklyNoStackingSnapshot() (gas: 2394418)",
+        "Ran 1 test suite in 6.56ms (6.20ms CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)"
+      ]
+    },
+    {
+      "id": "tie",
+      "class": "fixture",
+      "command": "forge test --offline --out test/scratch/e5-game/forge-out --cache-path test/scratch/e5-game/forge-cache --match-test testTieLowerEntryWinsRegardlessOfOrder",
+      "exitCode": 0,
+      "pass": 1,
+      "fail": 0,
+      "skip": 0,
+      "observations": [
+        "[PASS] testTieLowerEntryWinsRegardlessOfOrder() (gas: 2089724)",
+        "Ran 1 test suite in 12.01ms (10.72ms CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)"
+      ]
+    }
+  ],
+  "upstream": {
+    "contracts": {
+      "path": "docs/review/e5-contracts/report.json",
+      "sha256": "7b85edd04cf959261cdb8617a25c4c6542c4d0373ffb7c7cad0516ad83fccc3e",
+      "gates": {
+        "contracts": "hold",
+        "contractsReasons": [
+          "F-01 High open",
+          "F-02 High open",
+          "F-03 Medium open",
+          "CR-03 Medium open",
+          "SYS-D1 High unverified",
+          "PE-01 Medium open",
+          "lane slither unavailable"
+        ],
+        "launch": "hold",
+        "launchReasons": [
+          "gates.contracts hold",
+          "approval external-security-audit absent",
+          "approval infrastructure-approval absent",
+          "approval legal-approval absent"
+        ]
+      }
+    },
+    "services": {
+      "path": "docs/review/e5-services/report.json",
+      "sha256": "28c80514b8439a27effadd75c74fc7c28ae109b2e049d2907794a1e5cf4eabbd",
+      "gates": {
+        "services": "hold",
+        "infrastructure": "hold",
+        "paidAdmission": "closed",
+        "reasons": {
+          "services": "unresolved material findings: SR-01, SR-02, SR-03, SR-04, SR-05, SR-07, SR-10, SR-11, SR-12, SR-13, SR-14, SR-16, SR-17, SR-18; no live/production evidence",
+          "infrastructure": "no provisioned backend, database tenancy, KMS/custody, independent RPC contracts, funded keeper, HTTPS ingress or external fencing (SR-18, SR-04)"
+        }
+      }
+    },
+    "mainnet": {
+      "path": "docs/review/e5-mainnet/report.json",
+      "sha256": "f4189c5e2340987dcb4584c5afc9921d809fc342af08cc8422de23e9f3fe73c1",
+      "gates": null
+    },
+    "protocol": {
+      "path": "docs/review/e5-protocol/report.json",
+      "sha256": "913da7674e997464f70faa9a19453a07438e5fe3c4da02273350ea72e50e000a",
+      "gates": {
+        "protocol": "blocked"
+      }
+    },
+    "checks": {
+      "path": "docs/review/e5-checks/report.json",
+      "sha256": "b1251b1eb38cd4e617df9aa450a82b4a834c31aff21c51fbd205c9a13ded4f7e",
+      "gates": null
+    }
+  },
+  "fork": {
+    "freshRun": false,
+    "upstream": "mainnet",
+    "status": "passed",
+    "chainId": 1,
+    "block": 26517200,
+    "blockHash": "0xe4d2f36c685143db081565856ef32fe435eefd6cda7ea47359afbe048d5396cc",
+    "pass": 1,
+    "fail": 0,
+    "skip": 0
+  },
+  "live": {
+    "publication": "browser.publication",
+    "paid": "not-run"
+  },
+  "economics": {
+    "rules": "peperun-physics/2",
+    "permanentSkins": 20,
+    "royalLives": 1,
+    "pricesImd": {
+      "entry": 1,
+      "skin": 5,
+      "royal": 10
+    },
+    "splitBps": {
+      "jackpot": 5000,
+      "sink": 2500,
+      "developer": 2500
+    },
+    "token": "0xD34a99Bc0f67aE1bbd63C660e6d0b0dd03E263B7",
+    "sink": "0x000000000000000000000000000000000000dEaD",
+    "developer": "0x83027AD9d0D5374335086c539dADD1db983441B0"
+  },
+  "features": [
+    {
+      "id": "free-practice",
+      "status": "fresh browser",
+      "observed": "Mounted build, input and local run lifecycle, best and ranking survive reload; verified ranking remains empty.",
+      "evidence": [
+        "browser:practice-desktop",
+        "browser:practice-portrait",
+        "browser:practice-landscape"
+      ],
+      "sources": [
+        {
+          "path": "game/engine.mjs",
+          "line": 20,
+          "excerpt": "RULES_VERSION = 'peperun-physics/2'"
+        }
+      ]
+    },
+    {
+      "id": "keyboard-jump-duck",
+      "status": "fresh browser",
+      "observed": "Trusted Space and ArrowDown edges; practice and mounted runtime adapter.",
+      "evidence": [
+        "browser:practice-desktop",
+        "browser:reconnect-keyboard"
+      ],
+      "sources": [
+        {
+          "path": "web/tests/native/lifecycle.mjs",
+          "line": 130,
+          "excerpt": "assert.equal(reconnects, 1)"
+        }
+      ]
+    },
+    {
+      "id": "touch-jump-duck",
+      "status": "fresh browser",
+      "observed": "Chromium touch emulation: native tap jump and CDP hold/release duck in both viewports.",
+      "evidence": [
+        "browser:practice-portrait",
+        "browser:practice-landscape"
+      ],
+      "sources": [
+        {
+          "path": "game/engine.mjs",
+          "line": 20,
+          "excerpt": "RULES_VERSION = 'peperun-physics/2'"
+        }
+      ]
+    },
+    {
+      "id": "reconnect-rotation",
+      "status": "fresh browser",
+      "observed": "Mounted controls and shipped paid client talk to actual runtime behind isolated credentials and routed WS; verify generation, ACKs, orientation and one Royal revival.",
+      "evidence": [
+        "browser:reconnect-keyboard",
+        "browser:reconnect-portrait"
+      ],
+      "sources": [
+        {
+          "path": "web/tests/native/lifecycle.mjs",
+          "line": 130,
+          "excerpt": "assert.equal(reconnects, 1)"
+        }
+      ]
+    },
+    {
+      "id": "difficulty-distance",
+      "status": "fresh browser",
+      "observed": "Fresh mounted distance and sampled physics/2 speed progression. Integer score integration and speed cap also covered in physics suite.",
+      "evidence": [
+        "browser:practice-desktop",
+        "browser:practice-portrait",
+        "browser:practice-landscape"
+      ],
+      "sources": [
+        {
+          "path": "game/engine.mjs",
+          "line": 20,
+          "excerpt": "RULES_VERSION = 'peperun-physics/2'"
+        }
+      ]
+    },
+    {
+      "id": "graphics-terminal",
+      "status": "fresh browser",
+      "observed": "Existing media and canvas, 912×208 logical clip and terminal atlas draws; physical-device appearance remains untested.",
+      "evidence": [
+        "browser:practice-terminal-animation",
+        "browser:practice-desktop",
+        "browser:practice-portrait",
+        "browser:practice-landscape"
+      ],
+      "sources": [
+        {
+          "path": "game/engine.mjs",
+          "line": 20,
+          "excerpt": "RULES_VERSION = 'peperun-physics/2'"
+        }
+      ]
+    },
+    {
+      "id": "music",
+      "status": "fresh browser",
+      "observed": "Native playing events and cue scheduling, opt-in and mute, plus rotated audio clock in reconnect fixture. Audibility requires listening.",
+      "evidence": [
+        "browser:practice-game-over-music",
+        "browser:practice-desktop",
+        "browser:practice-portrait",
+        "browser:practice-landscape"
+      ],
+      "sources": [
+        {
+          "path": "test/browser-review/gameplay.mjs",
+          "line": 222,
+          "excerpt": "Run music did not emit playing"
+        }
+      ]
+    },
+    {
+      "id": "metamask-adapter",
+      "status": "fresh browser",
+      "observed": "Injected EIP-6963 provider; discovery without prompting, wrong network, explicit switch, disconnect, no signing or transfer.",
+      "evidence": [
+        "browser:adapter-io.metamask"
+      ],
+      "sources": [
+        {
+          "path": "web/js/chain/provider.mjs",
+          "line": 8,
+          "excerpt": "SUPPORTED_WALLETS"
+        }
+      ]
+    },
+    {
+      "id": "rabby-adapter",
+      "status": "fresh browser",
+      "observed": "Injected EIP-6963 provider; same exercised flow as MetaMask.",
+      "evidence": [
+        "browser:adapter-io.rabby"
+      ],
+      "sources": [
+        {
+          "path": "web/js/chain/provider.mjs",
+          "line": 8,
+          "excerpt": "SUPPORTED_WALLETS"
+        }
+      ]
+    },
+    {
+      "id": "metamask-extension",
+      "status": "not-run",
+      "observed": "Actual MetaMask extension, prompts and wallet authorization require an extension-backed run.",
+      "evidence": [],
+      "sources": [
+        {
+          "path": "web/js/chain/provider.mjs",
+          "line": 8,
+          "excerpt": "SUPPORTED_WALLETS"
+        }
+      ]
+    },
+    {
+      "id": "rabby-extension",
+      "status": "not-run",
+      "observed": "Actual Rabby extension, prompts and wallet authorization require an extension-backed run.",
+      "evidence": [],
+      "sources": [
+        {
+          "path": "web/js/chain/provider.mjs",
+          "line": 8,
+          "excerpt": "SUPPORTED_WALLETS"
+        }
+      ]
+    },
+    {
+      "id": "payment-split",
+      "status": "working fixture",
+      "observed": "1/5/10 IMD; each local EVM purchase checked against the pinned recipients at 50/25/25. Suite checked 4 IMD sink, 4 IMD developer and unchanged 30 IMD supply.",
+      "evidence": [
+        "fixture:lifecycle",
+        "fixture:refresh"
+      ],
+      "sources": [
+        {
+          "path": "test/integration/lifecycle.mjs",
+          "line": 325,
+          "excerpt": "[-cost, cost / 2n, cost / 4n, cost / 4n]"
+        }
+      ]
+    },
+    {
+      "id": "skin-shop-hitboxes",
+      "status": "working fixture",
+      "observed": "UI offers 20 permanent skins for 5 IMD. Classic and all 20 have identical standing and ducking collision geometry.",
+      "evidence": [
+        "fixture:app",
+        "fixture:physics"
+      ],
+      "sources": [
+        {
+          "path": "game/test/engine.test.mjs",
+          "line": 133,
+          "excerpt": "Classic and all 20 skins"
+        }
+      ]
+    },
+    {
+      "id": "permanent-wallet-inventory",
+      "status": "working fixture",
+      "observed": "Finalized ownership restores [0,7] after restart and survives Royal expiration in assembled SQLite/EVM lifecycle.",
+      "evidence": [
+        "fixture:lifecycle"
+      ],
+      "sources": [
+        {
+          "path": "test/integration/lifecycle.mjs",
+          "line": 472,
+          "excerpt": "assert.deepEqual(retained.data.data.skins, [0, 7]"
+        }
+      ]
+    },
+    {
+      "id": "weekly-royal",
+      "status": "working fixture",
+      "observed": "10 IMD, one save per eligible run, no stacking by purchase, expires at epoch transition; first lethal contact uses the life and second is terminal.",
+      "evidence": [
+        "fixture:royal",
+        "fixture:lifecycle",
+        "fixture:physics"
+      ],
+      "sources": [
+        {
+          "path": "test/arcade/RunArcade.t.sol",
+          "line": 710,
+          "excerpt": "function testRoyalWeeklyNoStackingSnapshot"
+        }
+      ]
+    },
+    {
+      "id": "practice-achievements-profile",
+      "status": "fresh browser",
+      "observed": "Local achievement unlock and displayed local/unverified distance profile.",
+      "evidence": [
+        "browser:practice-desktop",
+        "browser:practice-portrait",
+        "browser:practice-landscape"
+      ],
+      "sources": [
+        {
+          "path": "web/js/app/ui.mjs",
+          "line": 264,
+          "excerpt": "textContent = records ? 'Practice best:"
+        }
+      ]
+    },
+    {
+      "id": "paid-achievements-profile",
+      "status": "working fixture",
+      "observed": "Assembled API returns finalized Royal revive achievement; UI consumes wallet inventory, run history and achievements. Public wallet profile/service untested.",
+      "evidence": [
+        "fixture:lifecycle"
+      ],
+      "sources": [
+        {
+          "path": "web/js/app/ui.mjs",
+          "line": 231,
+          "excerpt": "async function loadBoards()"
+        }
+      ]
+    },
+    {
+      "id": "verified-leaderboard",
+      "status": "working fixture",
+      "observed": "Assembled API asserts finalized ranking matches replayed wallet and distance; no configured public projection.",
+      "evidence": [
+        "fixture:lifecycle"
+      ],
+      "sources": [
+        {
+          "path": "test/integration/lifecycle.mjs",
+          "line": 457,
+          "excerpt": "assert.equal(leaderboard.data.data.items[0].distanceMeters"
+        }
+      ]
+    },
+    {
+      "id": "weekly-settlement",
+      "status": "working fixture",
+      "observed": "Local 8 IMD full payout, 1 IMD rollover during pause and tie goes to lower entry ID. Sunday 20:00 UTC calendar checked by UI suite.",
+      "evidence": [
+        "fixture:lifecycle",
+        "fixture:tie",
+        "fixture:app"
+      ],
+      "sources": [
+        {
+          "path": "test/integration/lifecycle.mjs",
+          "line": 457,
+          "excerpt": "assert.equal(leaderboard.data.data.items[0].distanceMeters"
+        }
+      ]
+    },
+    {
+      "id": "sink-totals-api",
+      "status": "working fixture",
+      "observed": "4 IMD sink credit for 16 IMD paid; separate canonical launch-status projection tests 0.25 IMD from one entry across restart without duplication.",
+      "evidence": [
+        "fixture:lifecycle",
+        "fixture:projections"
+      ],
+      "sources": [
+        {
+          "path": "services/projections/index.mjs",
+          "line": 234,
+          "excerpt": "sinkTotal: (this.#get"
+        }
+      ]
+    },
+    {
+      "id": "sink-tracker-ui",
+      "status": "failing",
+      "observed": "Shipped panel explains the sink split, but board and wallet loaders do not request or render the deployment-specific launch-status sinkTotal.",
+      "evidence": [
+        "finding:GR-02"
+      ],
+      "sources": [
+        {
+          "path": "web/index.html",
+          "line": 112,
+          "excerpt": "id=\"disc-split\""
+        },
+        {
+          "path": "web/js/app/ui.mjs",
+          "line": 231,
+          "excerpt": "async function loadBoards()"
+        },
+        {
+          "path": "services/projections/index.mjs",
+          "line": 234,
+          "excerpt": "sinkTotal: (this.#get"
+        }
+      ]
+    },
+    {
+      "id": "swap-configured-status",
+      "status": "failing",
+      "observed": "Policy meta is blank and both quote and execute remain disabled. Connected adapter checks show no published swap policy. No router, quote, simulation or transaction as live evidence.",
+      "evidence": [
+        "finding:GR-03",
+        "browser:adapter-io.metamask",
+        "browser:adapter-io.rabby"
+      ],
+      "sources": [
+        {
+          "path": "web/index.html",
+          "line": 11,
+          "excerpt": "name=\"peperun-swap-policy\" content=\"\""
+        }
+      ]
+    },
+    {
+      "id": "paid-closed-default",
+      "status": "fresh browser",
+      "observed": "All 22 paid controls disabled in shipped build, including after wallet connection; API refusal tested in lifecycle.",
+      "evidence": [
+        "browser:practice-desktop",
+        "browser:practice-portrait",
+        "browser:practice-landscape",
+        "browser:adapter-io.metamask",
+        "browser:adapter-io.rabby"
+      ],
+      "sources": [
+        {
+          "path": "docs/operations/readiness.json",
+          "line": 6,
+          "excerpt": "\"enabled\": false"
+        }
+      ]
+    },
+    {
+      "id": "published-site",
+      "status": "failing",
+      "observed": "Read-only HTTPS check of candidate bytes on peperun.imd.site.",
+      "evidence": [
+        "publication"
+      ],
+      "sources": [
+        {
+          "path": "docs/operations/readiness.json",
+          "line": 6,
+          "excerpt": "\"enabled\": false"
+        }
+      ]
+    },
+    {
+      "id": "physical-devices",
+      "status": "not-run",
+      "observed": "No physical iOS Safari or Android Chrome device exercised.",
+      "evidence": [],
+      "sources": [
+        {
+          "path": "game/engine.mjs",
+          "line": 20,
+          "excerpt": "RULES_VERSION = 'peperun-physics/2'"
+        }
+      ]
+    },
+    {
+      "id": "listening",
+      "status": "not-run",
+      "observed": "No human audio listening or device interruption exercise.",
+      "evidence": [],
+      "sources": [
+        {
+          "path": "test/browser-review/gameplay.mjs",
+          "line": 222,
+          "excerpt": "Run music did not emit playing"
+        }
+      ]
+    },
+    {
+      "id": "public-paid-services",
+      "status": "not-run",
+      "observed": "Current descriptor is undeployed. No public backend, real independent operators, funded settlement, paid rehearsal or paid purchase tested.",
+      "evidence": [],
+      "sources": [
+        {
+          "path": "docs/operations/readiness.json",
+          "line": 6,
+          "excerpt": "\"enabled\": false"
+        }
+      ]
+    },
+    {
+      "id": "mounted-browser-assembly",
+      "status": "failing",
+      "observed": "Legacy assembled browser harness stopped before reaching the page. Current-source API lifecycle and isolated browser runtime are separate passing lanes.",
+      "evidence": [
+        "browser:mounted-assembly"
+      ],
+      "sources": [
+        {
+          "path": "test/browser-review/assembled-fixture.mjs",
+          "line": 116,
+          "excerpt": "[verifier, auth.address, score.address, replay.address, MAINNET_IMD]"
+        },
+        {
+          "path": "test/integration/lifecycle.mjs",
+          "line": 124,
+          "excerpt": "[verifier, deployer.address, MAINNET_IMD]"
+        }
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "GR-01",
+      "status": "open",
+      "severity": "high",
+      "gate": "paid",
+      "title": "Public candidate unavailable",
+      "evidence": [
+        "publication"
+      ],
+      "detail": "HTTPS returned 404 (No such site) for the page and 404 for the manifest and entry module. No public free-play candidate verified."
+    },
+    {
+      "id": "GR-02",
+      "status": "open",
+      "severity": "medium",
+      "gate": "integration",
+      "title": "Sink totals are missing from the mounted UI",
+      "evidence": [
+        "fixture:projections"
+      ],
+      "detail": "The backend exposes a deployment-scoped sinkTotal in launch-status. The mounted SPA displays only the split disclosure and has no launch-status loader or sink total field."
+    },
+    {
+      "id": "GR-03",
+      "status": "open",
+      "severity": "medium",
+      "gate": "integration",
+      "title": "IMD swap has no published policy",
+      "evidence": [
+        "browser:adapter-io.metamask",
+        "browser:adapter-io.rabby"
+      ],
+      "detail": "The default build has no swap policy, so both controls are disabled. An externally approved route and live evidence are outstanding."
+    },
+    {
+      "id": "GR-04",
+      "status": "open",
+      "severity": "high",
+      "gate": "paid",
+      "title": "Paid services and approval gates remain on hold",
+      "evidence": [
+        "upstream:contracts",
+        "upstream:services",
+        "upstream:protocol"
+      ],
+      "detail": "No security, infrastructure or legal approval. Separate keys in a fixture do not demonstrate independent custody, censorship resistance, bot prevention or a live backend."
+    },
+    {
+      "id": "GR-05",
+      "status": "open",
+      "severity": "medium",
+      "gate": "integration",
+      "title": "Legacy full-stack browser harness cannot construct current RunArcade",
+      "evidence": [
+        "browser:mounted-assembly",
+        "fixture:lifecycle"
+      ],
+      "detail": "The browser fixture sends five constructor arguments from the retired role-in-constructor design, reverting on current bytecode. Current API lifecycle passes with three arguments followed by one-time role configuration. This failed harness leaves the browser-to-assembled paid path untested."
+    },
+    {
+      "id": "GR-06",
+      "status": "open",
+      "severity": "medium",
+      "gate": "paid",
+      "title": "Real wallet extensions, physical devices and listening untested",
+      "evidence": [
+        "browser:practice-portrait",
+        "browser:adapter-io.rabby"
+      ],
+      "detail": "Headless Chromium generates trusted events and reports media playing, but phone hardware, actual extensions and human listening require their own evidence."
+    }
+  ],
+  "upstreamBlockers": {
+    "contract": [
+      "F-01",
+      "F-02",
+      "F-03",
+      "CR-03",
+      "SYS-D1",
+      "PE-01"
+    ],
+    "service": [
+      "SR-01",
+      "SR-02",
+      "SR-03",
+      "SR-04",
+      "SR-05",
+      "SR-07",
+      "SR-10",
+      "SR-11",
+      "SR-12",
+      "SR-13",
+      "SR-14",
+      "SR-16",
+      "SR-17",
+      "SR-18"
+    ]
+  },
+  "costs": {
+    "spendIncurred": false,
+    "deployments": 0,
+    "paidProvisioning": false
+  },
+  "digest": "ecf0491502fd38d22c0e0fadc8ac1c816a0efe486cdeb6e6fb08316d666becfd"
+}
