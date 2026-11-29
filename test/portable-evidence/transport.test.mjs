@@ -1,13 +1,15 @@
-// FIXTURE evidence: in-process and loopback HTTP transport over a local SQLite store. No fork, no live endpoint.
-import test from 'node:test';
+// FIXTURE evidence: in-process transport over a local SQLite store. No fork, no live endpoint.
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createEvidencePager } from '../../services/verifier/evidence-pages.mjs';
-import { createPeerHandler, listen, portableEvidenceRoutes, createPublicPagedClient, createPortableEvidenceClient,
+import { createPeerHandler, portableEvidenceRoutes, createPublicPagedClient, createPortableEvidenceClient,
   createWitnessClient, createWitnessRecordClient, createRuntimeEvidenceClient, portableManifestPath } from '../../services/verifier/transport.mjs';
 import { sessionIdOf, entryIdOf } from '../../backend/protocol/hashing.mjs';
 import { verifyExport } from '../../backend/store/portable-inputs.mjs';
 import { BrowserSessions, portableReceipts, SESSION_COOKIE } from '../../services/api/sessions.mjs';
-import { DOMAIN, makeRun, openStore, tempPath, playWindows, sealRun, keyOf } from './fixture.mjs';
+import { DOMAIN, makeRun, openStore, tempPath, playWindows, sealRun, keyOf, cleanupScratch } from './fixture.mjs';
+
+after(cleanupScratch);
 
 const ID = sessionIdOf('7');
 function serve(store, { clock = Date.now } = {}) {
@@ -95,20 +97,16 @@ test('unsealed and unknown sessions are not exported; the live run is never page
   store.close();
 });
 
-test('both legacy score services unavailable: retrieval and verification still succeed over real loopback HTTP', async () => {
+test('both legacy score services unavailable: retrieval and verification still succeed through the portable routes', async () => {
   // runtime verifier export and sealed witness record: not configured -> null clients / UNAVAILABLE, never stubs
   assert.equal(createWitnessRecordClient(null), null);
   assert.equal(createRuntimeEvidenceClient(null), null);
   await assert.rejects(createWitnessClient(null).append({}), { code: 'UNAVAILABLE' });
   const { store } = sealedStore(Array(30).fill(3600));
-  const { handle } = serve(store);
-  const server = await listen(handle, { host: '127.0.0.1', port: 0 });
-  try {
-    const base = `http://127.0.0.1:${server.address().port}`;
-    const doc = await createPortableEvidenceClient(createPublicPagedClient({ baseUrl: base, allowInsecureHttp: true }), { sleep: noSleep }).record(ID);
-    store.close(); // the verifier needs nothing but the document
-    assert.equal(verifyExport(doc, DOMAIN).finalTick, 108000);
-  } finally { await new Promise(r => server.close(r)); }
+  const { fetchImpl } = serve(store);
+  const doc = await createPortableEvidenceClient(client(fetchImpl), { sleep: noSleep }).record(ID);
+  store.close(); // the verifier needs nothing but the document
+  assert.equal(verifyExport(doc, DOMAIN).finalTick, 108000);
 });
 
 test('receipts are handed to the authenticated wallet during play and resume idempotently', () => {

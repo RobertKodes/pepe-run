@@ -1,7 +1,7 @@
 // FIXTURE evidence only: fixture keys, addresses and block hashes. Nothing here is a production value.
 import { createHmac, randomBytes } from 'node:crypto';
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
-import { join, relative, resolve, isAbsolute } from 'node:path';
+import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { etc, sign, getPublicKey } from '../../backend/admission/vendor/noble-secp256k1-2.3.0/index.js';
 import { keccak256, seedCommitment } from '../../backend/protocol/hashing.mjs';
@@ -19,32 +19,39 @@ export function signDigest(key, digest) {
   const s = sign(Buffer.from(digest.slice(2), 'hex'), Buffer.from(key.slice(2), 'hex'));
   return '0x' + s.r.toString(16).padStart(64, '0') + s.s.toString(16).padStart(64, '0') + (27 + s.recovery).toString(16);
 }
-// Store lifecycle. Every store lives in a fresh directory under the repository's own test/scratch/portable-evidence/
-// (git-ignored, writable wherever the checkout is), never under os.tmpdir(): sandboxed runners and other holders'
-// machines do not share a platform temp directory, and nothing outside the checkout is touched. One run directory per
-// test process (<pid>-XXXXXX), one sub-directory per store, so the SQLite file and its -wal/-shm siblings stay
-// together. The parent removes its run directory when it exits, after every restart child it spawned has exited
-// (execFileSync), so a child reopens the parent's file and never creates or removes stores itself.
-export const SCRATCH_ROOT = fileURLToPath(new URL('../scratch/portable-evidence/', import.meta.url));
-let runDir = null;
-const made = [];
-const runRoot = () => {
-  if (!runDir) { mkdirSync(SCRATCH_ROOT, { recursive: true }); runDir = mkdtempSync(join(SCRATCH_ROOT, `${process.pid}-`)); }
-  return runDir;
-};
+// The test process owns its run directory and all SQLite sidecars.
+const scratchRoot = fileURLToPath(new URL('../scratch/portable-evidence/', import.meta.url));
+let runDir;
+const stores = [];
+
+export function tempPath() {
+  if (!runDir) {
+    mkdirSync(scratchRoot, { recursive: true });
+    runDir = mkdtempSync(join(scratchRoot, 'run-'));
+  }
+  return join(mkdtempSync(join(runDir, 'store-')), 'portable.sqlite');
+}
+
 export function cleanupScratch() {
-  for (const d of made.splice(0)) try { rmSync(d, { recursive: true, force: true }); } catch {}
-  if (runDir) { try { rmSync(runDir, { recursive: true, force: true }); } catch {} runDir = null; }
+  for (const store of stores.splice(0)) store.close();
+  if (runDir) {
+    rmSync(runDir, { recursive: true, force: true });
+    runDir = undefined;
+  }
 }
-process.once('exit', cleanupScratch);
-export const tempPath = () => { const d = mkdtempSync(join(runRoot(), 'store-')); made.push(d); return join(d, 'portable.sqlite'); };
-/** A restart child accepts only a store this fixture created: inside SCRATCH_ROOT, never an arbitrary path. */
+
 export function scratchStorePath(path) {
-  const abs = resolve(String(path ?? '')), rel = relative(SCRATCH_ROOT, abs);
-  if (!path || rel === '' || rel.startsWith('..') || isAbsolute(rel)) throw new Error(`store path outside ${SCRATCH_ROOT}: ${path}`);
-  return abs;
+  if (!path || !/^run-[^/\\]+[/\\]store-[^/\\]+[/\\]portable\.sqlite$/.test(relative(scratchRoot, path))) {
+    throw new Error('Expected a portable-evidence scratch store');
+  }
+  return path;
 }
-export const openStore = (path, clock) => new PortableInputStore(path, { ...DOMAIN, clock });
+
+export function openStore(path, clock) {
+  const store = new PortableInputStore(path, { ...DOMAIN, clock });
+  if (runDir) stores.push(store);
+  return store;
+}
 
 /** Deterministic held masks; tick 0 is released as the journal requires. */
 export function masksFor(ticks, salt = 1) {

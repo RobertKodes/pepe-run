@@ -29,10 +29,13 @@ Wired (this run):
   and the pager, and is passed to the API, only when the owner sets `config.portableEvidence.journal` (the LiveInputs
   journal address; it is not in the deployment config and is not guessed). Production paid admission stays closed.
 - `backend/store/portable-inputs.mjs`: `close()` no longer relies on `DatabaseSync#isOpen` (Node >= 22.15 only).
-- `fixture.mjs` (target `portable-fixtures`): temp stores are no longer under `os.tmpdir()`. Each test process makes one
-  run directory `test/scratch/portable-evidence/<pid>-XXXXXX/` (git-ignored, inside the checkout) with one `store-XXXXXX/`
-  per store, and removes it at exit. The restart child (`restart-worker.mjs`) only reopens a path inside that scratch root
-  and creates/removes nothing; the parent cleans up after `execFileSync` returns. Assertions of all 17 cases are unchanged.
+- Each test file creates a unique run directory under `test/scratch/portable-evidence/`, with one subdirectory per
+  SQLite store. Suite teardown closes fixture handles and removes that run directory, including SQLite sidecars.
+  The restart child opens the parent's existing store and closes its own connection. The parent removes the files
+  after the synchronous child returns.
+- The legacy-score-services-unavailable case connects the paged client to the same portable route handler using
+  an in-process fetch adapter. This keeps all 17 cases runnable where socket binding is denied and retains their
+  assertions. Real HTTP listener behavior remains outside this fixture check.
 
 What these fixtures do not establish: ingestion of real LiveInputs journal logs, signer-independent scoring, a third
 journal deployment, or live availability. They depend on the real journal logs (relay) and the seed custodian's

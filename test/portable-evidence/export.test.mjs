@@ -1,5 +1,5 @@
 // FIXTURE evidence: local SQLite files, fixture wallet keys, fixture chain/ledger/journal addresses and block hashes.
-import test from 'node:test';
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -7,8 +7,10 @@ import { DatabaseSync } from 'node:sqlite';
 import { deriveSeed } from '../../backend/protocol/hashing.mjs';
 import { createPaidRun, stepRun } from '../../game/engine.mjs';
 import { RULES_HASH } from '../../backend/protocol/portable-inputs.mjs';
-import { verifyExport, exportText, LIMITS, MAX_EXPORT_BYTES, OPERATOR_DEPENDENCIES } from '../../backend/store/portable-inputs.mjs';
-import { DOMAIN, makeRun, openStore, tempPath, playWindows, sealRun, keyOf } from './fixture.mjs';
+import { PortableInputStore, verifyExport, exportText, LIMITS, MAX_EXPORT_BYTES, OPERATOR_DEPENDENCIES } from '../../backend/store/portable-inputs.mjs';
+import { DOMAIN, makeRun, openStore, tempPath, playWindows, sealRun, keyOf, cleanupScratch } from './fixture.mjs';
+
+after(cleanupScratch);
 
 const FORBIDDEN = ['seedKeyRef', 'seedCiphertext', 'ciphertext', 'keyRef', 'privateKey', 'credential', 'secret', 'authorization'];
 const keysOf = (v, out = new Set()) => { if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { out.add(k); keysOf(x, out); } return out; };
@@ -164,9 +166,12 @@ test('process restart: a run interrupted mid-play resumes in a new process and t
   assert.equal(out.verified.finalTick, 1200);
   // the file is plain SQLite: the same tables are readable without this module
   const db = new DatabaseSync(path, { readOnly: true });
-  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM pi_windows WHERE entry_id=?').get('7').n, 4);
-  db.close();
-  assert.throws(() => new (openStore(path).constructor)(path, { chainId: 1, journal: DOMAIN.journal, ledger: '0x' + '9'.repeat(40) }), { code: 'DOMAIN_MISMATCH' });
+  try {
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM pi_windows WHERE entry_id=?').get('7').n, 4);
+  } finally {
+    db.close();
+  }
+  assert.throws(() => new PortableInputStore(path, { chainId: 1, journal: DOMAIN.journal, ledger: '0x' + '9'.repeat(40) }), { code: 'DOMAIN_MISMATCH' });
 });
 
 test('bounds: a maximal two-hour run with 3600-tick windows stays under the export ceiling', () => {

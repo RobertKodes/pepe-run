@@ -1,7 +1,7 @@
 // FIXTURE evidence: local SQLite files, fixture wallet keys, fixture admission adapter (no signer, RPC or KMS),
 // fixture chain/ledger/journal addresses. Exercises the composed HTTP surface (services/api/index.mjs through
 // services/main/public.mjs and services/main/application.mjs#createPortableEvidence). No fork, no live endpoint.
-import test from 'node:test';
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { createAssembledApi } from '../../services/main/public.mjs';
@@ -10,7 +10,9 @@ import { PORTABLE_RECEIPTS_PATH } from '../../services/api/index.mjs';
 import { createPublicPagedClient, createPortableEvidenceClient, portableManifestPath } from '../../services/verifier/transport.mjs';
 import { sessionIdOf } from '../../backend/protocol/hashing.mjs';
 import { verifyExport } from '../../backend/store/portable-inputs.mjs';
-import { DOMAIN, makeRun, tempPath, playWindows, sealRun, keyOf } from './fixture.mjs';
+import { DOMAIN, makeRun, tempPath, playWindows, sealRun, keyOf, cleanupScratch } from './fixture.mjs';
+
+after(cleanupScratch);
 
 const ORIGIN = 'https://peperun.imd.site';
 const hex = n => randomBytes(n).toString('hex');
@@ -47,10 +49,12 @@ async function login(api, wallet) {
 const keysOf = (v, out = new Set()) => { if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { out.add(k); keysOf(x, out); } return out; };
 const mirror = api => async (url, init) => { const out = await get(api, new URL(url).pathname); return new Response(out.body, { status: out.status, headers: out.headers }); };
 
-test('composed API: receipts to the authenticated wallet during play; sealed export over public pages; other sessions refused', async () => {
+test('composed API: receipts to the authenticated wallet during play; sealed export over public pages; other sessions refused', async t => {
   const path = tempPath();
   const portable = createPortableEvidence({ path, ...DOMAIN });
+  t.after(() => portable.close());
   const api = createAssembledApi({ admission: fixtureAdmission(), portable }, { allowedOrigins: [ORIGIN] });
+  t.after(() => api.close());
   const live = makeRun({ entryId: '7', sizes: [600, 600, 600, 300] }), other = makeRun({ entryId: '8', key: keyOf(0xb0b), sizes: Array(20).fill(3600), salt: 5 });
   playWindows(portable.store, live, 0, 3); playWindows(portable.store, other); sealRun(portable.store, other);
   const auth = await login(api, live.wallet);
@@ -83,28 +87,29 @@ test('composed API: receipts to the authenticated wallet during play; sealed exp
   assert.equal((await get(api, portableManifestPath(sessionIdOf('8')), { cookie: auth.cookie })).status, 400); // public data never rides a credential
   assert.equal((await post(api, portableManifestPath(sessionIdOf('8')), {})).status, 405);
   assert.equal((await get(api, '/v1/portable/sessions/8/manifest')).status, 404);
-  await api.close(); portable.close();
 });
 
-test('composed API: nothing configured answers UNAVAILABLE, never a stub; createPortableEvidence needs the owner journal address', async () => {
+test('composed API: nothing configured answers UNAVAILABLE, never a stub; createPortableEvidence needs the owner journal address', async t => {
   assert.equal(createPortableEvidence({ path: tempPath(), journal: undefined, ledger: DOMAIN.ledger }), null);
   const api = createAssembledApi({ admission: fixtureAdmission() }, { allowedOrigins: [ORIGIN] });
+  t.after(() => api.close());
   const run = makeRun();
   const auth = await login(api, run.wallet);
   let out = await post(api, PORTABLE_RECEIPTS_PATH, { entryId: '7' }, auth);
   assert.equal(out.status, 503); assert.equal(parse(out).error.code, 'UNAVAILABLE');
   out = await get(api, portableManifestPath(sessionIdOf('7')));
   assert.equal(out.status, 503);
-  await api.close();
 });
 
-test('composed API: process restart of the composition keeps receipts and the export retrievable from the same SQLite file', async () => {
+test('composed API: process restart of the composition keeps receipts and the export retrievable from the same SQLite file', async t => {
   const path = tempPath(), run = makeRun({ sizes: [600, 600, 600] });
   let portable = createPortableEvidence({ path, ...DOMAIN });
+  t.after(() => portable.close());
   const before = playWindows(portable.store, run, 0, 2);
   portable.close(); // restart: a new composition over the same durable file
   portable = createPortableEvidence({ path, ...DOMAIN });
   const api = createAssembledApi({ admission: fixtureAdmission(), portable }, { allowedOrigins: [ORIGIN] });
+  t.after(() => api.close());
   const auth = await login(api, run.wallet);
   assert.deepEqual(parse(await post(api, PORTABLE_RECEIPTS_PATH, { entryId: '7' }, auth)).items, before);
   playWindows(portable.store, run, 2); const seal = sealRun(portable.store, run);
@@ -114,6 +119,6 @@ test('composed API: process restart of the composition keeps receipts and the ex
     .record(sessionIdOf('7'));
   const v = verifyExport(doc, DOMAIN);
   assert.equal(v.opening, 'verified'); assert.equal(v.finalTick, 1800);
-  await api.close(); portable.close();
+  portable.close();
   assert.throws(() => createPortableEvidence({ path, ...DOMAIN, ledger: '0x' + '9'.repeat(40) }), { code: 'DOMAIN_MISMATCH' });
 });
