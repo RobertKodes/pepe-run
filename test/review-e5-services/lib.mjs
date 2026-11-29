@@ -1,4 +1,4 @@
-// Shared helpers for the E5 service-review attack tests. FIXTURE evidence only: local SQLite files in a
+// Shared helpers for the E5 service-review regression tests. FIXTURE evidence only: local SQLite files in a
 // repository-local scratch directory, no network, no keys, no machine configuration is read or reported.
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';

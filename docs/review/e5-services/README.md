@@ -1,18 +1,21 @@
 # E5 service review: persistence, verification and settlement boundary
 
-This review is internal and adversarial. It changed no production code. Start commit: `525be288b51387f8b77cc57c456c8cc4447e1cd0`.
+This review is internal and adversarial. It changed no production code. Start commit: `82152a4c8d13a8eccb2af11a96a70c1ffd571555` (regenerated; first review started at `525be288`).
 
 | File | Purpose |
 |---|---|
 | `report.json` | Machine-readable result: source hashes, lanes, measurements, findings with evidence, controls, operator inputs, gates. |
-| `check.mjs` | Offline checker. It validates the digest, hashes, each excerpt at its line and registry parity. It reruns every attack test and enforces the hold policy. |
-| `test/review-e5-services/*.test.mjs` | Reproducible attack tests. Each `SR-*` test passes while its finding reproduces, and each `CTRL-*` test passes while its defence holds. `checker.test.mjs` shows that tampered reports are refused. |
-| `test/review-e5-services/report.mjs` | Regenerates `report.json`. It reruns all lanes and tests and resolves the lines. |
+| `check.mjs` | Offline, read-only validator. It executes nothing (no child process, no import of repository code, no network). It validates the digest, every source hash, each excerpt at its line, the registry ids/titles/severities, and that every referenced test passed in the recorded run on the same hashed test-file bytes. It enforces the hold policy. |
+| `test/review-e5-services/*.test.mjs` | Reproducible adversarial regression tests. Each `SR-*` test passes while its finding reproduces, and each `CTRL-*` test passes while its defence holds. `checker.test.mjs` shows that tampered reports are refused. |
+| `test/review-e5-services/report.mjs` | Regenerates `report.json`. It reruns all lanes and the review tests, records per-test results with the sha256 of each test file, and resolves the lines. |
 
 ```
 node test/review-e5-services/report.mjs   # regenerate (run twice after editing tests, so the checker self-test sees fresh hashes)
-node docs/review/e5-services/check.mjs    # acceptance check, offline
+node docs/review/e5-services/check.mjs    # acceptance check: offline, read-only, executes nothing
+node --test test/review-e5-services/fencing.test.mjs test/review-e5-services/wiring.test.mjs   # reproduce the findings yourself
 ```
+
+The acceptance check deliberately does not run the tests. Reproduction is the separate, explicit command above (also stored as `reproduceWith` in `report.json`). A rerun on changed test bytes no longer matches `reviewTests.fileHashes`, so the check refuses it until the report is regenerated.
 
 ## Verdict
 

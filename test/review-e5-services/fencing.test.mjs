@@ -1,4 +1,4 @@
-// E5 service review: attack tests against the shipped writer fence, SQLite guards, complete backup and
+// E5 service review: adversarial regression tests against the shipped writer fence, SQLite guards, complete backup and
 // restore (backend/store/recovery/**). FIXTURE evidence: local files only. Each SR-* test passes while the
 // finding REPRODUCES on the reviewed source; a CTRL-* test passes while the defence holds. A fix flips the
 // SR test red so docs/review/e5-services/report.json must be re-reviewed rather than silently going stale.

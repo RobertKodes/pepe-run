@@ -1,5 +1,5 @@
 // Finding registry of the E5 service review. report.mjs resolves each source excerpt to a line and hashes
-// the file; docs/review/e5-services/check.mjs re-validates both and reruns every referenced test.
+// the file; docs/review/e5-services/check.mjs re-validates both and the recorded results of every referenced test.
 // Severity: critical|high|medium|low|info. Material = critical|high|medium. Evidence class: fixture|static|record.
 const F = 'test/review-e5-services/fencing.test.mjs', W = 'test/review-e5-services/wiring.test.mjs';
 const t = (file, name) => ({ kind: 'test', file, name });
@@ -151,7 +151,7 @@ export const LANES = [
   { id: 'assembled-recovery', command: 'node test/assembled-recovery/check.mjs', class: 'fixture', covers: 'assembled recovery drill on local EVM' },
   { id: 'store', command: 'node --test backend/store/test/*.test.mjs', class: 'fixture', covers: 'store migrations, crash worker, score reservations' },
   { id: 'integration', command: 'node test/integration/check.mjs', class: 'fixture', covers: 'local chain-1 EVM lifecycle; mainnet fork sub-lane reports NOT RUN' },
-  { id: 'review-attacks', command: 'node --test test/review-e5-services/fencing.test.mjs test/review-e5-services/wiring.test.mjs', class: 'fixture', covers: 'this review' },
+  { id: 'review-regressions', command: 'node --test test/review-e5-services/fencing.test.mjs test/review-e5-services/wiring.test.mjs', class: 'fixture', covers: 'this review' },
   { id: 'checker-selftest', command: 'node --test test/review-e5-services/checker.test.mjs', class: 'fixture', covers: 'checker refuses tampered reports, pass gates without evidence, stale hashes' },
 ];
 

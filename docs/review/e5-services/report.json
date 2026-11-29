@@ -1,10 +1,11 @@
 {
-  "schema": "peperun-e5-service-review/1",
+  "schema": "peperun-e5-service-review/2",
   "target": "service-review",
   "batch": "e5-final-recovery",
-  "startingCommit": "525be288b51387f8b77cc57c456c8cc4447e1cd0",
+  "startingCommit": "82152a4c8d13a8eccb2af11a96a70c1ffd571555",
   "generatedBy": "node test/review-e5-services/report.mjs",
-  "checkedBy": "node docs/review/e5-services/check.mjs",
+  "checkedBy": "node docs/review/e5-services/check.mjs (read-only validator; executes nothing)",
+  "reproduceWith": "node --test test/review-e5-services/fencing.test.mjs test/review-e5-services/wiring.test.mjs",
   "property": "The assembled persistence/verification/settlement boundary refuses stale writers, never double-signs or double-relays, never blocks valid payouts during pause or unconfigured roles, and its paid gates stay on hold until every material finding is resolved and production evidence exists.",
   "productionCodeChanged": false,
   "evidencePolicy": {
@@ -65,13 +66,13 @@
     "test/operational-restore/cli.test.mjs": "67944a6eb0f37de42724aeb7b007961e2a6801e7bfd0aa31bbb8698780dc77c7",
     "services/main/test/recovery-fence.test.mjs": "d348559bd3716bb97a42cd11784ce5c592cce9aff7540ef35f070c11351797ce",
     "services/main/test/assembly.test.mjs": "499292c4de89ded3ce326e3291c779ef47a59a671a96436e9fdd08c5c439681e",
-    "test/review-e5-services/lib.mjs": "d44f167fa70fa35d54c85e10d98279b97beb4720456739d0ec809bf9cb1d6a8b",
-    "test/review-e5-services/findings.mjs": "027de14796677e666cd0828921fb4738fb32cf077e54d2cfe807136ff7aa292f",
-    "test/review-e5-services/report.mjs": "d8d8591badea1b4ba9802952cb0138228318078aea3af9c2c66bd8e75a12b50d",
-    "test/review-e5-services/fencing.test.mjs": "2583ab211f880cfac693f9cd43938bf7421dd27b88d0b0642a8e087e0c7c7cef",
-    "test/review-e5-services/wiring.test.mjs": "e97d2b3cea28d0b0870dc045a22420fcd78eaca90dd699a00fe17d02ade78721",
-    "test/review-e5-services/checker.test.mjs": "6aa1cec78da1b4e5b73cdf3bd9bf311403af536f2b4f32448bd508dd5b4c1de3",
-    "docs/review/e5-services/check.mjs": "f9d8ed6a07a4216835bda07e08888c814a35456c2336d304f6c738e56a28894c"
+    "test/review-e5-services/lib.mjs": "3e151f9af00daa2a1a246239cdac4c281ecca09fed8f0148b07439fafd79e1cb",
+    "test/review-e5-services/findings.mjs": "bc9a404f9b39aa195fe4f0845f219d8a4bbace4c13ef2339817ddab7416d0a75",
+    "test/review-e5-services/report.mjs": "078bb88d1d5a23ca85b62a409f505f7fd48e0de6869abe548ed70f396aefd5df",
+    "test/review-e5-services/fencing.test.mjs": "43e349baf3adc61f1765aea81725fb8018d622631eb9b99ce518e7677f7c0a5b",
+    "test/review-e5-services/wiring.test.mjs": "fb686d54f0d65b31f664979f19d89700081f5365883d06ec3c3fa25c7aa4fdd0",
+    "test/review-e5-services/checker.test.mjs": "d07edb209a167adf37ffc83c3038f871646c6b07504bb3fc52db0b6f72729ea7",
+    "docs/review/e5-services/check.mjs": "9842c988c995c4477d0c68c1c884528ad003a1fcdbfbd4625478d980ac055e97"
   },
   "lanes": [
     {
@@ -85,7 +86,7 @@
       "fail": 0,
       "skip": 0,
       "cancelled": 0,
-      "durationMs": 2703
+      "durationMs": 4259
     },
     {
       "id": "assembly",
@@ -98,7 +99,7 @@
       "fail": 0,
       "skip": 0,
       "cancelled": 0,
-      "durationMs": 255
+      "durationMs": 490
     },
     {
       "id": "keeper",
@@ -111,7 +112,7 @@
       "fail": 0,
       "skip": 0,
       "cancelled": 0,
-      "durationMs": 410
+      "durationMs": 791
     },
     {
       "id": "settlement",
@@ -125,7 +126,7 @@
       "skip": 0,
       "cancelled": 0,
       "counted": "script ok/PASS lines",
-      "durationMs": 468
+      "durationMs": 853
     },
     {
       "id": "indexer",
@@ -138,7 +139,7 @@
       "fail": 0,
       "skip": 0,
       "cancelled": 0,
-      "durationMs": 401
+      "durationMs": 790
     },
     {
       "id": "portable-evidence",
@@ -151,7 +152,7 @@
       "fail": 0,
       "skip": 0,
       "cancelled": 0,
-      "durationMs": 2574
+      "durationMs": 3168
     },
     {
       "id": "canonical-recovery",
@@ -164,7 +165,7 @@
       "fail": 0,
       "skip": 0,
       "cancelled": 0,
-      "durationMs": 1336
+      "durationMs": 3123
     },
     {
       "id": "assembled-recovery",
@@ -178,7 +179,7 @@
       "skip": 0,
       "cancelled": 0,
       "counted": "script ok/PASS lines",
-      "durationMs": 2386
+      "durationMs": 3168
     },
     {
       "id": "store",
@@ -191,7 +192,7 @@
       "fail": 0,
       "skip": 0,
       "cancelled": 0,
-      "durationMs": 574
+      "durationMs": 925
     },
     {
       "id": "integration",
@@ -204,11 +205,11 @@
       "fail": 0,
       "skip": 0,
       "cancelled": 0,
-      "durationMs": 2075,
+      "durationMs": 3348,
       "notes": "mainnet fork sub-lane printed NOT RUN (IMD_FORK_RPC not supplied)"
     },
     {
-      "id": "review-attacks",
+      "id": "review-regressions",
       "command": "node --test test/review-e5-services/fencing.test.mjs test/review-e5-services/wiring.test.mjs",
       "class": "fixture",
       "covers": "this review",
@@ -218,7 +219,7 @@
       "fail": 0,
       "skip": 0,
       "cancelled": 0,
-      "durationMs": 1278
+      "durationMs": 1022
     },
     {
       "id": "checker-selftest",
@@ -226,12 +227,12 @@
       "class": "fixture",
       "covers": "checker refuses tampered reports, pass gates without evidence, stale hashes",
       "exitCode": 0,
-      "tests": 7,
-      "pass": 7,
+      "tests": 11,
+      "pass": 11,
       "fail": 0,
       "skip": 0,
       "cancelled": 0,
-      "durationMs": 501
+      "durationMs": 920
     }
   ],
   "lanesNotRun": [
@@ -266,37 +267,65 @@
       "class": "fixture"
     }
   ],
-  "attackTests": {
+  "reviewTests": {
     "command": "node --test --test-reporter=tap test/review-e5-services/fencing.test.mjs test/review-e5-services/wiring.test.mjs",
     "exitCode": 0,
     "pass": 22,
     "fail": 0,
-    "skip": 0
+    "skip": 0,
+    "fileHashes": {
+      "test/review-e5-services/fencing.test.mjs": "43e349baf3adc61f1765aea81725fb8018d622631eb9b99ce518e7677f7c0a5b",
+      "test/review-e5-services/wiring.test.mjs": "fb686d54f0d65b31f664979f19d89700081f5365883d06ec3c3fa25c7aa4fdd0"
+    },
+    "results": {
+      "SR-01: deleting writer.json after a fence revives the directory and the stale holder token": "pass",
+      "SR-02: a stale writer.lock (crash inside the lock) blocks claim AND fence with no stale-lock recovery": "pass",
+      "SR-03: an unclean crash leaves an active random holder; the only exit is fence + restore, which holds purchases forever": "pass",
+      "SR-04: lost-host restore trusts the operator generation; the unfenced source and the restored copy both accept writes": "pass",
+      "SR-05: a signer journal restored without fencing its source forks sign-once: two conflicting digests reserved": "pass",
+      "SR-06: SQLite guards are cooperative: applyChangeset on an enrolled connection writes after the fence": "pass",
+      "SR-07: portable evidence lost before backup is silently omitted from a \"complete\" default backup": "pass",
+      "SR-08: a killed backup leaves .partial staging that prune never removes and that blocks reuse of the id": "pass",
+      "CTRL-01: fence refuses the very next statement of an open writer, including cached statements and lazy iterators": "pass",
+      "MEASURE: seven-store backup/verify/restore and per-statement fence overhead (fixture SLO inputs)": "pass",
+      "SR-10: the portable input journal has no production writer or reader of chain logs (ingestion unwired)": "pass",
+      "SR-11: no production path publishes the seed opening, so third parties cannot replay a production run": "pass",
+      "SR-12: independence is only distinct addresses: one origin may host every private peer and both signing KMS": "pass",
+      "SR-13: score censorship: operator gates sit before both signatures and the relay; delay past close is final": "pass",
+      "SR-14: bots: rate-limit identity is the socket address and the assembled server never overrides it": "pass",
+      "CTRL-02: settlement nonce and simulation disagreement between the two providers fail closed": "pass",
+      "SR-15: settlement pricing and balance come from provider A alone; one provider can also halt the keeper": "pass",
+      "CTRL-03: purchases pause and unset roles gate purchase() only; settle() and claim() stay permissionless": "pass",
+      "SR-16: the standalone keeper is not attached to the indexer recovery sinks; a finalized reorg halts it for an operator": "pass",
+      "SR-17: seed custody hands the raw AES key to the main process (no HSM-bound decryption)": "pass",
+      "SR-18: no production deployment, role, RPC, or rehearsal evidence exists in the repository": "pass",
+      "SR-19: record conflict: the durable-assembly report still lists DA-06 as a failing assembly test": "pass"
+    }
   },
   "measurements": {
     "fixture": {
       "review": {
-        "fenceToRefusalMs": 13.968,
-        "backupMs": 101.8,
-        "verifyMs": 39.7,
+        "fenceToRefusalMs": 1.368,
+        "backupMs": 87,
+        "verifyMs": 55.5,
         "stores": 7,
         "rowsPerStore": 5000,
-        "restoreMs": 135.4,
-        "plainInsertUs": 0.62,
-        "guardedInsertUs": 43.89,
-        "fenceOverheadUsPerStatement": 43.27
+        "restoreMs": 111.2,
+        "plainInsertUs": 0.37,
+        "guardedInsertUs": 12.34,
+        "fenceOverheadUsPerStatement": 11.97
       },
       "restoreDrill": {
-        "backupMs": 145,
+        "backupMs": 48,
         "backupBytes": 708608,
-        "failureAt": 1795915119008,
-        "dataLossIntervalMs": 192,
-        "fenceAt": 1795915119010,
-        "restoreMs": 74,
+        "failureAt": 1795915400266,
+        "dataLossIntervalMs": 153,
+        "fenceAt": 1795915400270,
+        "restoreMs": 27,
         "duplicateTransactions": 0,
         "restoredWorkerBroadcasts": 2,
-        "recoveredAt": 1795915119272,
-        "recoveryTimeMs": 262
+        "recoveredAt": 1795915400499,
+        "recoveryTimeMs": 229
       },
       "notes": "fenceToRefusalMs includes fenceWriter (record write + chmod); backup/restore on 7 stores x rowsPerStore rows; restoreDrill is the DRILL_RESULT of test/operational-restore/restore.test.mjs (dataLossIntervalMs = RPO of an online backup in the drill)"
     },
@@ -944,5 +973,5 @@
   },
   "preserved": "No production file changed: prices 1/5/10 IMD, immutable 50/25/25 jackpot/sink/developer split and recipients, physics/2, media, 20 skins and non-stacking weekly Royal are untouched (src/RunArcade.sol hashed in sourceHashes).",
   "summary": "19 findings (14 material open: 6 high), 3 controls hold; lanes 12/12 exit 0; gates services=hold infrastructure=hold; paid admission closed.",
-  "digest": "a3e67d0be292868fe503aba20e51a89f0b55b2783cb402ee4bca528c8c9b986d"
+  "digest": "ccbd6d11d56697bb103e2d09f55fb973ff42318bd5d9debd277c101ffdc617d1"
 }

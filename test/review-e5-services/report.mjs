@@ -1,4 +1,4 @@
-// Regenerates docs/review/e5-services/report.json: reruns every lane, the attack tests, resolves each source
+// Regenerates docs/review/e5-services/report.json: reruns every lane and the review regression tests, resolves each source
 // excerpt to its line, hashes every reviewed file and computes the gates. Usage (repository root):
 //   node test/review-e5-services/report.mjs [--starting-commit <sha>]
 // Prints only repository-relative paths and counts; reads no machine configuration.
@@ -34,9 +34,10 @@ for (const lane of LANES) {
   console.log(`lane ${lane.id}: exit ${r.status}`);
 }
 
-const attackFiles = [...new Set([...FINDINGS, ...CONTROLS].flatMap(f => f.evidence.filter(e => e.kind === 'test').map(e => e.file)))];
-const tap = spawnSync(process.execPath, ['--test', '--test-reporter=tap', ...attackFiles], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 });
+const reviewFiles = [...new Set([...FINDINGS, ...CONTROLS].flatMap(f => f.evidence.filter(e => e.kind === 'test').map(e => e.file)))];
+const tap = spawnSync(process.execPath, ['--test', '--test-reporter=tap', ...reviewFiles], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 });
 const results = new Map();
+const runFileHashes = Object.fromEntries(reviewFiles.map(p => [p, sha(p)]));
 for (const line of tap.stdout.split('\n')) {
   const m = line.match(/^(not ok|ok) \d+ - (.*?)(?: # .*)?$/);
   if (m) results.set(m[2].replace(/\\#/g, '#'), m[1] === 'ok' ? 'pass' : 'fail');
@@ -68,10 +69,11 @@ const gates = {
 };
 
 const report = {
-  schema: 'peperun-e5-service-review/1',
+  schema: 'peperun-e5-service-review/2',
   target: 'service-review', batch: 'e5-final-recovery',
-  startingCommit: arg('--starting-commit') ?? '525be288b51387f8b77cc57c456c8cc4447e1cd0',
-  generatedBy: 'node test/review-e5-services/report.mjs', checkedBy: 'node docs/review/e5-services/check.mjs',
+  startingCommit: arg('--starting-commit') ?? '82152a4c8d13a8eccb2af11a96a70c1ffd571555',
+  generatedBy: 'node test/review-e5-services/report.mjs', checkedBy: 'node docs/review/e5-services/check.mjs (read-only validator; executes nothing)',
+  reproduceWith: 'node --test ' + reviewFiles.join(' '),
   property: 'The assembled persistence/verification/settlement boundary refuses stale writers, never double-signs or double-relays, never blocks valid payouts during pause or unconfigured roles, and its paid gates stay on hold until every material finding is resolved and production evidence exists.',
   productionCodeChanged: false,
   evidencePolicy: {
@@ -80,8 +82,9 @@ const report = {
     independentControlEstablished: false, independentControlReason: 'distinct addresses and hostnames in config/fixtures do not show independent custodians (SR-12)',
   },
   sourceHashes, lanes, lanesNotRun: LANES_NOT_RUN,
-  attackTests: { command: 'node --test --test-reporter=tap ' + attackFiles.join(' '), exitCode: tap.status,
-    pass: [...results.values()].filter(v => v === 'pass').length, fail: [...results.values()].filter(v => v === 'fail').length, skip: 0 },
+  reviewTests: { command: 'node --test --test-reporter=tap ' + reviewFiles.join(' '), exitCode: tap.status,
+    pass: [...results.values()].filter(v => v === 'pass').length, fail: [...results.values()].filter(v => v === 'fail').length, skip: 0,
+    fileHashes: runFileHashes, results: Object.fromEntries(results) },
   measurements: {
     fixture: { review: review, restoreDrill: drill,
       notes: 'fenceToRefusalMs includes fenceWriter (record write + chmod); backup/restore on 7 stores x rowsPerStore rows; restoreDrill is the DRILL_RESULT of test/operational-restore/restore.test.mjs (dataLossIntervalMs = RPO of an online backup in the drill)' },

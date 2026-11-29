@@ -1,4 +1,4 @@
-// E5 service review: wiring, independence, censorship, provider and production-evidence attacks.
+// E5 service review: wiring, independence, censorship, provider and production-evidence regression tests.
 // FIXTURE / static evidence only. No network: the two "providers" are an in-process fetch stub.
 // SR-* tests pass while the finding reproduces; CTRL-* tests pass while the defence holds.
 import test from 'node:test';
