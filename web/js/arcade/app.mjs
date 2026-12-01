@@ -113,7 +113,7 @@ export function mountArcade({ doc, win, game, sprites, storage, fetch, services 
     if (st.status !== 'connected' || !server?.paid) return;
     try {
       const reader = createReader(wallet.request);
-      const config = await deploymentConfig(reader);
+      const config = await deploymentConfig();
       const d = await verifyDeployment(reader, config);
       if (gen !== walletGeneration) return;
       if (d.arcade !== server.arcade.toLowerCase()) fail('CODE_MISMATCH');
@@ -125,19 +125,11 @@ export function mountArcade({ doc, win, game, sprites, storage, fetch, services 
     }
     renderAll();
   }
-  /** Published contract addresses. On a local test chain they come from the test server itself. */
-  async function deploymentConfig(reader) {
-    const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(win.location.hostname);
-    if (server.dev && local) {
-      const verifier = decodeWords(['address'], await reader.call(server.arcade, encodeCall('VERIFIER()')))[0];
-      const token = decodeWords(['address'], await reader.call(server.arcade, encodeCall('IMD()')))[0];
-      return { schema: 'peperun.deployment-config/1', chainId: 1, token: { address: token }, roles: server.roles, deployed: { RunArcade: server.arcade, RunVerifier: verifier } };
-    }
-    const meta = doc.querySelector('meta[name="peperun-deployment"]')?.getAttribute('content');
-    const res = await (fetch || win.fetch.bind(win))(meta, { cache: 'no-store', credentials: 'omit' });
-    if (!res.ok) fail('DEPLOYMENT_MISSING');
-    return res.json();
-  }
+  /**
+   * Contract addresses published by the game server. They are only a pointer: verifyDeployment() then checks
+   * the on-chain code byte for byte against the build pinned in this site before anything can be bought.
+   */
+  const deploymentConfig = () => api.deployment();
   async function refreshWallet(gen = walletGeneration) {
     const a = account();
     if (!a || !reads) return;

@@ -1,4 +1,5 @@
-// HTTP front of the arcade server: JSON API under /v1, the built site for everything else.
+// HTTP front of the arcade server: JSON API under /v1, the operator setup page under /setup and /admin,
+// and the built site for everything else.
 import { createServer } from 'node:http';
 import { ApiError } from './arcade.mjs';
 import { epochOf } from './chain.mjs';
@@ -10,10 +11,10 @@ const json = (res, status, body, headers = {}) => {
   res.end(text);
 };
 
-function readBody(req) {
+function readBody(req, limit = MAX_BODY) {
   return new Promise((resolve, reject) => {
     let size = 0; const chunks = [];
-    req.on('data', (c) => { size += c.length; if (size > MAX_BODY) { reject(new ApiError('BODY_TOO_LARGE', 413)); req.destroy(); } else chunks.push(c); });
+    req.on('data', (c) => { size += c.length; if (size > limit) { reject(new ApiError('BODY_TOO_LARGE', 413)); req.destroy(); } else chunks.push(c); });
     req.on('end', () => { try { resolve(chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : {}); } catch { reject(new ApiError('INVALID_JSON')); } });
     req.on('error', reject);
   });
@@ -33,12 +34,16 @@ function limiter(perMinute) {
 }
 
 /**
- * @param o.arcade        createArcade() instance, or null for a practice-only site
- * @param o.practice      { submit, board } used when arcade is null
+ * @param o.arcade        createArcade() instance, a function returning the current one (it may appear after
+ *                        "go live" on the setup page), or null for a practice-only site
+ * @param o.practice      { submit, board } used while there is no arcade
  * @param o.staticHandler async (req, res) for non-API paths
+ * @param o.admin         optional createAdmin() instance (setup page)
+ * @param o.deployment    optional () => public deployment descriptor for the site, or null
  * @param o.dev           optional { rpc(method, params), wallet } local test chain exposed at /dev/rpc
  */
-export function createHttp({ arcade, practice, staticHandler, allowedOrigin = null, trustProxy = false, dev = null, log = () => {} }) {
+export function createHttp({ arcade, practice, staticHandler, allowedOrigin = null, trustProxy = false, dev = null, admin = null, deployment = () => null, log = () => {} }) {
+  const current = typeof arcade === 'function' ? arcade : () => arcade;
   const readLimit = limiter(240), writeLimit = limiter(40);
   const clientOf = (req) => (trustProxy && typeof req.headers['x-forwarded-for'] === 'string'
     ? req.headers['x-forwarded-for'].split(',')[0].trim() : req.socket.remoteAddress) || 'unknown';
@@ -47,28 +52,30 @@ export function createHttp({ arcade, practice, staticHandler, allowedOrigin = nu
     return allowedOrigin && origin === allowedOrigin
       ? { 'access-control-allow-origin': origin, 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'GET, POST, OPTIONS', vary: 'Origin' } : {};
   };
-  const needArcade = () => arcade ?? (() => { throw new ApiError('PAID_PLAY_NOT_CONFIGURED', 503); })();
+  const needArcade = () => current() ?? (() => { throw new ApiError('PAID_PLAY_NOT_CONFIGURED', 503); })();
 
   async function route(req, url) {
     const path = url.pathname, get = req.method === 'GET', post = req.method === 'POST';
+    const a = current();
     if (get && path === '/v1/state') {
-      if (!arcade) return { paid: false, dev: false };
-      return { paid: true, dev: !!dev, devWallet: dev?.wallet ?? null, ...(await arcade.state()) };
+      if (!a) return { paid: false, dev: false };
+      return { paid: true, dev: !!dev, devWallet: dev?.wallet ?? null, ...(await a.state()) };
+    }
+    if (get && path === '/v1/deployment') {
+      const d = deployment();
+      if (!d) throw new ApiError('PAID_PLAY_NOT_CONFIGURED', 503);
+      return d;
     }
     if (get && path === '/v1/leaderboard') {
-      const a = needArcade();
-      const st = await a.state();
+      const st = await needArcade().state();
       const epoch = url.searchParams.has('epoch') ? Number(url.searchParams.get('epoch')) : st.epoch;
       if (!Number.isSafeInteger(epoch) || epoch < 0) throw new ApiError('INVALID_EPOCH');
-      return { epoch, rows: a.leaderboard(epoch) };
+      return { epoch, rows: needArcade().leaderboard(epoch) };
     }
     if (get && path === '/v1/history') return { weeks: needArcade().history() };
-    if (get && path === '/v1/player') {
-      const a = needArcade();
-      return a.player(url.searchParams.get('wallet') ?? '', (await a.state()).epoch);
-    }
-    if (get && path === '/v1/practice') return { rows: arcade ? arcade.practiceBoard() : practice.board() };
-    if (post && path === '/v1/practice') return (arcade ? arcade.practiceSubmit : practice.submit)(await readBody(req));
+    if (get && path === '/v1/player') return needArcade().player(url.searchParams.get('wallet') ?? '', (await needArcade().state()).epoch);
+    if (get && path === '/v1/practice') return { rows: a ? a.practiceBoard() : practice.board() };
+    if (post && path === '/v1/practice') return (a ? a.practiceSubmit : practice.submit)(await readBody(req));
     if (post && path === '/v1/quote') return needArcade().quote(await readBody(req));
     if (post && path === '/v1/run/start') return needArcade().start(await readBody(req));
     if (post && path === '/v1/run/submit') return needArcade().submit(await readBody(req));
@@ -83,12 +90,16 @@ export function createHttp({ arcade, practice, staticHandler, allowedOrigin = nu
   const server = createServer(async (req, res) => {
     let url;
     try { url = new URL(req.url, 'http://localhost'); } catch { return json(res, 400, { error: { code: 'BAD_URL' } }); }
+    const client = clientOf(req);
+    if (admin && (url.pathname.startsWith('/setup') || url.pathname.startsWith('/admin/'))) {
+      if (!writeLimit(client + '|admin')) return json(res, 429, { error: { code: 'RATE_LIMITED' } });
+      try { if (await admin.handle(req, res, url, client, readBody)) return; } catch { return res.destroy(); }
+    }
     if (!url.pathname.startsWith('/v1/') && !url.pathname.startsWith('/dev/')) {
       try { return await staticHandler(req, res); } catch { return res.destroy(); }
     }
     const headers = cors(req);
     if (req.method === 'OPTIONS') { res.writeHead(204, headers); return res.end(); }
-    const client = clientOf(req);
     if (!url.pathname.startsWith('/dev/') && !(req.method === 'GET' ? readLimit : writeLimit)(client)) return json(res, 429, { error: { code: 'RATE_LIMITED' } }, headers);
     try {
       json(res, 200, await route(req, url), headers);

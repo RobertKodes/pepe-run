@@ -24,33 +24,43 @@ HTTPS (any reverse proxy or host that runs Node). The server keeps its state in 
 
 ## 3. Open jackpot play on Ethereum mainnet
 
-These steps spend real ETH and are permanent. Do them once, in order.
+These steps spend real ETH and are permanent. The plain-language checklist of who does what is in
+[SETUP.md](SETUP.md).
 
-1. **Create the server keys** (never commit them, keep an offline backup):
+### Route A: contracts launched by someone else (for example an IMD launch)
+
+1. Start the server (`npm start`). It creates `secrets/keys.json` on first start. Back it up offline.
+2. Enable the setup page once, then restart:
    ```sh
-   npm run keygen                 # writes secrets/peperun.env, prints the four addresses
+   PEPERUN_ADMIN_NAME=<name> PEPERUN_ADMIN_PASSWORD=<at least 10 characters> npm run set-login
    ```
-   Three keys become the contract's signer roles and can never be changed. The fourth (RELAY) pays gas
-   to record scores and settle weeks: send it a small amount of ETH and top it up when it runs low.
-2. **Deploy.** Fund a deployer wallet with ETH (about 5 million gas in total), then:
-   ```sh
-   # with the variables from secrets/peperun.env loaded, plus:
-   #   PEPERUN_RPC_URL=<mainnet RPC>   PEPERUN_DEPLOYER_KEY=<deployer private key>   PEPERUN_CONFIRM=mainnet
-   node server/deploy.mjs plan         # prints the steps, sends nothing
-   node server/deploy.mjs broadcast    # deploys RunVerifier, RunArcade, sets the roles
-   ```
-   It writes `deployments/chain-1.json` and prints `PEPERUN_ARCADE` and `PEPERUN_DEPLOYMENT_BLOCK`.
-   The deployer becomes the contract owner. The owner can pause new purchases and nothing else.
-3. **Verify the source on Etherscan** with `deployments/compiled/standard-json-input.json`
-   (solc 0.8.26, optimizer 200 runs, EVM cancun, no metadata hash).
-4. **Start the server** with `PEPERUN_ARCADE`, `PEPERUN_DEPLOYMENT_BLOCK`, `PEPERUN_RPC_URL` and the four
-   keys in its environment, after rebuilding the site so it publishes the addresses:
-   ```sh
-   npm run site && npm start
-   ```
-   The server refuses to start if its keys are not the contract's signer roles.
-5. **Do one real run yourself** before announcing: buy an entry, play, check the score transaction and the
-   leaderboard. Then let a full week close and check the settlement and payout.
+3. Open `/setup`, sign in, copy the launch brief and have the contracts deployed from it.
+4. Paste the RPC URL and the RunArcade address into the setup page and press Check. It verifies the
+   on-chain code against this build and tells the owner exactly how to call `configureRoles`.
+5. When every check is green, press "Switch jackpot play on". The address is then locked.
+
+The setup page stores only a salted hash of the password, limits failed logins, uses a two-hour
+HttpOnly session cookie, never sends a private key to the browser, and only accepts a contract whose
+code is this build and whose signer roles are this server's keys. Serve it over HTTPS only.
+
+### Route B: deploy from this repository yourself
+
+```sh
+npm run keygen                      # writes secrets/peperun.env, prints the four addresses
+# load that file, then set PEPERUN_RPC_URL, PEPERUN_DEPLOYER_KEY and PEPERUN_CONFIRM=mainnet
+node server/deploy.mjs plan         # prints the steps, sends nothing
+node server/deploy.mjs broadcast    # deploys RunVerifier and RunArcade, sets the roles
+```
+
+Start the server with `PEPERUN_ARCADE`, `PEPERUN_DEPLOYMENT_BLOCK`, `PEPERUN_RPC_URL` and the four keys
+in its environment. The deployer becomes the contract owner.
+
+### After either route
+
+- Verify the source on Etherscan with `deployments/compiled/standard-json-input.json`
+  (solc 0.8.26, optimizer 200 runs, EVM cancun, no metadata hash).
+- Do one real run yourself before announcing: buy an entry, play, check the score transaction and the
+  leaderboard. Then let a full week close and check the settlement and payout.
 
 ## What the pieces are
 
@@ -58,7 +68,7 @@ These steps spend real ETH and are permanent. Do them once, in order.
 | --- | --- |
 | `src/RunArcade.sol`, `src/RunVerifier.sol` | Prices (1 / 5 / 10 IMD), the 50 / 25 / 25 split, skins, Royal, weekly jackpot, settlement |
 | `game/engine.mjs` | The deterministic game. The browser plays it; the server replays it to verify |
-| `server/` | Game server: purchase admissions, course seeds, replay verification, score signing and relay, weekly settlement, leaderboards |
+| `server/` | Game server: purchase admissions, course seeds, replay verification, score signing and relay, weekly settlement, leaderboards, and the operator setup page (`/setup`) |
 | `web/` | The site: game, wallet (MetaMask and Rabby via EIP-6963), shop, leaderboards, profile |
 | `server/test/` | End-to-end tests against the real compiled contracts: `npm run test:server` |
 

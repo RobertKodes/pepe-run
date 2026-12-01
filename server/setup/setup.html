@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>PEPE RUN setup</title>
+  <link rel="stylesheet" href="/setup/setup.css">
+  <script type="module" src="/setup/setup.js"></script>
+</head>
+<body>
+  <header>
+    <h1>PEPE RUN setup</h1>
+    <button id="logout" class="ghost" type="button" hidden>Sign out</button>
+  </header>
+
+  <main>
+    <section id="login" class="card">
+      <h2>Sign in</h2>
+      <form id="login-form" autocomplete="off">
+        <label for="name">Name</label>
+        <input id="name" name="name" type="text" autocomplete="username" required maxlength="64">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="256">
+        <button type="submit">Sign in</button>
+      </form>
+      <p id="login-note" class="note" role="alert"></p>
+    </section>
+
+    <div id="app" hidden>
+      <section class="card" id="live-card" hidden>
+        <h2>Jackpot play is live</h2>
+        <p>The server is connected to the contract below and is recording scores and settling weeks.</p>
+        <dl id="live-info" class="kv"></dl>
+        <p class="note">The contract address is locked. To point the server at a different contract, someone with access to the server must delete <code>data/config.json</code> and restart it.</p>
+      </section>
+
+      <section class="card">
+        <h2><span class="num">1</span> Server keys</h2>
+        <p>These are the server's public addresses. The private keys never leave the server and are never shown here.</p>
+        <dl id="keys" class="kv"></dl>
+        <p class="warn">Back up the keys file from the server before step 3 (<span id="keys-source"></span>). The three signer roles are written into the contract once and can never be changed: if the keys are lost, the game needs a new contract.</p>
+      </section>
+
+      <section class="card" id="brief-card">
+        <h2><span class="num">2</span> Launch the contracts</h2>
+        <p>Give this text to whoever deploys the contracts (for an IMD launch: paste it as the job brief, choose "contracts, no token", Ethereum mainnet). The paying wallet becomes the contract owner unless the brief names one.</p>
+        <textarea id="brief" readonly rows="9" spellcheck="false"></textarea>
+        <div class="row"><button id="copy-brief" class="ghost" type="button">Copy brief</button><span id="repo" class="note"></span></div>
+      </section>
+
+      <section class="card" id="connect-card">
+        <h2><span class="num">3</span> Connect the deployed contract</h2>
+        <p>When the launch is done you get the RunArcade address. Paste it here with an Ethereum mainnet RPC URL (from Alchemy, Infura or similar) and press Check. Checking changes nothing.</p>
+        <form id="check-form" autocomplete="off">
+          <label for="rpc">Ethereum mainnet RPC URL</label>
+          <input id="rpc" type="url" required placeholder="https://…" spellcheck="false">
+          <label for="arcade">RunArcade contract address</label>
+          <input id="arcade" type="text" required placeholder="0x…" maxlength="42" spellcheck="false">
+          <label for="block">RunArcade deployment block <span class="note">(optional, found automatically when the RPC allows it)</span></label>
+          <input id="block" type="text" inputmode="numeric" placeholder="e.g. 26518381" maxlength="12">
+          <button type="submit" id="check-btn">Check</button>
+        </form>
+        <p id="check-note" class="note" role="status"></p>
+        <ul id="report" class="report"></ul>
+
+        <div id="roles-box" class="box" hidden>
+          <h3>Set the signer roles (owner wallet, one time)</h3>
+          <ol>
+            <li>Open the contract's "Write Contract" page on Etherscan: <a id="etherscan" target="_blank" rel="noopener noreferrer"></a></li>
+            <li>Connect the <strong>owner</strong> wallet: <code id="owner"></code></li>
+            <li>Open <code>configureRoles</code> and paste these three addresses in this order, then Write and confirm in the wallet:</li>
+          </ol>
+          <dl id="role-args" class="kv"></dl>
+          <p class="warn">Check the three addresses twice. This transaction is permanent.</p>
+          <p class="note">Then come back and press Check again.</p>
+        </div>
+      </section>
+
+      <section class="card" id="golive-card">
+        <h2><span class="num">4</span> Go live</h2>
+        <p>Available when every check above is green. It switches jackpot play on for all players immediately and locks the contract address.</p>
+        <button id="golive" type="button" disabled>Switch jackpot play on</button>
+        <p id="golive-note" class="note" role="status"></p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

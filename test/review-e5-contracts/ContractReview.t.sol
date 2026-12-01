@@ -576,7 +576,7 @@ contract ContractReviewTest {
 
     function test_TIES_ScoreCeiling() public {
         uint256 maxM = arcade.MAX_SCORE_METERS();
-        _eq(maxM, 129_600, "cap");
+        _eq(maxM, 259_200, "cap");
         uint256 f = _buy(bob, 1, 0);
         RunVerifier.Score memory s = _score(f, maxM + 1);
         bytes memory s1 = _signScore(s, SCORE_KEY);

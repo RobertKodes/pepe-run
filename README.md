@@ -1,5 +1,24 @@
 # PEPE RUN
 
+RUN. SURVIVE. WIN. One frog. One champion. Every week.
+
+A competitive endless runner with free practice and a weekly IMD jackpot on Ethereum.
+
+- **Play it locally:** `npm run dev`, then open http://127.0.0.1:8080/ (local test chain, test IMD, no real money).
+- **Launch it:** [SETUP.md](SETUP.md) is the checklist of who does what; [LAUNCH.md](LAUNCH.md) has the commands.
+- **Tests:** `npm run test:server` (end to end against the compiled contracts) and `npm run test:game`.
+
+The game costs 1 IMD per jackpot run, 5 IMD per permanent skin and 10 IMD for Royal Pepe (one extra life per
+run for the week). Every purchase is split by the contract: 50% weekly jackpot, 25% dead wallet, 25% developer
+wallet. The highest verified distance of the week wins the whole jackpot at Sunday 20:00 UTC.
+
+The sections below are the original build notes of the earlier automated build and describe parts of
+the repository that the current game no longer uses (the multi-service backend under `backend/` and `services/`).
+
+---
+
+## Earlier build notes
+
 PEPE RUN is a deterministic browser endless runner with free practice and an
 Ethereum weekly-jackpot system. This checkout continues the existing project
 from [the previous trunk](https://github.com/identity-md-launches/goal-3502-build-audit-deploy-pepe/tree/6083f1b5db4c14344351876ca9d2d057b768ad85).

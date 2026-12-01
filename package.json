@@ -2,7 +2,7 @@
   "name": "peperun",
   "version": "0.1.0",
   "private": true,
-  "description": "PEPE RUN — RUN. SURVIVE. WIN.",
+  "description": "PEPE RUN \u2014 RUN. SURVIVE. WIN.",
   "type": "module",
   "engines": {
     "node": ">=22.13"
@@ -18,6 +18,11 @@
     "start": "node server/main.mjs",
     "keygen": "node server/keygen.mjs",
     "deploy:plan": "node server/deploy.mjs plan",
-    "test:server": "node --test server/test/arcade.test.mjs server/test/http.test.mjs server/test/deploy.test.mjs"
+    "test:server": "node --test server/test/arcade.test.mjs server/test/http.test.mjs server/test/deploy.test.mjs server/test/admin.test.mjs",
+    "set-login": "node server/admin.mjs set-login"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/RobertKodes/pepe-run"
   }
 }

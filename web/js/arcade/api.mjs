@@ -20,6 +20,7 @@ export function createApi({ base = '', fetch = globalThis.fetch.bind(globalThis)
   }
   return Object.freeze({
     state: () => call('GET', '/v1/state'),
+    deployment: () => call('GET', '/v1/deployment'),
     leaderboard: (epoch) => call('GET', '/v1/leaderboard' + (epoch === undefined ? '' : '?epoch=' + epoch)),
     history: () => call('GET', '/v1/history'),
     player: (wallet) => call('GET', '/v1/player?wallet=' + wallet),

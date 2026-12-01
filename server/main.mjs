@@ -1,32 +1,33 @@
 #!/usr/bin/env node
-// PEPE RUN arcade server. One process serves the built site and the game API.
+// PEPE RUN arcade server. One process serves the built site, the game API and the operator setup page.
 //
 //   node server/main.mjs --dev        local test chain with a funded test wallet (no real network, no real money)
-//   node server/main.mjs              production: reads the settings below from the environment
+//   node server/main.mjs              production
 //
-// Environment (production):
-//   PEPERUN_RPC_URL          Ethereum mainnet JSON-RPC endpoint
-//   PEPERUN_ARCADE           deployed RunArcade address
-//   PEPERUN_ADMISSION_KEY    private key of the on-chain ADMISSION_AUTHORITY
-//   PEPERUN_SCORE_KEY        private key of the on-chain SCORE_AUTHORITY
-//   PEPERUN_REPLAY_KEY       private key of the on-chain REPLAY_VERIFIER
-//   PEPERUN_RELAY_KEY        optional: funded key that relays scores and settles weeks (pays gas)
-//   PEPERUN_DEPLOYMENT_BLOCK block the arcade was deployed in (start of the event index)
-//   PEPERUN_DATA             private state file (default ./data/arcade.json; keep it outside the site)
-//   PEPERUN_ORIGIN           optional: site origin allowed to call the API from another host
-//   PEPERUN_TRUST_PROXY=1    use X-Forwarded-For for rate limits (only behind your own proxy)
+// Production needs no settings to start: it serves free practice, creates its signing keys in
+// secrets/keys.json on first start, and jackpot play is switched on from the password-protected page /setup
+// (enable it once with: PEPERUN_ADMIN_NAME=... PEPERUN_ADMIN_PASSWORD=... node server/admin.mjs set-login).
+//
+// Optional environment:
 //   PORT                     listening port (default 8080)
-// Without PEPERUN_ARCADE the server runs the free practice site and the practice ranking only.
-import { join, resolve } from 'node:path';
+//   PEPERUN_RPC_URL, PEPERUN_ARCADE, PEPERUN_DEPLOYMENT_BLOCK   set the contract without the setup page
+//   PEPERUN_ADMISSION_KEY, PEPERUN_SCORE_KEY, PEPERUN_REPLAY_KEY, PEPERUN_RELAY_KEY   keys from the environment
+//   PEPERUN_DATA             private state file (default ./data/arcade.json; keep it outside the site)
+//   PEPERUN_ORIGIN           site origin allowed to call the API from another host
+//   PEPERUN_TRUST_PROXY=1    use X-Forwarded-For for rate limits (only behind your own proxy)
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { ROOT } from '../tools/common.mjs';
 import { createStaticHandler } from '../tools/static-server.mjs';
-import { keyFromHex } from './keys.mjs';
+import { MAINNET_IMD } from '../web/js/chain/contract.mjs';
 import { createChain, httpRpc } from './chain.mjs';
 import { createStore } from './store.mjs';
 import { createArcade, ApiError, PRACTICE_BOARD_SIZE } from './arcade.mjs';
 import { createHttp } from './http.mjs';
 import { createDevChain } from './dev-chain.mjs';
+import { createAdmin } from './admin.mjs';
+import { loadKeys, loadAdmin } from './secrets.mjs';
 import { replay, scoreOf, decodeInputs } from '../game/engine.mjs';
 
 const log = (event, detail = {}) => console.log(JSON.stringify({ t: new Date().toISOString(), event, ...detail }));
@@ -35,7 +36,7 @@ const env = process.env;
 const port = Number(args.port ?? env.PORT ?? 8080);
 const publicRoot = join(ROOT, 'dist');
 
-/** Practice-only ranking used when no contract is configured. */
+/** Practice-only ranking used while no contract is configured. */
 function practiceOnly(store) {
   return {
     board: () => store.data.practice.map(({ name, meters, ticks, at }, i) => ({ rank: i + 1, name, meters, ticks, at })),
@@ -56,42 +57,69 @@ function practiceOnly(store) {
 
 async function main() {
   const staticHandler = await createStaticHandler(publicRoot);
-  let arcade = null, dev = null, store;
+  const state = { arcade: null, descriptor: null, config: null, timer: null };
+  let dev = null, store, keys, keysInfo = {};
 
-  if (args.dev) {
-    dev = await createDevChain();
-    store = createStore(null); // in memory: the test chain is new on every start
-    const chain = createChain({ rpc: dev.evm.rpc, arcade: dev.arcade });
-    arcade = createArcade({ chain, store, keys: dev.keys, reorgDepth: 0, confirmations: 1, log });
-    log('dev-chain', { arcade: dev.arcade, verifier: dev.verifier, testWallet: dev.wallet, note: 'local test chain, test IMD only' });
-  } else {
-    const dataFile = resolve(env.PEPERUN_DATA ?? join(ROOT, 'data', 'arcade.json'));
-    if (dataFile.startsWith(resolve(publicRoot))) throw new Error('PEPERUN_DATA must be outside the site directory');
-    store = createStore(dataFile);
-    if (env.PEPERUN_ARCADE) {
-      for (const name of ['PEPERUN_RPC_URL', 'PEPERUN_ADMISSION_KEY', 'PEPERUN_SCORE_KEY', 'PEPERUN_REPLAY_KEY']) if (!env[name]) throw new Error(`${name} is required when PEPERUN_ARCADE is set`);
-      const keys = {
-        admission: keyFromHex(env.PEPERUN_ADMISSION_KEY), score: keyFromHex(env.PEPERUN_SCORE_KEY), replay: keyFromHex(env.PEPERUN_REPLAY_KEY),
-        relay: env.PEPERUN_RELAY_KEY ? keyFromHex(env.PEPERUN_RELAY_KEY) : null,
-      };
-      const chain = createChain({ rpc: httpRpc(env.PEPERUN_RPC_URL), arcade: env.PEPERUN_ARCADE });
-      arcade = createArcade({ chain, store, keys, deploymentBlock: Number(env.PEPERUN_DEPLOYMENT_BLOCK ?? 0), log });
-    }
-  }
-
-  if (arcade) {
+  /** Bind the server to a deployed contract: verify keys against it, then start indexing and settling. */
+  async function activate({ rpc, arcade: address, deploymentBlock, options = {} }) {
+    const chain = createChain({ rpc, arcade: address });
+    const arcade = createArcade({ chain, store, keys, deploymentBlock, log, ...options });
     const info = await arcade.init();
-    log('arcade-ready', { rulesHash: info.rulesHash, roles: info.roles });
+    const verifier = await chain.address('VERIFIER()');
     const loop = async () => {
       try { await arcade.sync(); await arcade.keeper(); } catch (error) { log('sync-failed', { message: String(error?.message ?? error).slice(0, 200) }); }
     };
     await loop();
-    setInterval(loop, args.dev ? 2000 : 12_000).unref();
-  } else log('practice-only', { note: 'PEPERUN_ARCADE is not set: paid play is off' });
+    if (state.timer) clearInterval(state.timer);
+    state.timer = setInterval(loop, dev ? 2000 : 12_000);
+    state.timer.unref();
+    state.arcade = arcade;
+    state.descriptor = { schema: 'peperun.deployment-config/1', chainId: 1, token: { address: MAINNET_IMD }, roles: info.roles, deployed: { RunArcade: chain.arcade, RunVerifier: verifier } };
+    log('arcade-ready', { arcade: chain.arcade, rulesHash: info.rulesHash, roles: info.roles });
+  }
 
-  const server = createHttp({ arcade, practice: practiceOnly(store), staticHandler, allowedOrigin: env.PEPERUN_ORIGIN ?? null,
-    trustProxy: env.PEPERUN_TRUST_PROXY === '1', dev: dev && { rpc: dev.rpc, wallet: dev.wallet }, log });
-  server.listen(port, args.dev ? '127.0.0.1' : '0.0.0.0', () => log('listening', { url: `http://127.0.0.1:${port}/`, mode: args.dev ? 'dev' : arcade ? 'paid' : 'practice' }));
+  if (args.dev) {
+    dev = await createDevChain();
+    store = createStore(null); // in memory: the test chain is new on every start
+    keys = dev.keys;
+    log('dev-chain', { arcade: dev.arcade, verifier: dev.verifier, testWallet: dev.wallet, note: 'local test chain, test IMD only' });
+    await activate({ rpc: dev.evm.rpc, arcade: dev.arcade, deploymentBlock: 0, options: { reorgDepth: 0, confirmations: 1 } });
+  } else {
+    const dataFile = resolve(env.PEPERUN_DATA ?? join(ROOT, 'data', 'arcade.json'));
+    if (dataFile.startsWith(resolve(publicRoot))) throw new Error('PEPERUN_DATA must be outside the site directory');
+    store = createStore(dataFile);
+    keysInfo = loadKeys({ file: join(ROOT, 'secrets', 'keys.json'), env });
+    keys = keysInfo.keys;
+    if (keysInfo.created) log('keys-created', { file: 'secrets/keys.json', note: 'Back this file up offline before the signer roles are set on-chain. It is the only copy.' });
+    log('signers', { admissionAuthority: keys.admission.address, scoreAuthority: keys.score.address, replayVerifier: keys.replay.address, relay: keys.relay?.address ?? null });
+
+    const configFile = join(dirname(dataFile), 'config.json');
+    const fromEnv = env.PEPERUN_ARCADE ? { rpcUrl: env.PEPERUN_RPC_URL, arcade: env.PEPERUN_ARCADE, deploymentBlock: Number(env.PEPERUN_DEPLOYMENT_BLOCK ?? 0) } : null;
+    if (fromEnv && !fromEnv.rpcUrl) throw new Error('PEPERUN_RPC_URL is required when PEPERUN_ARCADE is set');
+    state.config = fromEnv ?? (existsSync(configFile) ? JSON.parse(readFileSync(configFile, 'utf8')) : null);
+    state.saveConfig = (config) => { mkdirSync(dirname(configFile), { recursive: true }); writeFileSync(configFile, JSON.stringify(config, null, 2) + '\n', { mode: 0o600 }); state.config = config; };
+    if (state.config) await activate({ rpc: httpRpc(state.config.rpcUrl), arcade: state.config.arcade, deploymentBlock: state.config.deploymentBlock });
+    else log('practice-only', { note: 'No contract configured: jackpot play is off. Use /setup to switch it on.' });
+  }
+
+  const adminLogin = dev ? null : loadAdmin(join(ROOT, 'secrets', 'admin.json'));
+  const admin = createAdmin({
+    admin: adminLogin, keys, keysInfo,
+    runtime: {
+      live: () => !!state.arcade,
+      config: () => state.config,
+      async goLive(config) {
+        await activate({ rpc: httpRpc(config.rpcUrl), arcade: config.arcade, deploymentBlock: config.deploymentBlock });
+        state.saveConfig(config);
+        log('went-live', { arcade: config.arcade, deploymentBlock: config.deploymentBlock });
+      },
+    },
+  });
+  if (!dev) log('setup-page', { enabled: admin.enabled, note: admin.enabled ? 'open /setup' : 'disabled: run "node server/admin.mjs set-login" to enable it' });
+
+  const server = createHttp({ arcade: () => state.arcade, practice: practiceOnly(store), staticHandler, allowedOrigin: env.PEPERUN_ORIGIN ?? null,
+    trustProxy: env.PEPERUN_TRUST_PROXY === '1', dev: dev && { rpc: dev.rpc, wallet: dev.wallet }, admin, deployment: () => state.descriptor, log });
+  server.listen(port, args.dev ? '127.0.0.1' : '0.0.0.0', () => log('listening', { url: `http://127.0.0.1:${port}/`, mode: args.dev ? 'dev' : state.arcade ? 'paid' : 'practice' }));
   for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => { dev?.close(); server.close(() => process.exit(0)); });
 }
 
