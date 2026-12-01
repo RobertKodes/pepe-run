@@ -79,7 +79,7 @@ export function prefersReducedMotion() {
 export function computeViewport(canvasW, canvasH) {
   const w = Math.max(1, canvasW), h = Math.max(1, canvasH);
   const raw = Math.min(w / LOGICAL_W, h / LOGICAL_H);
-  const scale = raw >= 1 ? Math.floor(raw) : raw;
+  const scale = raw; // fill the stage; the backing store is device-pixel sized, so art stays sharp
   const px = Math.round(LOGICAL_W * scale), py = Math.round(LOGICAL_H * scale);
   const offX = Math.floor((w - px) / 2), offY = Math.floor((h - py) / 2);
   return { scale, offX, offY, pxW: px, pxH: py, logicalW: LOGICAL_W, logicalH: LOGICAL_H, aheadPx: VIEW_AHEAD_PX };
@@ -206,6 +206,12 @@ export function skinRow(characters, skinId) {
   return s && s.tier !== 'royal' ? s.row : skins[0].row;
 }
 
+/** Atlas row of the Royal Pepe (crown and cape). Shown for the whole of a Royal run; never an owned skin. */
+export function royalRow(characters) {
+  const s = characters && characters.skins && characters.skins.find((x) => x.tier === 'royal');
+  return s ? s.row : 0;
+}
+
 /**
  * Where the 64x64 character cell goes. The foot anchor (metadata anchor 32,60) is placed on the
  * physics position: horizontally the centre of the 32 px collision box (leading edge - 16), vertically
@@ -322,9 +328,68 @@ export class Renderer {
     this.scrollPx = (v.distanceMm || 0) / MM_PER_PX; // camera x in world px: exact, no learned scale
     this.drawBackground(v);
     this.drawGround(v);
+    if (!this.reduced) this.drawSpeedLines(v, phase);
     for (const o of v.obstacles || []) this.drawObstacle(o, v);
+    if (v.royal && v.alive !== false && !this.reduced) this.drawRoyalTrail(v);
     this.drawRunner(v, phase);
+    this.drawBanner(v);
     ctx.restore();
+  }
+
+  // Cosmetic only: drawn from the tick counter, never read back by the simulation.
+  drawSpeedLines(v, phase) {
+    const speed = v.speedMmPerSec || 0;
+    if (phase !== 'running' || speed < 11000) return;
+    const ctx = this.ctx;
+    const strength = Math.min(1, (speed - 11000) / 7000);
+    ctx.fillStyle = '#ffffff';
+    for (let i = 0; i < 7; i++) {
+      const y = 22 + ((i * 53) % 150);
+      const x = LOGICAL_W - ((this.scrollPx * (1.6 + (i % 3) * 0.4) + i * 211) % (LOGICAL_W + 80));
+      ctx.globalAlpha = 0.05 + 0.12 * strength;
+      ctx.fillRect(Math.round(x), y, 18 + Math.round(34 * strength), 1);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  drawRoyalTrail(v) {
+    const ctx = this.ctx;
+    const t = v.tick || 0;
+    const baseX = RUNNER_FRONT_X - PLAYER_WIDTH_PX - 4;
+    const baseY = GROUND_Y - v.heightPx - (v.ducking ? 12 : 26);
+    for (let i = 0; i < 9; i++) {
+      const age = (t + i * 5) % 45;
+      const x = baseX - age * 1.5 - ((i * 13) % 9);
+      const y = baseY + (((i * 17) % 23) - 11) - age * 0.25;
+      ctx.globalAlpha = Math.max(0, 1 - age / 45) * (v.livesLeft > 0 ? 0.95 : 0.4);
+      ctx.fillStyle = i % 3 === 0 ? '#fff6c2' : COLORS.gold;
+      const size = age < 15 ? 2 : 1;
+      ctx.fillRect(Math.round(x), Math.round(y), size, size);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /** World name when a new environment begins, and a banner every 500 m. */
+  drawBanner(v) {
+    const bg = this.meta.backgrounds;
+    const m = (v.distanceMm || 0) / 1000;
+    let text = null, since = 0;
+    if (bg && bg.worlds) {
+      const w = worldAt(bg, v.distanceMm);
+      if (w && w.startDistanceMeters > 0 && m - w.startDistanceMeters < 22) { text = String(w.name || w.id).replace(/-/g, ' ').toUpperCase(); since = m - w.startDistanceMeters; }
+    }
+    if (!text && m >= 500 && m % 500 < 18) { text = (Math.floor(m / 500) * 500).toLocaleString('en-US') + ' M'; since = m % 500; }
+    const ctx = this.ctx;
+    if (!text || v.alive === false || typeof ctx.fillText !== 'function') return;
+    ctx.globalAlpha = Math.max(0, Math.min(1, since / 2, (22 - since) / 6));
+    ctx.font = 'bold 16px ui-monospace, Menlo, Consolas, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = COLORS.black;
+    ctx.fillText(text, LOGICAL_W / 2 + 1, 41);
+    ctx.fillStyle = COLORS.gold;
+    ctx.fillText(text, LOGICAL_W / 2, 40);
+    ctx.globalAlpha = 1;
+    ctx.textAlign = 'start';
   }
 
   drawBackground(v) {
@@ -398,7 +463,7 @@ export class Renderer {
     const blink = dead && !this.reduced && age < 360 && Math.floor(age / 120) % 2 === 0;
     ctx.globalAlpha = blink ? 0.45 : dead && this.reduced ? 0.6 : 1;
     if (img) {
-      const row = skinRow(chars, v.skinId | 0);
+      const row = v.royal ? royalRow(chars) : skinRow(chars, v.skinId | 0);
       ctx.drawImage(img, pose.col * CELL, row * CELL, CELL, CELL, place.x, place.y, CELL, CELL);
     } else {
       const h = v.ducking ? 24 : 44;

@@ -311,12 +311,12 @@ test('frame meter reports fps and long frames', () => {
 const here = fileURLToPath(new URL('.', import.meta.url));
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 
-test('index.html: headline, slogan, Play practice and playfield come first', () => {
+test('index.html: headline, slogan, Play free and playfield come first', () => {
   assert.match(html, /<h1>PEPE RUN<\/h1>/);
   assert.match(html, /RUN\. SURVIVE\. WIN\./);
-  const iPlay = html.indexOf('>Play practice<');
+  const iPlay = html.indexOf('>Play free<');
   const iCanvas = html.indexOf('<canvas id="playfield"');
-  const iRank = html.indexOf('id="ranking"');
+  const iRank = html.indexOf('id="board"');
   assert.ok(iPlay > 0 && iCanvas > 0 && iPlay < iRank && iCanvas < iRank);
   assert.match(html, /<script type="module" src="js\/main.mjs">/);
   assert.match(html, /role="status" aria-live="polite"/);

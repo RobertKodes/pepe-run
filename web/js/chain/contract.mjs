@@ -179,7 +179,9 @@ export async function verifyDeployment(reader, config, { block } = {}) {
     prices[a] = await reader.word(A, 'priceOf(uint8)', ['uint8'], [a], 'uint256', B);
     if (prices[a] !== PRICE_UNITS[a] * k.UNIT) fail('PRICE_MISMATCH', String(a));
   }
-  const symbol = await reader.string(cfg.token, SIG.symbol, B), name = await reader.string(cfg.token, SIG.name, B);
+  // Display metadata only: a token without name()/symbol() (the local test token) is shown as IMD.
+  const text = async (sig, fallback) => { try { return await reader.string(cfg.token, sig, B); } catch { return fallback; } };
+  const symbol = await text(SIG.symbol, 'IMD'), name = await text(SIG.name, 'IMD');
   const token = Object.freeze({ address: cfg.token, checksum: checksumAddress(cfg.token), decimals: Number(decimals), symbol, name });
   const base = { chainId: 1, arcade: cfg.arcade, verifier: cfg.verifier, owner, token, publishedRoles: cfg.roles };
   const purchase = await readPurchaseState(reader, base, { at });

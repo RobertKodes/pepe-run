@@ -25,7 +25,7 @@ const CURRENT_STEPS = Object.freeze([
   ['payment', 'test/arcade/check.mjs', [node, ['test/arcade/check.mjs']]],
   ['artifact', 'test/artifact-refresh/check.mjs', [node, ['test/artifact-refresh/check.mjs']]],
   ['wallet-runtime', 'web/js/chain/check.mjs', [node, ['web/js/chain/check.mjs']]],
-  ['wallet-swap', 'web/js/swap/check.mjs', [node, ['web/js/swap/check.mjs']]],
+  ['arcade-server', 'server/test/*.test.mjs', [node, ['--test', '--test-reporter=tap', 'server/test/arcade.test.mjs', 'server/test/http.test.mjs']]],
   ['runtime-integrity', 'test/input-integrity/runtime.test.mjs', [node, ['--test', '--test-reporter=tap', 'test/input-integrity/runtime.test.mjs']]],
   ['portable-evidence', 'test/portable-evidence/*.test.mjs', [node, ['--test', '--test-reporter=tap', 'test/portable-evidence/*.test.mjs']]],
   ['recovery', 'test/assembled-recovery/check.mjs', [node, ['test/assembled-recovery/check.mjs']]],

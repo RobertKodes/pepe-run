@@ -70,9 +70,10 @@ ok('look-ahead is 800 px on every aspect ratio (incl. portrait), letterboxed', (
     assert.ok(vp.pxW <= w && vp.pxH <= h, `${w}x${h} fits`);
     assert.ok(vp.offX >= 0 && vp.offY >= 0);
     const px = vp.pxW / vp.scale; // visible logical width
-    assert.ok(Math.abs(px - R.LOGICAL_W) < 1e-6);
+    // The view fills the stage at a fractional scale; device-pixel rounding moves an edge by under one logical px.
+    assert.ok(Math.abs(px - R.LOGICAL_W) < 2);
     const aheadVisible = (vp.pxW / vp.scale) - R.RUNNER_FRONT_X;
-    assert.ok(Math.abs(aheadVisible - 800) < 1e-6, `${w}x${h}`);
+    assert.ok(Math.abs(aheadVisible - 800) < 2, `${w}x${h}`);
     // centred
     assert.ok(Math.abs((w - vp.pxW) / 2 - vp.offX) <= 1 && Math.abs((h - vp.pxH) / 2 - vp.offY) <= 1);
   }
@@ -138,7 +139,7 @@ ok('renderer draws engine rect with crop and never beyond the 800 px view', () =
 });
 
 // ---------- character
-ok('character anchor (32,60), actual skin row, Royal is an overlay not a row', () => {
+ok('character anchor (32,60), actual skin row, Royal run shows the Royal Pepe row', () => {
   assert.deepEqual(meta.characters.anchor && [meta.characters.anchor.x, meta.characters.anchor.y], [32, 60]);
   const p = R.characterPlacement(0, meta.characters.anchor, 0);
   assert.equal(p.footY, R.GROUND_Y); assert.equal(p.y + 60, R.GROUND_Y); assert.equal(p.x + 32, R.RUNNER_FRONT_X - 16);
@@ -151,7 +152,11 @@ ok('character anchor (32,60), actual skin row, Royal is an overlay not a row', (
   const base = { tick: 5, distanceMm: 0, speedMmPerSec: 7000, heightPx: 0, ducking: false, alive: true, obstacles: [] };
   r.draw({ ...base, skinId: 7, royal: true, livesLeft: 1 });
   const ch = c.calls.filter((k) => k.img === 'characters');
-  assert.equal(ch.length, 1); assert.equal(ch[0].sy, 7 * 64); assert.equal(ch[0].dy, R.GROUND_Y - 60);
+  // A Royal run shows the crowned Royal Pepe; the purchased skin returns in the player's next non-Royal run.
+  assert.equal(ch.length, 1); assert.equal(ch[0].sy, R.royalRow(meta.characters) * 64); assert.equal(ch[0].dy, R.GROUND_Y - 60);
+  c.calls.length = 0;
+  r.draw({ ...base, skinId: 7, royal: false, livesLeft: 0 });
+  assert.equal(c.calls.filter((k) => k.img === 'characters')[0].sy, 7 * 64);
   // visual bounds of the run frame stay inside the logical view at the anchor
   const vb = meta.characters.hitboxes.run.visualBounds;
   assert.equal(ch[0].dy + vb.y + vb.h, R.GROUND_Y, 'lowest opaque row (y=59) sits on the ground line');

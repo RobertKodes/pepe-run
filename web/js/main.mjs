@@ -1,32 +1,20 @@
 // PEPE RUN browser entry point (loaded by web/index.html).
-// Engine: ../game/engine.mjs relative to the page (../../game/engine.mjs from this module).
 //
-// One stage, one owner (app/ui.mjs createPlayController):
-//  - free practice: PracticeSession simulates locally, local records only;
-//  - paid run: the server runtime is authoritative; keyboard and trusted touch edges go to createPaidRunClient and
-//    only whitelisted server snapshots are drawn through RuntimeViewFeed. Practice never ticks or scores meanwhile.
-// boot(env) takes injectable browser objects so web/tests/session/check.mjs drives this exact controller.
-
+// One stage, two owners:
+//  - free practice: PracticeSession, local records, optional global practice ranking;
+//  - jackpot run:   PaidSession, the same engine at the same 60 Hz with the server-issued course seed.
+// Both run locally at full frame rate. A jackpot score only counts after the server has replayed the
+// recorded inputs with the same engine (see server/arcade.mjs).
 import { ControlState, bindControls } from './controls.mjs';
-import { hudState, formatMeters, formatSpeed, formatTime } from './hud.mjs';
-import { PracticeRecords, PracticeAchievements } from './storage.mjs';
-import { mountApp, createPlayController } from './app/ui.mjs';
-import { practiceTerminal } from '../../shared/achievements/index.mjs';
-import { PracticeSession, RuntimeViewFeed } from './session.mjs';
+import { formatMeters, formatSpeed } from './hud.mjs';
+import { PracticeRecords } from './storage.mjs';
+import { PracticeSession, PaidSession } from './session.mjs';
 import { Renderer, loadSprites, worldIdAt } from './render.mjs';
 import { GameAudio } from './audio.mjs';
 import { FrameMeter } from './perf.mjs';
+import { mountArcade } from './arcade/app.mjs';
 
 export const ENGINE_URL = new URL('../../game/engine.mjs', import.meta.url).href;
-
-const PAID_OVERLAY = Object.freeze({
-  starting: ['PAID RUN', 'Starting on the server…'],
-  reconnecting: ['RECONNECTING', 'Connection lost. The server run continues; this is not a pause.'],
-  'auth-required': ['SIGN IN', 'Renew sign-in with the same wallet to keep controlling this run.'],
-  terminal: ['RUN OVER', 'Server result pending verification.'],
-  invalidated: ['WALLET CHANGED', 'This page no longer controls the paid run.'],
-  failed: ['NOT STARTED', 'The paid run could not start.'],
-});
 
 export async function boot(env = {}) {
   const doc = env.doc || globalThis.document;
@@ -36,12 +24,10 @@ export async function boot(env = {}) {
   const $ = (id) => doc.getElementById(id);
   const el = {
     stage: $('stage'), canvas: $('playfield'), overlay: $('overlay'), ovTitle: $('ov-title'), ovBody: $('ov-body'),
-    primary: $('primary'), pause: $('pause'), jump: $('btn-jump'), duck: $('btn-duck'), sound: $('sound'),
-    distance: $('hud-distance'), speed: $('hud-speed'), time: $('hud-time'), best: $('hud-best'),
-    status: $('status'), error: $('engine-error'), ranking: $('ranking'), rankEmpty: $('rank-empty'),
-    plays: $('plays'), reset: $('reset'), seed: $('seed-label'), perf: $('perf'),
+    primary: $('primary'), secondary: $('secondary'), pause: $('pause'), jump: $('btn-jump'), duck: $('btn-duck'), sound: $('sound'),
+    distance: $('hud-distance'), speed: $('hud-speed'), best: $('hud-best'), lives: $('hud-lives'), mode: $('hud-mode'),
+    status: $('status'), error: $('engine-error'), perf: $('perf'),
   };
-  for (const img of doc.querySelectorAll('img.logo') || []) img.addEventListener('error', () => { img.hidden = true; });
 
   let engine = env.engine;
   try {
@@ -49,209 +35,208 @@ export async function boot(env = {}) {
     if (typeof engine.createRun !== 'function' || typeof engine.stepRun !== 'function') throw new Error('engine exports missing');
   } catch (err) {
     el.error.hidden = false;
-    el.error.textContent = 'Game engine could not load (' + ENGINE_URL + '): ' + err.message;
-    el.primary.disabled = true;
+    el.error.textContent = 'The game could not load. Reload the page. (' + err.message + ')';
     return null;
   }
 
   const controls = new ControlState();
   const records = env.records || new PracticeRecords();
-  const achievements = env.achievements || new PracticeAchievements();
-  let app = null;
   const audio = env.audio || new GameAudio(import.meta.url);
   const meter = new FrameMeter();
   const showPerf = new URLSearchParams(win.location?.search || '').has('perf');
   el.perf.hidden = !showPerf;
-  let lastHudKey = '';
 
-  const session = new PracticeSession({
-    engine, controls, records, seedFn: env.seedFn,
-    onEvent(type, d) {
-      if (type === 'start') { el.seed.textContent = 'Seed: ' + d.seed; meter.reset(); }
-      if (type === 'death') {
-        renderRanking(d.rank);
-        try { const fresh = achievements.record(practiceTerminal(session.run, 'death')); if (fresh.length) el.status.textContent = 'Achievement unlocked: ' + fresh.join(', '); } catch { /* not terminal */ }
-        app?.refresh();
-        if (env.vibrate !== false && globalThis.navigator?.vibrate) try { globalThis.navigator.vibrate(60); } catch { /* ignore */ }
-      }
-      // scene events drive music and cues (web/tests/render/README.md)
-      audio.onGameEvent(type, type === 'death' ? { newBest: !!d.newBest } : d);
-      lastHudKey = '';
-    },
-  });
+  let mode = 'practice';          // 'practice' | 'paid'
+  let message = null;             // overlay set by the arcade layer: { title, body, primary, secondary, busy }
+  let paidDone = null;            // resolver of the current paid run
+  let practiceSkin = 0;
+  let arcade = null;
+  let hudKey = '';
+
   const sprites = await (env.loadSprites || loadSprites)(import.meta.url);
   const renderer = new (env.Renderer || Renderer)(el.canvas, sprites);
   const backgrounds = sprites?.meta?.backgrounds || null;
-  const worldOf = (mm) => (backgrounds ? worldIdAt(backgrounds, mm) : null);
 
-  const play = createPlayController({
-    practice: session, controls, audio, worldOf, Feed: RuntimeViewFeed, mono, wall: env.wall || (() => Date.now()),
-    setTimer: env.setTimer || globalThis.setTimeout.bind(globalThis), clearTimer: env.clearTimer || globalThis.clearTimeout.bind(globalThis),
-    ...(env.play || {}),
-    onChange: () => { lastHudKey = ''; app?.renderPaid(); },
+  const onEvent = (owner) => (type, d) => {
+    if (owner !== mode) return;
+    if (type === 'start') meter.reset();
+    if (type === 'death' && owner === 'practice') arcade?.onPracticeDeath({ seed: practice.seed, masks: practice.masks.slice(), distanceMm: practice.cur.distanceMm, tick: practice.cur.tick, ...d });
+    if (type === 'death' && globalThis.navigator?.vibrate) try { globalThis.navigator.vibrate(60); } catch { /* ignore */ }
+    audio.onGameEvent(type, type === 'death' ? { newBest: !!d.newBest } : d);
+    hudKey = '';
+  };
+  const practice = new PracticeSession({ engine, controls, records, seedFn: env.seedFn, onEvent: onEvent('practice') });
+  const paid = new PaidSession({
+    engine, controls, onEvent: onEvent('paid'),
+    onFinish(result) { const done = paidDone; paidDone = null; done?.(result); },
   });
+  const active = () => (mode === 'paid' ? paid : practice);
 
-  // ---- HUD (only touches the DOM when something visible changed) ----
-  function updateHud() {
-    if (play.mode === 'paid') return updatePaidHud();
-    const s = hudState({
-      phase: session.phase, run: session.cur, best: records.best, countdown: session.countdownSeconds,
-      rankOfLast: session.result ? session.result.rank : 0, newBest: session.result ? session.result.newBest : false,
-    });
-    const key = ['practice', s.phase, s.distance, s.speed, s.time, s.best, s.overlay && s.overlay.title].join('|');
-    if (key === lastHudKey) return;
-    lastHudKey = key;
-    el.distance.textContent = s.distance;
-    el.speed.textContent = s.speed;
-    el.time.textContent = s.time;
-    el.best.textContent = s.best;
-    el.stage.dataset.phase = s.phase;
-    el.stage.dataset.owner = 'practice';
-    el.stage.dataset.ducking = String(s.ducking);
-    el.overlay.hidden = !s.overlay;
-    if (s.overlay) {
-      el.ovTitle.textContent = s.overlay.title;
-      el.ovBody.textContent = s.overlay.body;
-      el.primary.hidden = !s.overlay.action;
-      if (s.overlay.action) el.primary.textContent = s.overlay.action;
+  // ---------------------------------------------------------------- overlay + HUD
+  function overlayFor() {
+    if (message) return message;
+    if (mode === 'paid') {
+      if (paid.phase === 'countdown') return { title: String(Math.max(1, paid.countdownSeconds)), body: 'Jackpot run. No pauses. Good luck.' };
+      return null;
     }
-    if (s.status && el.status.textContent !== s.status) el.status.textContent = s.status;
-    if (s.phase === 'dead' || s.phase === 'ready' || s.phase === 'paused') {
-      if (doc.activeElement === doc.body || doc.activeElement === el.pause) el.primary.focus({ preventScroll: true });
+    const best = records.best;
+    switch (practice.phase) {
+      case 'ready': return { title: 'PEPE RUN', body: 'Jump the ground obstacles, duck under the flying ones.', primary: 'Play free', hint: true };
+      case 'paused': return { title: 'PAUSED', body: 'Practice is frozen.', primary: 'Resume' };
+      case 'countdown': return { title: String(Math.max(1, practice.countdownSeconds)), body: 'Get ready' };
+      case 'dead': {
+        const r = practice.result || {};
+        return { title: formatMeters(r.distanceMm ?? 0), body: (r.newBest ? 'New personal best!' : 'Personal best ' + formatMeters(best) + '.') + (arcade?.practiceNote() || ''),
+          primary: 'Run again', secondary: arcade?.paidLabel() || null };
+      }
+      default: return null;
     }
   }
-  // Paid HUD: every figure comes from the last accepted server snapshot; nothing is extrapolated.
-  function updatePaidHud() {
-    const d = play.describe();
-    const key = ['paid', d.phase, d.tick, d.distanceMm, d.livesLeft, d.message, d.result && d.result.state].join('|');
-    if (key === lastHudKey) return;
-    lastHudKey = key;
-    const has = d.distanceMm !== null;
-    // A terminal result may arrive after the last live snapshot. Display its
-    // authoritative distance instead of leaving the HUD one poll behind.
-    const finalMeters = d.phase === 'terminal' ? d.result?.distanceM : null;
-    el.distance.textContent = finalMeters != null ? formatMeters(finalMeters * 1000) : has ? formatMeters(d.distanceMm) : '—';
-    el.speed.textContent = has ? formatSpeed(d.speedMmPerSec) : '—';
-    el.time.textContent = d.tick === null ? '—' : formatTime(d.tick);
-    el.best.textContent = '—'; // practice best is not a paid figure
-    el.stage.dataset.phase = d.phase === 'terminal' ? 'dead' : d.phase;
-    el.stage.dataset.owner = 'paid';
-    const ov = PAID_OVERLAY[d.phase];
+  function updateHud() {
+    const s = active();
+    const cur = s.cur;
+    const ov = overlayFor();
+    const lives = mode === 'paid' && cur ? (cur.royal ? (cur.livesLeft > 0 ? 'ROYAL +1 LIFE' : 'ROYAL life used') : '') : '';
+    const key = [mode, s.phase, cur ? Math.floor(cur.distanceMm / 1000) : 0, cur ? Math.round(cur.speedMmPerSec / 100) : 0, records.best, lives,
+      ov && ov.title, ov && ov.body, ov && ov.primary, ov && ov.secondary, ov && ov.busy].join('|');
+    if (key === hudKey) return;
+    hudKey = key;
+    el.distance.textContent = formatMeters(cur ? cur.distanceMm : 0);
+    el.speed.textContent = formatSpeed(cur ? cur.speedMmPerSec : 0);
+    el.best.textContent = formatMeters(records.best);
+    el.lives.textContent = lives;
+    el.lives.hidden = !lives;
+    el.mode.textContent = mode === 'paid' ? 'JACKPOT RUN' : 'FREE PRACTICE';
+    el.stage.dataset.owner = mode;
+    el.stage.dataset.phase = s.phase;
+    el.pause.hidden = !(mode === 'practice' && practice.phase === 'running');
     el.overlay.hidden = !ov;
     if (ov) {
-      el.ovTitle.textContent = ov[0];
-      el.ovBody.textContent = d.result ? d.result.text : ov[1];
-      const canExit = d.phase === 'terminal' || d.phase === 'invalidated' || d.phase === 'failed';
-      el.primary.hidden = !canExit;
-      if (canExit) el.primary.textContent = 'Back to practice';
+      el.ovTitle.textContent = ov.title || '';
+      el.ovBody.textContent = ov.body || '';
+      el.primary.hidden = !ov.primary;
+      el.primary.textContent = ov.primary || '';
+      el.primary.disabled = !!ov.busy;
+      el.secondary.hidden = !ov.secondary;
+      el.secondary.textContent = ov.secondary || '';
+      el.overlay.dataset.busy = String(!!ov.busy);
+      el.overlay.dataset.hint = String(!!ov.hint);
     }
-    const status = 'Paid run (server authoritative): ' + (d.message || d.phase);
-    if (el.status.textContent !== status) el.status.textContent = status;
+    el.status.textContent = ov ? [ov.title, ov.body].filter(Boolean).join('. ') : '';
   }
 
-  function renderRanking(latestRank = 0) {
-    const runs = records.ranking;
-    el.ranking.replaceChildren(...runs.map((r, i) => {
-      const li = doc.createElement('li');
-      li.textContent = formatMeters(r.distanceMm) + ' · ' + formatTime(r.tick) + ' · ' + new Date(r.at).toLocaleDateString();
-      if (i + 1 === latestRank) { li.className = 'latest'; li.setAttribute('aria-current', 'true'); }
-      return li;
-    }));
-    el.rankEmpty.hidden = runs.length > 0;
-    el.plays.textContent = String(records.plays);
-  }
-
-  // ---- input: every source goes through the play controller ----
+  // ---------------------------------------------------------------- input
+  const press = (action, nowMs) => {
+    if (message) return true; // result and progress overlays are answered with their buttons, never by a game key
+    if (mode === 'paid') return false; // every press is game input during a jackpot run
+    if (action === 'input') return practice.input(nowMs);
+    if (action === 'start') return practice.primary(nowMs);
+    if (action === 'pause') return practice.togglePause(nowMs);
+    return undefined;
+  };
   const unbind = bindControls({
-    target: win, controls: play.controls, jumpEl: el.jump, duckEl: el.duck,
+    target: win, controls, jumpEl: el.jump, duckEl: el.duck,
     isTyping: (e) => e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName),
     onGesture: () => { if (audio.enabled) audio.unlock(); },
-    onOrientation() {
-      // Rotation can discard a pointer without delivering its up/cancel. Use
-      // the owner's lifecycle release path, including pending reconnect ends.
-      // Keep audio untouched: orientation alone is not document suspension.
-      controls.releaseAll();
-      play.visibility(true);
-      if (!doc.hidden) play.visibility(false);
-    },
+    onOrientation() { controls.releaseAll(); },
     onAction(action, bit) {
       if (action === 'mute') return void toggleSound();
-      return play.onAction(action, mono(), bit);
+      if (doc.querySelector('dialog[open]')) return true;
+      return press(action, mono(), bit);
     },
   });
-  el.primary.addEventListener('click', () => play.primary(mono()));
-  el.pause.addEventListener('click', () => play.pauseButton());
-  // tapping the playfield jumps: practice starts/replays; paid sends a trusted jump edge and releases on lift
+  el.primary.addEventListener('click', () => {
+    if (message) return void (!message.busy && message.onPrimary?.());
+    if (mode === 'practice') practice.primary(mono());
+  });
+  el.secondary.addEventListener('click', () => {
+    if (message) return void message.onSecondary?.();
+    arcade?.playPaid();
+  });
+  el.pause.addEventListener('click', () => { if (mode === 'practice') practice.pause('user'); });
   el.canvas.addEventListener('pointerdown', (e) => {
     if (e.button !== undefined && e.button !== 0) return;
     e.preventDefault();
-    if (play.mode === 'practice') {
-      if (session.input(mono())) return;
-      play.controls.press('canvas:' + e.pointerId, 1);
-      play.controls.release('canvas:' + e.pointerId);
-      return;
-    }
-    if (play.controls.press('canvas:' + e.pointerId, 1, e) === false) return;
-    try { el.canvas.setPointerCapture(e.pointerId); } catch { /* pointer already inactive */ }
-  });
-  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) el.canvas.addEventListener(t, (e) => { if (play.mode === 'paid') play.controls.release('canvas:' + e.pointerId, e); });
-  el.reset.addEventListener('click', () => {
-    if (win.confirm('Delete your local practice best and ranking?')) { records.reset(); achievements.reset(); app?.refresh(); session.result = null; renderRanking(); lastHudKey = ''; }
+    if (message) return;
+    if (mode === 'practice' && practice.input(mono())) return;
+    controls.press('canvas:' + e.pointerId, 1);
+    controls.release('canvas:' + e.pointerId);
   });
 
-  // Sound: enable()/disable() directly in the activation handler (playback request stays in the gesture)
   function toggleSound() {
     if (audio.enabled) audio.disable();
     else audio.enable()?.catch?.(() => {});
     el.sound.setAttribute('aria-pressed', String(audio.enabled));
-    el.sound.textContent = 'Sound: ' + (audio.enabled ? 'on' : 'off');
+    el.sound.textContent = audio.enabled ? 'Sound on' : 'Sound off';
   }
   el.sound.addEventListener('click', toggleSound);
 
-  // ---- tab suspension: practice pauses fairly; a paid run is never paused (server clock) ----
   function visibility(hidden) {
     audio.setHidden?.(hidden);
-    play.visibility(hidden);
+    if (hidden && mode === 'practice') practice.pause('hidden');
+    // A jackpot run keeps its real-time clock while the tab is hidden: the frame loop simply resumes.
   }
-  doc.addEventListener('visibilitychange', (e) => { if (e.isTrusted) visibility(!!doc.hidden); });
-  win.addEventListener('pagehide', (e) => { if (e.isTrusted) visibility(true); });
-  win.addEventListener('pageshow', (e) => { if (e.isTrusted) visibility(!!doc.hidden); });
-  win.addEventListener('blur', (e) => { if (e.isTrusted && play.mode === 'practice') session.pause('blur'); });
+  doc.addEventListener('visibilitychange', () => visibility(!!doc.hidden));
+  win.addEventListener('blur', () => { if (mode === 'practice') practice.pause('blur'); controls.releaseAll(); });
 
-  // ---- resize ----
   const RO = env.ResizeObserver === undefined ? globalThis.ResizeObserver : env.ResizeObserver;
   if (RO) new RO(() => renderer.resize()).observe(el.canvas);
   renderer.resize();
 
-  // ---- loop ----
+  // ---------------------------------------------------------------- loop
   let running = true;
   function frame(t) {
     if (!running) return;
-    const out = play.frame(t);
-    renderer.draw(out.view, { phase: out.phase, owner: out.owner, pxPerMm: session.pxPerMm });
+    const s = active();
+    const ticks = s.frame(t);
+    if (mode === 'practice') paid.lastNow = t; else practice.lastNow = t;
+    const view = s.cur ? s.view() : null;
+    if (view && mode === 'practice') view.skinId = practiceSkin;
+    if (view && audio.enabled && backgrounds) { const w = worldIdAt(backgrounds, view.distanceMm); if (w != null) try { audio.updateWorld(w); } catch { /* audio is optional */ } }
+    renderer.draw(view, { phase: s.phase });
     updateHud();
-    if (out.owner === 'practice' && session.phase === 'running') meter.sample(t, out.ticks); else meter.last = null;
-    if (showPerf && (session.cur ? session.cur.tick : 0) % 30 === 0) {
-      const s = meter.stats();
-      el.perf.textContent = `fps ${s.fps}  avg ${s.avgMs}ms  p95 ${s.p95Ms}ms\nlong ${s.longFrames}/${s.frames}  tpf ${s.ticksPerFrame}  dropped ${Math.round(session.droppedMs)}ms`;
+    if (s.phase === 'running') meter.sample(t, ticks); else meter.last = null;
+    if (showPerf && (s.cur ? s.cur.tick : 0) % 30 === 0) {
+      const st = meter.stats();
+      el.perf.textContent = `fps ${st.fps}  avg ${st.avgMs}ms  p95 ${st.p95Ms}ms  long ${st.longFrames}/${st.frames}`;
     }
     raf(frame);
   }
-  renderRanking();
+
+  /** Interface the arcade layer (wallet, shop, jackpot flow) drives the stage through. */
+  const game = Object.freeze({
+    records,
+    get mode() { return mode; },
+    get busy() { return mode === 'paid' || !!message; },
+    /** Show or clear a blocking overlay: { title, body, primary, secondary, onPrimary, onSecondary, busy }. */
+    setMessage(m) { message = m; hudKey = ''; },
+    setPracticeSkin(id) { practiceSkin = Number.isInteger(id) ? id : 0; hudKey = ''; },
+    cue(name) { try { audio.onGameEvent(name, {}); } catch { /* audio is optional */ } },
+    /** Play one jackpot run with the server seed. Resolves with { masks, distanceMm, tick, royalUsed } at death. */
+    startPaid({ seed, royal, skinId }) {
+      return new Promise((resolve) => {
+        try { practice.pause('paid'); } catch { /* not running */ }
+        if (practice.phase !== 'ready') { practice.phase = 'ready'; practice.cur = null; practice.prev = null; practice.result = null; }
+        message = null;
+        mode = 'paid';
+        paidDone = (result) => resolve(result);
+        paid.begin(mono(), { seed, royal, skinId });
+        el.stage.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+        hudKey = '';
+      });
+    },
+    /** Return the stage to practice after a jackpot run. */
+    endPaid() { mode = 'practice'; paid.cur = null; paid.prev = null; paid.phase = 'ready'; controls.releaseAll(); audio.onGameEvent('menu', {}); hudKey = ''; },
+  });
+
   updateHud();
   audio.onGameEvent('menu', {});
-  try {
-    app = mountApp({ doc, win, fetch: env.fetch || globalThis.fetch, nav: env.nav || globalThis.navigator, records, achievements, session, play,
-      now: env.wall || (() => Date.now()), WebSocket: env.WebSocket || win.WebSocket, services: env.services || {} });
-  } catch (err) { console.error('site panels failed', err); }
+  try { arcade = mountArcade({ doc, win, game, sprites, storage: env.storage, fetch: env.fetch, services: env.services }); }
+  catch (err) { console.error('arcade panels failed', err); }
   raf(frame);
 
-  globalThis.peperunPerf = {
-    stats: () => ({ ...meter.stats(), droppedMs: Math.round(session.droppedMs) }),
-    reset: () => { meter.reset(); session.droppedMs = 0; },
-  };
-  globalThis.peperunPractice = { session, records };
-  return { session, controls, play, app, audio, renderer, records, stop() { running = false; unbind(); app?.close(); } };
+  globalThis.peperunPerf = { stats: () => meter.stats(), reset: () => meter.reset() };
+  return { practice, paid, controls, game, arcade, audio, renderer, records, stop() { running = false; unbind(); arcade?.close(); } };
 }
 
 if (globalThis.document && !globalThis.__PEPERUN_NO_AUTOBOOT__) boot();

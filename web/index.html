@@ -4,53 +4,65 @@
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="no-referrer">
-  <!-- Operator settings. Empty = not connected. peperun-api: https origin of services/api (also add it to connect-src above). -->
+  <!-- Published contract addresses (same-origin JSON). The game API is served from this same origin under /v1. -->
   <meta name="peperun-api" content="">
   <meta name="peperun-deployment" content="../deployments/chain-1.json">
-  <!-- peperun-swap-policy: same-origin JSON path of the public swap policy (schema in web/README.md). Empty = swap unavailable. -->
-  <meta name="peperun-swap-policy" content="">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#050805">
-  <meta name="description" content="PEPE RUN — RUN. SURVIVE. WIN. Free practice of the 2D Pepe endless runner.">
+  <meta name="description" content="PEPE RUN — RUN. SURVIVE. WIN. One frog. One champion. Every week. A competitive endless runner with a weekly IMD jackpot and free practice.">
   <title>PEPE RUN — RUN. SURVIVE. WIN.</title>
   <link rel="icon" href="../media/logo/favicon-32.png">
   <link rel="apple-touch-icon" href="../media/logo/apple-touch-icon.png">
   <link rel="manifest" href="../media/logo/site.webmanifest">
-  <link rel="stylesheet" href="css/practice.css">
-  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/arcade.css">
   <script type="module" src="js/main.mjs"></script>
 </head>
 <body>
   <a class="skip" href="#play">Skip to game</a>
   <header class="top">
-    <img class="logo" src="../media/logo/logo.png" alt="" width="40" height="40">
+    <img class="logo" src="../media/logo/logo.png" alt="" width="44" height="44">
     <div class="brand">
       <h1>PEPE RUN</h1>
       <p class="slogan">RUN. SURVIVE. WIN.</p>
     </div>
-    <button id="sound" class="chip" type="button" aria-pressed="false" title="Sound (M)">Sound: off</button>
+    <div class="top-actions">
+      <button id="sound" class="btn ghost small" type="button" aria-pressed="false" title="Sound (M)">Sound off</button>
+      <button id="wallet-btn" class="btn" type="button">Connect wallet</button>
+    </div>
   </header>
+
+  <section class="jackpot" aria-label="Weekly championship">
+    <div class="jp-main">
+      <span class="jp-label">Weekly jackpot</span>
+      <strong id="jp-amount">—</strong>
+    </div>
+    <div><span class="jp-label">Resets in</span><strong id="jp-countdown">—</strong></div>
+    <div><span class="jp-label">Leader</span><strong id="jp-leader">—</strong></div>
+    <div><span class="jp-label">Your best</span><strong id="jp-you">—</strong></div>
+    <p id="jp-note" class="jp-note"></p>
+  </section>
 
   <main>
     <section id="play" class="play" aria-labelledby="play-title">
-      <h2 id="play-title" class="sr-only">Free practice</h2>
-
-      <dl class="hud" aria-label="Run status">
-        <div><dt>Distance</dt><dd id="hud-distance">0 m</dd></div>
-        <div><dt>Speed</dt><dd id="hud-speed">0.0 m/s</dd></div>
-        <div><dt>Time</dt><dd id="hud-time">0:00</dd></div>
-        <div class="gold"><dt>Best</dt><dd id="hud-best">0 m</dd></div>
-      </dl>
-
-      <div class="stage" id="stage" data-phase="ready">
+      <h2 id="play-title" class="sr-only">Game</h2>
+      <div class="stage" id="stage" data-phase="ready" data-owner="practice">
         <canvas id="playfield" role="img" aria-label="PEPE RUN playfield">Your browser cannot draw the playfield.</canvas>
+        <dl class="hud" aria-label="Run status">
+          <div class="hud-main"><dt id="hud-mode">FREE PRACTICE</dt><dd id="hud-distance">0 m</dd></div>
+          <div><dt>Speed</dt><dd id="hud-speed">0.0 m/s</dd></div>
+          <div><dt>Practice best</dt><dd id="hud-best">0 m</dd></div>
+          <div class="hud-royal"><dd id="hud-lives" hidden></dd></div>
+        </dl>
         <div class="overlay" id="overlay">
-          <p class="ov-title" id="ov-title">PRACTICE</p>
-          <p class="ov-body" id="ov-body">Free practice. No wallet, no IMD, separate ranking.</p>
-          <button id="primary" class="cta" type="button">Play practice</button>
-          <p class="ov-hint">Space / ↑ jump · ↓ duck · P pause</p>
+          <p class="ov-title" id="ov-title">PEPE RUN</p>
+          <p class="ov-body" id="ov-body">Jump the ground obstacles, duck under the flying ones.</p>
+          <div class="ov-actions">
+            <button id="primary" class="btn big" type="button">Play free</button>
+            <button id="secondary" class="btn big gold" type="button" hidden></button>
+          </div>
+          <p class="ov-hint">Space / ↑ / tap = jump · ↓ = duck · P = pause (practice only)</p>
         </div>
-        <button id="pause" class="pause-btn" type="button" aria-label="Pause" title="Pause (P)">II</button>
+        <button id="pause" class="pause-btn" type="button" aria-label="Pause" title="Pause (P)" hidden>II</button>
         <pre id="perf" class="perf" hidden></pre>
       </div>
 
@@ -59,117 +71,114 @@
         <button id="btn-jump" class="padbtn jump" type="button" aria-pressed="false" aria-label="Jump">▲ JUMP</button>
       </div>
 
+      <div class="modes">
+        <button id="play-free" class="btn big" type="button">Play free</button>
+        <button id="play-paid" class="btn big gold" type="button">Play for the jackpot · 1 IMD</button>
+      </div>
+      <p id="flow" class="flow" role="status" aria-live="polite"></p>
+      <p id="net-warning" class="flow" data-kind="error" hidden>Your wallet is on another network. <button id="switch-chain" class="link" type="button">Switch to Ethereum mainnet</button></p>
       <p id="status" class="sr-only" role="status" aria-live="polite"></p>
-      <p id="engine-error" class="error" role="alert" hidden></p>
+      <p id="engine-error" class="flow" data-kind="error" role="alert" hidden></p>
     </section>
 
-    <section class="panel" aria-labelledby="rank-title">
-      <h2 id="rank-title">Practice ranking</h2>
-      <p class="note">Practice runs are stored only in this browser and never count toward the weekly jackpot.</p>
-      <ol id="ranking" class="ranking"></ol>
-      <p id="rank-empty" class="note">No practice runs yet. Your top 10 appear here.</p>
-      <p class="note">Runs played here: <span id="plays">0</span> · <button id="reset" class="link" type="button">Reset practice records</button></p>
+    <nav class="tabs" aria-label="Sections">
+      <button type="button" data-tab="ranking" aria-selected="true">Leaderboard</button>
+      <button type="button" data-tab="shop" aria-selected="false">Skins</button>
+      <button type="button" data-tab="profile" aria-selected="false">Profile</button>
+      <button type="button" data-tab="champions" aria-selected="false">Champions</button>
+      <button type="button" data-tab="rules" aria-selected="false">How it works</button>
+    </nav>
+
+    <section id="tab-ranking" class="panel">
+      <div class="panel-head">
+        <h2>Leaderboard</h2>
+        <div class="seg">
+          <button id="board-week" type="button" aria-pressed="true">This week · jackpot</button>
+          <button id="board-practice" type="button" aria-pressed="false">Free practice</button>
+        </div>
+      </div>
+      <p id="board-you" class="note gold"></p>
+      <ol id="board" class="ranking"></ol>
+      <p id="board-empty" class="note"></p>
+      <button id="settle" class="btn small ghost" type="button" hidden>Last week is not settled yet: settle it now (anyone can)</button>
     </section>
 
-    <section class="panel" aria-labelledby="ach-title">
-      <h2 id="ach-title">Achievements &amp; profile</h2>
-      <p class="note">Practice achievements are local to this browser, unverified, and give no reward.</p>
-      <h3>Practice (local only)</h3>
-      <ul id="achievements" class="list"></ul>
-      <h3>Paid (verified runs)</h3>
-      <p id="ach-paid-state" class="note">Not connected</p>
-      <ul id="ach-paid" class="list"></ul>
-      <p id="profile-best" class="note"></p>
-      <button id="share" class="chip" type="button">Share my best</button>
+    <section id="tab-shop" class="panel" hidden>
+      <div class="royal" id="royal-card">
+        <div class="skin-art-slot"></div>
+        <div class="royal-text">
+          <h2>Royal Pepe</h2>
+          <p>The golden frog with the crown and cape. <strong>One extra life in every jackpot run</strong> you buy this week: survive your first crash and keep your distance.</p>
+          <p class="note">10 IMD. Expires at the weekly reset and must be bought again. A real gameplay advantage: Royal runs are marked on the leaderboard. Lives never stack.</p>
+          <p id="royal-state" class="note gold"></p>
+          <button id="royal-buy" class="btn gold" type="button">Buy Royal Pepe · 10 IMD</button>
+        </div>
+      </div>
+      <h2>20 permanent skins</h2>
+      <p class="note">5 IMD each, yours forever with your wallet, restored whenever you reconnect. Looks only: every skin has the same movement and hitbox. In-game skins, not NFTs, not transferable.</p>
+      <ul id="shop" class="shop"></ul>
     </section>
 
-    <section class="panel" aria-labelledby="paid-title" id="paid">
-      <h2 id="paid-title">Weekly jackpot play</h2>
-      <p id="app-live" class="live" role="status" aria-live="polite"></p>
-      <p id="api-status" class="note"></p>
-      <p id="wallet-state" class="note">Wallet: Not connected</p>
-      <p class="note">Nothing asks your wallet anything until you press a Connect button. Supported: MetaMask, Rabby.</p>
-      <div id="wallet-list" class="row"></div>
-      <p id="wallet-none" class="note">No supported wallet detected.</p>
+    <section id="tab-profile" class="panel" hidden>
+      <h2>Profile</h2>
+      <p id="profile-empty" class="note">Connect a wallet to see your skins, balances, statistics and winnings. Free practice works without one.</p>
+      <dl id="profile" class="stats"></dl>
+      <button id="disconnect" class="btn small ghost" type="button" hidden>Disconnect wallet</button>
+      <h3>Practice name</h3>
+      <p class="note">Optional. With a name, your new personal bests are posted to the free practice leaderboard after the server has replayed them.</p>
       <div class="row">
-        <button id="wallet-switch" class="chip" type="button" hidden>Switch to Ethereum mainnet</button>
-        <button id="wallet-disconnect" class="chip" type="button" hidden>Disconnect</button>
+        <input id="practice-name" type="text" maxlength="16" autocomplete="off" spellcheck="false" aria-label="Practice name" placeholder="2 to 16 characters">
+        <button id="practice-name-save" class="btn small" type="button">Save</button>
       </div>
-      <p id="paid-state" class="note">Paid play unavailable. Free practice is always available.</p>
-      <ul id="paid-reasons" class="list reasons"></ul>
-      <p id="countdown" class="note gold"></p>
-      <p id="jackpot" class="note gold">Jackpot: Not connected</p>
-      <div class="row">
-        <button id="buy-entry" class="cta" type="button" data-paid disabled aria-disabled="true">Play for jackpot · 1 IMD</button>
-        <button id="buy-royal" class="cta ghost" type="button" data-paid disabled aria-disabled="true">Royal pass · 10 IMD</button>
-      </div>
-      <p id="paid-run" class="note" role="status" aria-live="polite"></p>
-      <p id="paid-claims" class="note"></p>
-      <div class="row">
-        <button id="paid-renew" class="chip" type="button" hidden>Renew sign-in (same wallet)</button>
-        <button id="paid-exit" class="chip" type="button" hidden>Back to free practice</button>
-      </div>
-      <p id="disc-split" class="note"></p>
-      <p id="disc-royal" class="note"></p>
-      <p id="disc-verify" class="note"></p>
-      <p id="disc-settle" class="note"></p>
+      <p id="practice-name-note" class="note"></p>
     </section>
 
-    <section class="panel" aria-labelledby="shop-title">
-      <h2 id="shop-title">Skin shop · 20 permanent skins</h2>
-      <p id="disc-skins" class="note"></p>
-      <p id="inv-source" class="note"></p>
-      <p id="royal-state" class="note"></p>
-      <p id="inv-indexed" class="note">Indexed inventory: Not connected</p>
-      <p><span id="equipped" class="note">Equipped: Classic</span> <button id="equip-classic" class="chip" type="button">Equip Classic</button></p>
-      <ul id="shop" class="list shop"></ul>
+    <section id="tab-champions" class="panel" hidden>
+      <h2>Champions and payouts</h2>
+      <p class="note">Every finished week, newest first. Payouts are sent by the contract straight to the winner's wallet.</p>
+      <ol id="champions" class="ranking"></ol>
+      <p id="champions-empty" class="note">No week has been settled yet.</p>
     </section>
 
-    <section class="panel" aria-labelledby="lb-title">
-      <h2 id="lb-title">Verified weekly ranking</h2>
-      <p class="note">Only replay-verified, doubly attested scores recorded in finalized blocks. Practice never appears here.</p>
-      <ol id="verified" class="ranking"></ol>
-      <p id="verified-empty" class="note">Not connected</p>
-      <button id="verified-more" class="chip" type="button" hidden>Show more verified scores</button>
-      <h3>Hall of Fame</h3>
-      <ol id="hof" class="ranking"></ol>
-      <p id="hof-empty" class="note">Not connected</p>
-      <h3>Weekly settlement history</h3>
-      <ol id="history" class="ranking"></ol>
-      <p id="history-state" class="note">Not connected</p>
-      <h3>My paid entries</h3>
-      <ol id="runs" class="ranking"></ol>
-      <p id="runs-state" class="note">Not connected</p>
-    </section>
-
-    <section class="panel" aria-labelledby="swap-title">
-      <h2 id="swap-title">Get IMD (swap)</h2>
-      <p id="swap-state" class="note">Swap: Not connected</p>
-      <p id="disc-swap" class="note"></p>
-      <p id="swap-policy" class="note">Swap policy: not published</p>
-      <button id="swap-check" class="chip" type="button">Check swap status</button>
-      <div class="swap-form">
-        <label for="swap-amount">IMD to receive (exact)</label>
-        <input id="swap-amount" name="swap-amount" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 10">
-        <label for="swap-max-eth">Maximum ETH you will spend (hard cap)</label>
-        <input id="swap-max-eth" name="swap-max-eth" type="text" inputmode="decimal" autocomplete="off">
-        <label for="swap-slippage">Slippage (basis points, 1–500)</label>
-        <input id="swap-slippage" name="swap-slippage" type="number" min="1" max="500" step="1" value="50">
-        <label for="swap-deadline">Deadline (seconds, 60–1200)</label>
-        <input id="swap-deadline" name="swap-deadline" type="number" min="60" max="1200" step="1" value="300">
-      </div>
-      <div class="row">
-        <button id="swap-quote" class="chip" type="button" disabled>Get live quote</button>
-        <button id="swap-exec" class="cta" type="button" disabled>Simulate, confirm and swap</button>
-      </div>
-      <p id="swap-quote-view" class="note" role="status" aria-live="polite"></p>
-      <p id="swap-step" class="note" role="status" aria-live="polite"></p>
-      <p id="swap-result" class="note"></p>
+    <section id="tab-rules" class="panel prose" hidden>
+      <h2>How it works</h2>
+      <h3>The game</h3>
+      <p>Pepe runs by himself. Jump over ground obstacles, duck under flying ones. The speed climbs from 7 m/s to 18 m/s and the gaps tighten every 150 m. Your score is the distance in metres. Three environments follow each other: the marsh, the neon rooftops from 400 m and the ruined observatory from 1,000 m.</p>
+      <h3>Free practice</h3>
+      <p>Unlimited and free, no wallet needed. Practice has its own leaderboard and never counts for the jackpot. You can try any skin in practice.</p>
+      <h3>Weekly championship</h3>
+      <p>Each jackpot run costs exactly 1 IMD. A week lasts seven days and resets every Sunday at 20:00 UTC. The single highest verified distance of the week wins 100% of the jackpot, paid by the smart contract to the winner's wallet. If two runs tie, the earlier entry wins. If nobody scores, the whole jackpot rolls into the next week. Entries and Royal close 30 minutes before the reset so every run can finish.</p>
+      <h3>Where every IMD goes</h3>
+      <p>Every purchase (run 1 IMD, skin 5 IMD, Royal 10 IMD) is split by the contract in the same transaction: 50% to the current jackpot, 25% to the dead wallet, 25% to the developer wallet. IMD has no burn function, so the dead-wallet share leaves circulation for good while the total supply number stays the same.</p>
+      <h3>Fair play and verification</h3>
+      <p>Your course is fixed only after you pay: it is derived from a secret the server committed to before your payment and from an Ethereum block mined after it, so neither you nor the server can pick it. You play locally at full speed. When the run ends, your recorded inputs are replayed by the server with the same game engine, and only a run the engine reproduces within real time is signed and recorded on-chain. Paid runs cannot be paused.</p>
+      <p>What you are trusting: scores are attested by two server keys held by the operator. The contract does not let anyone, including the developer, withdraw the jackpot, pick a winner by hand or change prices or the split; the owner can only pause new purchases. Anyone can trigger the weekly settlement. The developer wallet may also play.</p>
+      <h3>Royal Pepe</h3>
+      <p>10 IMD buys one extra life per jackpot run for the rest of the current week. It is a real advantage, shown on the leaderboard, and it expires at the reset.</p>
+      <h3>Contracts</h3>
+      <p id="contract-info" class="mono"></p>
     </section>
   </main>
 
+  <dialog id="wallet-dialog" aria-labelledby="wallet-title">
+    <h2 id="wallet-title">Connect a wallet</h2>
+    <p class="note">MetaMask and Rabby are supported. Nothing is requested from your wallet until you pick one.</p>
+    <div id="wallet-list" class="stack"></div>
+    <p id="wallet-none" class="note">No supported wallet found in this browser. Install MetaMask or Rabby, then reload.</p>
+    <button id="wallet-close" class="btn ghost small" type="button">Close</button>
+  </dialog>
+
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+    <h2 id="confirm-title"></h2>
+    <div id="confirm-body" class="prose"></div>
+    <div class="row end">
+      <button id="confirm-cancel" class="btn ghost" type="button">Cancel</button>
+      <button id="confirm-ok" class="btn gold" type="button"></button>
+    </div>
+  </dialog>
+
   <footer class="foot">
-    <p>PEPE RUN · Free practice · <span id="seed-label">Seed: —</span></p>
+    <p>PEPE RUN · One frog. One champion. Every week.</p>
   </footer>
 </body>
 </html>

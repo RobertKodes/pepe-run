@@ -13,6 +13,11 @@
     "test:game": "node tools/test-game.mjs",
     "fixtures:game": "node tools/fixtures-game.mjs",
     "site": "node tools/build-site.mjs",
-    "serve": "node tools/serve.mjs"
+    "serve": "node tools/serve.mjs",
+    "dev": "node tools/build-site.mjs && node server/main.mjs --dev",
+    "start": "node server/main.mjs",
+    "keygen": "node server/keygen.mjs",
+    "deploy:plan": "node server/deploy.mjs plan",
+    "test:server": "node --test server/test/arcade.test.mjs server/test/http.test.mjs server/test/deploy.test.mjs"
   }
 }

@@ -34,7 +34,8 @@ cli(async () => {
   }
   await checkGraph(ROOT);
   const deployment = values['deployment-file'] ? await readFile(values['deployment-file']) : await regularFile(ROOT, descriptor);
-  const publicDescriptor = publicDeployment(deployment, origin !== null);
+  // Addresses are published as soon as the descriptor records a deployment (server/deploy.mjs writes it).
+  const publicDescriptor = publicDeployment(deployment, !!JSON.parse(deployment).deployed?.RunArcade);
   const scratch = join(ROOT, 'test/scratch');
   await mkdir(scratch, { recursive: true });
   const staging = await mkdtemp(join(scratch, 'site-build-'));

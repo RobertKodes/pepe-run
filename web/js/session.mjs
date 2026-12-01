@@ -125,6 +125,7 @@ export class PracticeSession {
     this.result = null; // { newBest, rank, distanceMm }
     this.droppedMs = 0;
     this.pxPerMm = 0; // world px per mm of distance, learned from obstacle motion
+    this.masks = [];
   }
 
   emit(type, detail) { this.onEvent(type, detail || {}); }
@@ -137,6 +138,7 @@ export class PracticeSession {
     this.acc = 0;
     this.lastNow = nowMs;
     this.result = null;
+    this.masks = [];
     this.controls.releaseAll();
     this.phase = 'running';
     this.emit('start', { seed: this.seed });
@@ -215,6 +217,7 @@ export class PracticeSession {
   tick(nowMs = 0) {
     if (this.phase !== 'running') return;
     const buttons = this.controls.consume();
+    this.masks.push(buttons); // exact per-tick inputs: the run can be replayed and verified from these
     const before = this.cur;
     const next = this.engine.stepRun(this.run, buttons);
     if (next) this.run = next;
@@ -262,5 +265,55 @@ export class PracticeSession {
     const view = interpolate(this.prev, this.cur, this.alpha());
     if (this.phase === 'dead') view.terminalAgeMs = terminalAgeMs(this.lastNow, this.deadAt);
     return view;
+  }
+}
+
+/**
+ * A paid weekly-jackpot run. Same simulation and same fixed 60 Hz loop as practice, played locally at
+ * full frame rate with the server-issued course seed. It cannot be paused; the recorded inputs are sent
+ * to the server, which replays them with the same engine before any score is signed.
+ */
+export class PaidSession extends PracticeSession {
+  constructor({ engine, controls, onEvent, onFinish }) {
+    super({ engine, controls, records: null, onEvent });
+    this.onFinish = onFinish;
+    this.royal = false;
+    this.active = false;
+  }
+
+  begin(nowMs, { seed, royal, skinId = 0 }) {
+    this.seed = seed;
+    this.royal = royal === true;
+    this.skinId = skinId;
+    this.run = this.engine.createPaidRun(seed, this.royal);
+    this.cur = snapshot(this.run, { skinId });
+    this.prev = this.cur;
+    this.acc = 0;
+    this.lastNow = nowMs;
+    this.result = null;
+    this.masks = [];
+    this.controls.releaseAll();
+    this.active = true;
+    this.phase = 'countdown';
+    this.countdownLeft = RESUME_COUNTDOWN_MS;
+    this.emit('countdown', {});
+  }
+
+  start() {}
+  input() { return false; }
+  primary() {}
+  pause() { return false; }
+  togglePause() {}
+  resume() { return false; }
+
+  die(nowMs) {
+    this.phase = 'dead';
+    this.deadAt = nowMs;
+    this.acc = 0;
+    this.active = false;
+    this.controls.releaseAll();
+    this.result = { distanceMm: this.cur.distanceMm, tick: this.cur.tick, royalUsed: this.cur.savedAtTick >= 0 };
+    this.emit('death', { newBest: false });
+    this.onFinish?.({ masks: this.masks.slice(), ...this.result });
   }
 }
