@@ -69,7 +69,7 @@
         {
           "id": 2,
           "kind": "ground_tall",
-          "worldMm": 40947,
+          "worldMm": 41367,
           "widthPx": 22,
           "bottomPx": 0,
           "heightPx": 46,
@@ -78,7 +78,7 @@
         {
           "id": 3,
           "kind": "ground_tall",
-          "worldMm": 51810,
+          "worldMm": 52637,
           "widthPx": 22,
           "bottomPx": 0,
           "heightPx": 46,
@@ -87,7 +87,7 @@
         {
           "id": 4,
           "kind": "ground_tall",
-          "worldMm": 65630,
+          "worldMm": 67099,
           "widthPx": 22,
           "bottomPx": 0,
           "heightPx": 46,
@@ -96,7 +96,7 @@
         {
           "id": 5,
           "kind": "ground_small",
-          "worldMm": 77608,
+          "worldMm": 79554,
           "widthPx": 24,
           "bottomPx": 0,
           "heightPx": 30,
@@ -105,7 +105,7 @@
         {
           "id": 6,
           "kind": "ground_small",
-          "worldMm": 91861,
+          "worldMm": 94459,
           "widthPx": 24,
           "bottomPx": 0,
           "heightPx": 30,
@@ -114,7 +114,7 @@
         {
           "id": 7,
           "kind": "ground_tall",
-          "worldMm": 108796,
+          "worldMm": 112283,
           "widthPx": 22,
           "bottomPx": 0,
           "heightPx": 46,
@@ -123,7 +123,7 @@
         {
           "id": 8,
           "kind": "ground_small",
-          "worldMm": 119598,
+          "worldMm": 123462,
           "widthPx": 24,
           "bottomPx": 0,
           "heightPx": 30,
@@ -168,7 +168,7 @@
         {
           "id": 2,
           "kind": "ground_tall",
-          "worldMm": 44182,
+          "worldMm": 44883,
           "widthPx": 22,
           "bottomPx": 0,
           "heightPx": 46,
@@ -177,7 +177,7 @@
         {
           "id": 3,
           "kind": "ground_tall",
-          "worldMm": 57153,
+          "worldMm": 58432,
           "widthPx": 22,
           "bottomPx": 0,
           "heightPx": 46,
@@ -186,7 +186,7 @@
         {
           "id": 4,
           "kind": "ground_tall",
-          "worldMm": 70944,
+          "worldMm": 72861,
           "widthPx": 22,
           "bottomPx": 0,
           "heightPx": 46,
@@ -195,7 +195,7 @@
         {
           "id": 5,
           "kind": "ground_small",
-          "worldMm": 87046,
+          "worldMm": 89805,
           "widthPx": 24,
           "bottomPx": 0,
           "heightPx": 30,
@@ -204,7 +204,7 @@
         {
           "id": 6,
           "kind": "ground_small",
-          "worldMm": 100320,
+          "worldMm": 103649,
           "widthPx": 24,
           "bottomPx": 0,
           "heightPx": 30,
@@ -213,7 +213,7 @@
         {
           "id": 7,
           "kind": "ground_tall",
-          "worldMm": 111329,
+          "worldMm": 115052,
           "widthPx": 22,
           "bottomPx": 0,
           "heightPx": 46,
@@ -222,7 +222,7 @@
         {
           "id": 8,
           "kind": "ground_small",
-          "worldMm": 124569,
+          "worldMm": 128844,
           "widthPx": 24,
           "bottomPx": 0,
           "heightPx": 30,
@@ -231,13 +231,13 @@
       ]
     }
   ],
-  "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+  "rulesHash": "0x03d583e05852638fe1a82e4d5986b6676be97f0368b9abc71a51978e1e0858e0",
   "witness": {
     "header": {
       "chainId": 1,
       "ledger": "0x1111111111111111111111111111111111111111",
       "sessionId": "0x0000000000000000000000000000000000000000000000000000000000000003",
-      "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+      "rulesHash": "0x03d583e05852638fe1a82e4d5986b6676be97f0368b9abc71a51978e1e0858e0",
       "seedCommitment": "0x034316df8448b42d0c37a9e1f545e4cd42a091b12fda4dfb529e562e2c8d07a3"
     },
     "events": [
@@ -252,7 +252,7 @@
         "action": "jump_end"
       }
     ],
-    "initialRoot": "0x4c378b017bc1a8a83590abc55ac79f8ac476d673cb5f0f9f0a68ea5c04d30ca9",
-    "inputRoot": "0x903aa0df49d3344dd34f8b6ce25220b6acf2a0f00c196db0893ae56f14fc71ea"
+    "initialRoot": "0xcf2753130a9d8872e86398573c7ff6de129370e7d6dfb0220c1942f7d3d5eafb",
+    "inputRoot": "0xd5d5f641bb1140dd699d772fbe846ecdcb4ccbdc03d0883eef88d2a206e31ae3"
   }
 }

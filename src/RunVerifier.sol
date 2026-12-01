@@ -40,8 +40,8 @@ contract RunVerifier {
         keccak256("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)");
     bytes32 private constant NAME_HASH = keccak256("RunVerifier");
     bytes32 private constant VERSION_HASH = keccak256("3");
-    string public constant RULES_VERSION = "peperun-physics/2";
-    bytes32 public constant RULES_HASH = 0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338;
+    string public constant RULES_VERSION = "peperun-physics/3";
+    bytes32 public constant RULES_HASH = 0x03d583e05852638fe1a82e4d5986b6676be97f0368b9abc71a51978e1e0858e0;
     uint256 public constant SEED_DERIVATION_VERSION = 2;
     bytes32 public constant SEED_COMMIT_TAG = keccak256("PEPE_RUN_SEED_COMMIT_V1");
     bytes32 public constant SEED_DERIVE_TAG = keccak256("PEPE_RUN_SEED_DERIVE_V2");

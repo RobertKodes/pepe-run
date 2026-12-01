@@ -84,6 +84,9 @@ export function compile({ overrides = {} } = {}) {
     const build = spawnSync('forge', ['build', '--offline', '--build-info', '--build-info-path', 'build-info'], {
       cwd: root, encoding: 'utf8', maxBuffer: 256 << 20,
     });
+    // Without Foundry, compile the same closure directly with solc 0.8.26 and the committed Standard JSON
+    // settings. This path reproduces the Forge bytecode byte for byte (checked against the committed records).
+    if (build.error?.code === 'ENOENT') return compileWithSolc(closure, read);
     if (build.error) throw build.error;
     if (build.status !== 0) throw new Error(`Fresh Forge build failed:\n${build.stdout}${build.stderr}`);
     const dir = join(root, 'build-info');
@@ -95,6 +98,22 @@ export function compile({ overrides = {} } = {}) {
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+}
+
+function compileWithSolc(closure, read) {
+  const { language, settings } = JSON.parse(readFileSync(rel('deployments/compiled/standard-json-input.json'), 'utf8'));
+  const input = { language, sources: Object.fromEntries(closure.map((path) => [path, { content: read(path) }])), settings };
+  const solc = process.env.SOLC_PATH || 'solc';
+  const run = spawnSync(solc, ['--standard-json'], {
+    input: JSON.stringify(input), encoding: 'utf8', maxBuffer: 256 << 20, shell: process.platform === 'win32',
+    env: { ...process.env, SOLC_VERSION: '0.8.26' },
+  });
+  if (run.error) throw run.error;
+  if (run.status !== 0) throw new Error(`solc failed:\n${run.stderr}`);
+  const output = JSON.parse(run.stdout);
+  const version = Object.values(output.contracts ?? {}).flatMap((c) => Object.values(c)).map((c) => JSON.parse(c.metadata).compiler.version)[0];
+  if (!version?.startsWith('0.8.26+')) throw new Error(`solc 0.8.26 is required, found ${version}`);
+  return { input, output };
 }
 
 /** Immutable AST id -> { name, contract, param } resolved from the compiler AST (constructor assignments). */

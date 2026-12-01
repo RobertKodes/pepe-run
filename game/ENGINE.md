@@ -1,4 +1,4 @@
-# PEPE RUN simulation — rules `peperun-physics/2`
+# PEPE RUN simulation — rules `peperun-physics/3`
 
 `game/engine.mjs` is the single source of truth for PEPE RUN movement, course
 generation, collision and scoring. Free practice runs it in the browser, the game
@@ -67,8 +67,8 @@ Additional fields: `rulesVersion`, `seed`, `royal`, `distanceRem`, `yQ8`, `vyQ8`
 
 | name | value |
 |---|---|
-| `BASE_SPEED_MM_S` / `MAX_SPEED_MM_S` | 7000 / 18000 |
-| `SPEED_RAMP_MM` | 80: `speedAt(d) = min(18000, 7000 + floor(d / 80))` (cap reached at 880 m) |
+| `BASE_SPEED_MM_S` / `MAX_SPEED_MM_S` | 7000 / 36000 |
+| `SPEED_RAMP_MM` | 80: `speedAt(d) = min(36000, 7000 + floor(d / 80))` (cap reached at 2320 m) |
 | `JUMP_VY_Q8` / `GRAVITY_Q8` / `FAST_FALL_GRAVITY_Q8` | 2458 / 123 / 369 |
 | `JUMP_CUT_VY_Q8` | 768 |
 | `JUMP_BUFFER_TICKS` | 6 |
@@ -113,7 +113,7 @@ Each spawn:
 2. Draw `roll = drawInt(next(), 100)`; pick the first kind (order small, tall, wide,
    overhead) whose cumulative weight in `KIND_WEIGHTS[level]` is greater than `roll`.
 3. Draw `gapTicks = MIN_GAP_TICKS[level] + drawInt(next(), EXTRA_GAP_TICKS[level] + 1)`.
-4. `end = x + widthPx * 20`; `v = speedAt(end + ceil(gapTicks * 18000 / 60))`;
+4. `end = x + widthPx * 20`; `v = speedAt(end + ceil(gapTicks * 36000 / 60))`;
    `gapMm = ceil(gapTicks * v / 60)`; `nextSpawnMm = end + gapMm`; id = `nextObstacleId++`.
 
 Because `v` is at least the speed the player can have anywhere in the gap, the real gap

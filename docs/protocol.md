@@ -5,8 +5,8 @@ This target extends the existing engine, protocol and RunVerifier. Current ident
 | Item | Value |
 | --- | --- |
 | Protocol | `3` |
-| Engine rules | `peperun-physics/2` |
-| Rules hash | `0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338` |
+| Engine rules | `peperun-physics/3` |
+| Rules hash | `0x03d583e05852638fe1a82e4d5986b6676be97f0368b9abc71a51978e1e0858e0` |
 | Seed derivation | `2`, tag `PEPE_RUN_SEED_DERIVE_V2` |
 | Seed representation | `bytes32-hex-lowercase`: `0x` followed by exactly 64 lowercase hex digits |
 | EIP-712 | name `RunVerifier`, version `3`, chain ID, calling ledger address |
@@ -50,7 +50,7 @@ with `0x`; `keccak256` interprets a `0x` string as bytes. Hashes use the existin
 Rules hash is Keccak-256 of UTF-8 canonical JSON:
 
 ```
-{domain:"PEPE_RUN_RULES_V2", rulesVersion:"peperun-physics/2",
+{domain:"PEPE_RUN_RULES_V2", rulesVersion:"peperun-physics/3",
  seedDerivationVersion:2, seedEncoding:"bytes32-hex-lowercase",
  engineSha256, dependencies}
 ```

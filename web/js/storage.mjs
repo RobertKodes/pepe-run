@@ -7,7 +7,7 @@ import { practiceAwards, ACHIEVEMENTS, ACHIEVEMENT_VERSION } from '../../shared/
 export const STORAGE_KEY = 'peperun.practice.v1';
 export const ACHIEVEMENTS_KEY = 'peperun.achievements.v1';
 export const RANK_SIZE = 10;
-export const MAX_DISTANCE_MM = 129600000; // 432000 ticks at the engine's speed cap (RunArcade ceiling 129600 m)
+export const MAX_DISTANCE_MM = 259200000; // 432000 ticks at the engine's speed cap (RunArcade ceiling 259200 m)
 export const MAX_TICK = 432000;
 const MAX_PLAYS = 1e9;
 const MAX_RAW = 16384;

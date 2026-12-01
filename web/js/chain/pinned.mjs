@@ -3,17 +3,17 @@
 export const PINNED = Object.freeze({
  "schema": "peperun.web-chain-pins/2",
  "chainId": 1,
- "rulesVersion": "peperun-physics/2",
- "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338",
+ "rulesVersion": "peperun-physics/3",
+ "rulesHash": "0x03d583e05852638fe1a82e4d5986b6676be97f0368b9abc71a51978e1e0858e0",
  "compiler": "0.8.26+commit.8a97fa7a",
- "standardJsonInputSha256": "0xa754b67d3c5853cbd392ada44f09cc8c1fce6002714cd271b0b0cf21ef4f44df",
+ "standardJsonInputSha256": "0xbb2af6ba10338e3e1b43831dd9beb1222c1ff6e3f18c0c5a300e6665abb80f57",
  "sources": {
-  "src/RunArcade.sol": "0x23ec1e17e79f52f8906089a8bbe35855b7a70f8ea1752826b6778f9bf9f941ee",
-  "src/RunVerifier.sol": "0xa28860d211bf295bf8df755c4bdb1493e6cc550ad89d7638926e236a5369a293",
+  "src/RunArcade.sol": "0x3879c7737ddd493ef11abd2d7ac07996bc5f4083922093b12836104d5312e1e0",
+  "src/RunVerifier.sol": "0x4daff9f7252fedab35fed7358a8ead965a325227df5f4281ac2b9181a86b4677",
   "src/arcade/IArcadeToken.sol": "0xdb9816ec090ebd26d154b4478e6d2489ca00882f88f286277b56f10b054f2c35"
  },
  "RunArcade": {
-  "runtimeBytecodeKeccak256": "0x5b62f65cf34808eaae0fc905e799fac87dad106b9edca7a8c13a3f76757791e7",
+  "runtimeBytecodeKeccak256": "0xb20dae6bd00b90eb65723537f199d700f1cd10a1fa55aae5c575484bc5a2b7a3",
   "runtimeBytes": 13893,
   "immutables": {
    "IMD": [
@@ -586,7 +586,7 @@ export const PINNED = Object.freeze({
   }
  },
  "RunVerifier": {
-  "runtimeBytecodeKeccak256": "0x43b00f9610d6dc2759a6ea1c1c9ca53d1b362b54767ca88fe27bcdb6ae3dedb8",
+  "runtimeBytecodeKeccak256": "0x26bb3fbcceda33f70081963effe4606853aed560fe996c479aa510b32d0cdca6",
   "runtimeBytes": 3273,
   "constants": {
    "RULES_HASH": "bytes32"

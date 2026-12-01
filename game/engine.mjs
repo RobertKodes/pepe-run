@@ -1,4 +1,4 @@
-// PEPE RUN deterministic simulation — rules version "peperun-physics/2".
+// PEPE RUN deterministic simulation — rules version "peperun-physics/3".
 //
 // One module is shared by free practice (browser), the authoritative game
 // server and the independent replay verifier. Physics uses only
@@ -17,7 +17,7 @@ import { MAX_RUN_TICKS, MAX_CHECKPOINT_BYTES, MAX_OBSTACLES, validateInputs, par
 export { courseDraw, courseBlockHex, practiceSeed, SEED_DERIVATION_VERSION, SEED_ENCODING } from './course-rng.mjs';
 export { encodeInputs, decodeInputs, MAX_RUN_TICKS, MAX_REPLAY_BYTES, MAX_CHECKPOINT_BYTES, MAX_OBSTACLES } from './replay-codec.mjs';
 
-export const RULES_VERSION = 'peperun-physics/2';
+export const RULES_VERSION = 'peperun-physics/3';
 export const TICK_RATE = 60; // ticks per second
 export const MM_PER_PX = 20; // 1 px of world space is 20 mm
 export const SUBPX = 256; // vertical sub-pixel units per px (Q8)
@@ -27,7 +27,7 @@ export const BUTTON_DUCK = 2;
 
 // Horizontal speed (mm per second) is a pure function of distance run.
 export const BASE_SPEED_MM_S = 7000;
-export const MAX_SPEED_MM_S = 18000;
+export const MAX_SPEED_MM_S = 36000;
 export const SPEED_RAMP_MM = 80; // +1 mm/s for every 80 mm run
 
 // Vertical motion, Q8 px per tick (and per tick^2).

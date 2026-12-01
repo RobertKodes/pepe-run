@@ -45,7 +45,7 @@ contract LiveInputsTest {
         wallet = VM.addr(KEY);
         ledger = new EntryFixture();
         ledger.setEntry(
-            ENTRY, wallet, keccak256("sealed seed"), 0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338
+            ENTRY, wallet, keccak256("sealed seed"), 0x03d583e05852638fe1a82e4d5986b6676be97f0368b9abc71a51978e1e0858e0
         );
         journal = new LiveInputs(ledger);
     }

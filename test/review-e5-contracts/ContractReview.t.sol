@@ -107,7 +107,7 @@ contract ReviewToken {
 
 /// @dev Same ABI and rules hash as RunVerifier but accepts everything.
 contract LookalikeVerifier {
-    bytes32 public constant RULES_HASH = 0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338;
+    bytes32 public constant RULES_HASH = 0x03d583e05852638fe1a82e4d5986b6676be97f0368b9abc71a51978e1e0858e0;
 
     function verifyAdmission(RunVerifier.Admission calldata, address, bytes calldata) external pure returns (bool) {
         return true;

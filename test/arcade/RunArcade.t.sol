@@ -124,7 +124,7 @@ contract MockIMD {
 
 /// @dev CR-01 reproduction: same ABI and RULES_HASH as RunVerifier, but accepts every signature.
 contract PermissiveVerifier {
-    bytes32 public constant RULES_HASH = 0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338;
+    bytes32 public constant RULES_HASH = 0x03d583e05852638fe1a82e4d5986b6676be97f0368b9abc71a51978e1e0858e0;
 
     function verifyAdmission(RunVerifier.Admission calldata, address, bytes calldata) external pure returns (bool) {
         return true;
@@ -173,7 +173,7 @@ abstract contract RunArcadeTestCase {
     uint256 internal replayKey = 0xB0B;
     uint256 internal aliceKey = 0xA1;
     uint256 internal constant E = 1e18;
-    bytes32 internal constant RULES = 0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338;
+    bytes32 internal constant RULES = 0x03d583e05852638fe1a82e4d5986b6676be97f0368b9abc71a51978e1e0858e0;
     bytes32 internal constant TERMS = keccak256("terms");
     bytes32 internal constant POLICY = keccak256("policy");
 
@@ -285,8 +285,8 @@ contract RunArcadeTest is RunArcadeTestCase {
         );
         require(arcade.UNIT() == 1e18 && arcade.GENESIS_EPOCH() == EPOCH);
         require(arcade.RULES_HASH() == RULES && arcade.RULES_HASH() == verifier.RULES_HASH());
-        require(arcade.RUNTIME_TICK_CAP() == 432_000 && arcade.ENGINE_MAX_SPEED_MM_PER_SECOND() == 18_000);
-        require(arcade.MAX_SCORE_METERS() == 129_600, "score ceiling derivation");
+        require(arcade.RUNTIME_TICK_CAP() == 432_000 && arcade.ENGINE_MAX_SPEED_MM_PER_SECOND() == 36_000);
+        require(arcade.MAX_SCORE_METERS() == 259_200, "score ceiling derivation");
     }
 
     // ------------------------------------------------------------ CR-01 verifier identity
@@ -299,7 +299,7 @@ contract RunArcadeTest is RunArcadeTestCase {
         token.approve(address(arcade), E);
         VM.prank(alice);
         uint256 id = arcade.purchase(a, "");
-        RunVerifier.Score memory s = _score(id, 129_600);
+        RunVerifier.Score memory s = _score(id, 259_200);
         arcade.submitScore(s, "", "");
         require(arcade.weekOf(EPOCH).bestEntryId == id, "permissive verifier admitted unsigned data");
     }

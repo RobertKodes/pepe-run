@@ -59,7 +59,7 @@ node test/artifact-refresh/check.mjs       # parity plus negative checks
 | RunVerifier runtime keccak256 (3273 bytes) | `0x43b00f9610d6dc2759a6ea1c1c9ca53d1b362b54767ca88fe27bcdb6ae3dedb8` |
 | RunArcade creation keccak256 (14484 bytes, before constructor arguments) | `0xdc92e1f05253c9c85ab93eb4c86f5b17377630ef6802aaeca636fab44f88ee3b` |
 | RunArcade runtime keccak256 (13893 bytes, immutable slots zero) | `0x5b62f65cf34808eaae0fc905e799fac87dad106b9edca7a8c13a3f76757791e7` |
-| Rules hash (`peperun-physics/2`) | `0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338` |
+| Rules hash (`peperun-physics/2`) | `0x03d583e05852638fe1a82e4d5986b6676be97f0368b9abc71a51978e1e0858e0` |
 | `web/js/chain/pinned.mjs` sha256 | `0x4bdf1ea4df8a77ead7e212b392225bd426f228e0c88bb1b5c02ca5dff6bb6cdd` |
 
 RunArcade immutable runtime offsets, keyed by name with the AST id in parentheses:

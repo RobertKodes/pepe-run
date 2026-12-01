@@ -6,7 +6,7 @@ EIP-712 signatures for the **calling ledger** (`msg.sender`), using the live cha
 An arbitrary user's successful call with their own supplied signer is not authority in the ledger.
 
 The current deterministic rules hash is
-`0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338`.
+`0x03d583e05852638fe1a82e4d5986b6676be97f0368b9abc71a51978e1e0858e0`.
 The rules manifest and all imported engine source hashes are in `game/rules-manifest.json`.
 See [protocol.md](protocol.md) for PRF encoding, witness timing, schemas and migration.
 

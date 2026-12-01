@@ -25,11 +25,11 @@ contract RunArcade {
     uint256 public constant WEEK = 604_800;
     uint256 public constant ENTRY_CUTOFF_OFFSET = WEEK - 1_800; // 19:30 UTC Sunday
 
-    /// @dev Mirrors game/replay-codec.mjs and game/engine.mjs for rules peperun-physics/2.
+    /// @dev Mirrors game/replay-codec.mjs and game/engine.mjs for rules peperun-physics/3.
     ///      A score is floor(distanceMm / 1000), so this intentionally conservative bound is:
-    ///      432,000 ticks * 18,000 mm/s / 60 ticks/s / 1,000 mm/m = 129,600 metres.
+    ///      432,000 ticks * 36,000 mm/s / 60 ticks/s / 1,000 mm/m = 259,200 metres.
     uint256 public constant RUNTIME_TICK_CAP = 432_000;
-    uint256 public constant ENGINE_MAX_SPEED_MM_PER_SECOND = 18_000;
+    uint256 public constant ENGINE_MAX_SPEED_MM_PER_SECOND = 36_000;
     uint256 public constant ENGINE_TICKS_PER_SECOND = 60;
     uint256 public constant MILLIMETRES_PER_METER = 1_000;
     uint256 public constant MAX_SCORE_METERS =
@@ -39,7 +39,7 @@ contract RunArcade {
     IArcadeToken public immutable IMD;
     RunVerifier public immutable VERIFIER;
     /// @notice The only rules hash accepted by this deployed ledger (RunVerifier's constant).
-    bytes32 public constant RULES_HASH = 0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338; // == RunVerifier.RULES_HASH, enforced by the CR-01 codehash pin
+    bytes32 public constant RULES_HASH = 0x03d583e05852638fe1a82e4d5986b6676be97f0368b9abc71a51978e1e0858e0; // == RunVerifier.RULES_HASH, enforced by the CR-01 codehash pin
     /// @notice IMD has 18 decimals; enforced in configureRoles.
     uint256 public constant UNIT = 1e18;
     uint256 public immutable GENESIS_EPOCH;

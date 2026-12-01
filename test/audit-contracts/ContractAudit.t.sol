@@ -92,7 +92,7 @@ contract AuditToken {
 ///      RunArcade accepted it; since CR-01 was fixed the constructor must reject it (VerifierIdentity).
 contract PermissiveVerifier {
     function RULES_HASH() external pure returns (bytes32) {
-        return 0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338;
+        return 0x03d583e05852638fe1a82e4d5986b6676be97f0368b9abc71a51978e1e0858e0;
     }
 
     function verifyAdmission(RunVerifier.Admission calldata, address, bytes calldata) external pure returns (bool) {
@@ -120,7 +120,7 @@ abstract contract AuditBase {
     address internal constant IMD = 0xD34a99Bc0f67aE1bbd63C660e6d0b0dd03E263B7;
     address internal constant SINK = 0x000000000000000000000000000000000000dEaD;
     address internal constant DEV = 0x83027AD9d0D5374335086c539dADD1db983441B0;
-    bytes32 internal constant RULES = 0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338;
+    bytes32 internal constant RULES = 0x03d583e05852638fe1a82e4d5986b6676be97f0368b9abc71a51978e1e0858e0;
     uint256 internal constant E = 1e18;
 
     // Test-only keys, derived from public labels. Verified to have no code / nonce 0 at the fork block.
@@ -512,7 +512,7 @@ contract ContractAuditPoC is AuditBase {
         bytes memory y = _sigScore(arcade, s, REPLAY_KEY);
         VM.expectRevert(RunArcade.ScoreTooHigh.selector);
         arcade.submitScore(s, x, y);
-        require(arcade.MAX_SCORE_METERS() == 129_600, "ceiling");
+        require(arcade.MAX_SCORE_METERS() == 259_200, "ceiling");
     }
 
     function _expectScoreMismatch(RunVerifier.Score memory s) internal {
@@ -738,7 +738,7 @@ contract ContractAuditPoC is AuditBase {
             address w = r % 3 == 0 ? alice : (r % 3 == 1 ? bob : mallory);
             uint256 id = _buy(w, 1, 0);
             total += E / 2;
-            if (r & 8 != 0) _submit(id, (r >> 8) % 129_601, bytes32(r));
+            if (r & 8 != 0) _submit(id, (r >> 8) % 259_201, bytes32(r));
         }
         require(arcade.liabilities() == total && token.balanceOf(address(arcade)) == total, "liabilities");
         VM.warp(arcade.epochEnd(EPOCH));

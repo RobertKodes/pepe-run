@@ -29,15 +29,15 @@
     },
     "licence": "MIT",
     "standardJsonInput": "deployments/compiled/standard-json-input.json",
-    "standardJsonInputSha256": "0xa754b67d3c5853cbd392ada44f09cc8c1fce6002714cd271b0b0cf21ef4f44df",
+    "standardJsonInputSha256": "0xbb2af6ba10338e3e1b43831dd9beb1222c1ff6e3f18c0c5a300e6665abb80f57",
     "contracts": {
       "RunVerifier": "src/RunVerifier.sol:RunVerifier",
       "RunArcade": "src/RunArcade.sol:RunArcade"
     }
   },
   "rules": {
-    "rulesVersion": "peperun-physics/2",
-    "engineSha256": "0xff86b317423b0a05dc7df6f7520ada3c3df4e1c001afc386d45e4692e171074f",
+    "rulesVersion": "peperun-physics/3",
+    "engineSha256": "0x9bed9dec396f60857d2f24bd0019576b92f6b4c50fc903a1d58749fcc528e6be",
     "dependencies": {
       "backend/protocol/vendor/noble-hashes-1.8.0/_u64.js": "0x6689ae1660e03864120a4a084010cd546a9f40b573482debf0d9e6a436703938",
       "backend/protocol/vendor/noble-hashes-1.8.0/sha3.js": "0x09d141f13fcf5156195cbab2624f8786ba1bccbbbb64dfa5f36b80bfbfbd628d",
@@ -45,17 +45,17 @@
       "game/course-rng.mjs": "0x734e0d9f3d0e45fe239919562929895fd900a4a2c1e4eb0e90be82e45693d5b1",
       "game/replay-codec.mjs": "0x5534ad2e44a3b0280d4b24e612e6c1d7c50315781ac94272dba3160e4aa73291"
     },
-    "rulesHash": "0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338"
+    "rulesHash": "0x03d583e05852638fe1a82e4d5986b6676be97f0368b9abc71a51978e1e0858e0"
   },
   "sources": {
-    "src/RunArcade.sol": "0x23ec1e17e79f52f8906089a8bbe35855b7a70f8ea1752826b6778f9bf9f941ee",
-    "src/RunVerifier.sol": "0xa28860d211bf295bf8df755c4bdb1493e6cc550ad89d7638926e236a5369a293",
+    "src/RunArcade.sol": "0x3879c7737ddd493ef11abd2d7ac07996bc5f4083922093b12836104d5312e1e0",
+    "src/RunVerifier.sol": "0x4daff9f7252fedab35fed7358a8ead965a325227df5f4281ac2b9181a86b4677",
     "src/arcade/IArcadeToken.sol": "0xdb9816ec090ebd26d154b4478e6d2489ca00882f88f286277b56f10b054f2c35"
   },
   "contracts": {
     "RunVerifier": {
-      "creationBytecodeKeccak256": "0x34c2af0e720c32ea1d2a801f0747fa435f123b610a67d6dcc10330553226e57f",
-      "runtimeBytecodeKeccak256": "0x43b00f9610d6dc2759a6ea1c1c9ca53d1b362b54767ca88fe27bcdb6ae3dedb8",
+      "creationBytecodeKeccak256": "0x63ec7ee2279ac43ea77561d92462c2c5549238b6f1ef2570bb74c67b245f9575",
+      "runtimeBytecodeKeccak256": "0x26bb3fbcceda33f70081963effe4606853aed560fe996c479aa510b32d0cdca6",
       "creationBytes": 3301,
       "runtimeBytes": 3273,
       "constructor": [],
@@ -64,25 +64,25 @@
       "immutableParameters": {}
     },
     "RunArcade": {
-      "creationBytecodeKeccak256": "0xdc92e1f05253c9c85ab93eb4c86f5b17377630ef6802aaeca636fab44f88ee3b",
-      "runtimeBytecodeKeccak256": "0x5b62f65cf34808eaae0fc905e799fac87dad106b9edca7a8c13a3f76757791e7",
+      "creationBytecodeKeccak256": "0xf47c06d7e71c3ee6db0507a2927af5ea0eeebd07a3b43fb0231bb33410659b5e",
+      "runtimeBytecodeKeccak256": "0xb20dae6bd00b90eb65723537f199d700f1cd10a1fa55aae5c575484bc5a2b7a3",
       "creationBytes": 14484,
       "runtimeBytes": 13893,
       "constructor": [
         {
+          "internalType": "contract RunVerifier",
           "name": "verifier",
-          "type": "address",
-          "internalType": "contract RunVerifier"
+          "type": "address"
         },
         {
+          "internalType": "address",
           "name": "owner_",
-          "type": "address",
-          "internalType": "address"
+          "type": "address"
         },
         {
+          "internalType": "contract IArcadeToken",
           "name": "token",
-          "type": "address",
-          "internalType": "contract IArcadeToken"
+          "type": "address"
         }
       ],
       "constructorArguments": [

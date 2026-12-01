@@ -101,7 +101,7 @@ contract EnvelopeTest is RunArcadeTestCase {
         address wallet = V.addr(KEY);
         V.prank(HOST);
         bytes32 commitment = ver.seedCommitment(wallet, NONCE, EnvelopeMeta.SECRET);
-        fixtureLedger.setEntry(ENTRY, wallet, commitment, bytes32(0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338));
+        fixtureLedger.setEntry(ENTRY, wallet, commitment, bytes32(0x03d583e05852638fe1a82e4d5986b6676be97f0368b9abc71a51978e1e0858e0));
         _expand();
     }
 
@@ -351,15 +351,15 @@ contract EnvelopeTest is RunArcadeTestCase {
     function testCollusionStillCrownsUnplayedEntryOnCurrentContracts() external {
         MockIMD token = _setUpReal();
         uint256 id = _buyEntry(token);
-        RunVerifier.Score memory s = _score(id, 129_600);
+        RunVerifier.Score memory s = _score(id, 259_200);
         s.replayHash = bytes32(0); // no seed opening, no transcript anywhere
         arcade.submitScore(s, _sigScore(s, scoreKey), _sigScore(s, replayKey));
         _toEnd(EPOCH_N);
         arcade.settle();
-        require(arcade.weekOf(EPOCH_N).bestEntryId == id && arcade.weekOf(EPOCH_N).bestMeters == 129_600, "collusion crowned");
+        require(arcade.weekOf(EPOCH_N).bestEntryId == id && arcade.weekOf(EPOCH_N).bestMeters == 259_200, "collusion crowned");
         // 129,600 m is above the max any physics/2 survivor can reach (see fullReplay.metres), so a replay would reject it
-        require(EnvelopeMeta.METRES < 129_600, "replay bound is lower than the contract ceiling");
-        _emit("collusion", string.concat(_j("crownedMetres", 129_600), ",", _j("maxGenuineMetres", EnvelopeMeta.METRES)));
+        require(EnvelopeMeta.METRES < 259_200, "replay bound is lower than the contract ceiling");
+        _emit("collusion", string.concat(_j("crownedMetres", 259_200), ",", _j("maxGenuineMetres", EnvelopeMeta.METRES)));
     }
 
     /// F-03 / custodian-withheld seed: the ledger never sees an opening, and with an on-chain opening no one else can open it.
@@ -378,7 +378,7 @@ contract EnvelopeTest is RunArcadeTestCase {
         host.open(ENTRY, NONCE + 1, EnvelopeMeta.SECRET); // nonce is also part of the commitment
         require(host.cursor(ENTRY) == bytes32(0), "still unopened after the run, the window and the week");
         // blockhash window: nobody captured within 256 blocks -> permanently unavailable (no history precompile in cancun).
-        fixtureLedger.setEntry(8, V.addr(KEY), keccak256("c8"), bytes32(0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338));
+        fixtureLedger.setEntry(8, V.addr(KEY), keccak256("c8"), bytes32(0x03d583e05852638fe1a82e4d5986b6676be97f0368b9abc71a51978e1e0858e0));
         V.roll(10 + 300);
         V.expectRevert(ReplayLogic.BlockhashUnavailable.selector);
         host.capture(8);
@@ -432,7 +432,7 @@ contract EnvelopeTest is RunArcadeTestCase {
     function testCrossEntryTranscript() external {
         _setUpHost();
         LiveInputs j = new LiveInputs(fixtureLedger);
-        fixtureLedger.setEntry(8, V.addr(KEY), keccak256("c8"), bytes32(0xc1ac72b3b48d0ae00785493643166df13ba8c0d160cbdcd6a9e32388e8e7a338));
+        fixtureLedger.setEntry(8, V.addr(KEY), keccak256("c8"), bytes32(0x03d583e05852638fe1a82e4d5986b6676be97f0368b9abc71a51978e1e0858e0));
         V.prank(V.addr(KEY));
         j.begin(ENTRY);
         V.prank(V.addr(KEY));
